@@ -374,6 +374,11 @@ body.wp-on::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:n
 .ccv{position:relative;display:block;aspect-ratio:3/4;border-radius:16px;background-size:cover;background-position:center;box-shadow:0 8px 22px rgba(60,40,40,.12)}
 .ccv.dim{filter:saturate(.55) brightness(.97)}.ccv em{position:absolute;left:8px;top:8px;font-style:normal;background:rgba(255,255,255,.92);border-radius:99px;padding:3px 9px;font:600 11px Poppins,system-ui;color:var(--ink)}
 .ccv em.pn{left:auto;right:8px}
+.kosa{padding:24px 22px}.kw{margin:0;font:700 38px Poppins,system-ui;color:var(--ink);letter-spacing:-.5px}.kp{margin:4px 0 0;color:var(--muted);font-size:13.5px}
+.kspk{border:0;background:#F3EAE3;border-radius:50%;width:48px;height:48px;font-size:22px;cursor:pointer;flex:none}.kspk.sm{width:30px;height:30px;font-size:14px;vertical-align:middle;margin-left:4px}
+.karti{margin:16px 0 0;font:600 19px Poppins,system-ui;color:var(--ter)}.kex{margin-top:16px;padding:14px 16px;border-radius:16px;background:#FAF5F0}
+.ken{margin:0;font-size:15px;line-height:1.55;color:var(--ink)}.kid{margin:6px 0 0;font-size:13.5px;color:var(--muted);font-style:italic}
+.kpast{display:flex;gap:10px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line)}.kpast:last-child{border-bottom:0}.kpast b{min-width:96px;font-size:14px}.kpast span{flex:1;font-size:13px;color:var(--muted)}.kpast em{font-style:normal;color:#5E8B6A;font-weight:700}
 </style>
 </head>
 <body>
@@ -475,6 +480,130 @@ function applyWp(){const w=look().w,b=document.body;if(!b)return;const bs=b.styl
   if(LOOKW[w]&&LOOKW[w].svg)bs.setProperty("--wpimg",wpUrl(w));
   else if(w==="polos")bs.setProperty("background-image","none");
   else if(w==="titik"){bs.setProperty("background-image","radial-gradient(circle,rgba(60,50,55,.13) 1.3px,transparent 1.7px)");bs.setProperty("background-size","22px 22px");}}
+/* ===== Kosakata Inggris harian ===== */
+const KOSA=[
+["grateful","GREIT-ful","adj","bersyukur, berterima kasih","I am grateful for this quiet morning.","Aku bersyukur atas pagi yang tenang ini."],
+["patient","PEI-syent","adj","sabar","Be patient, good things take time.","Bersabarlah, hal baik butuh waktu."],
+["habit","HE-bit","noun","kebiasaan","Writing every night is my new habit.","Menulis setiap malam adalah kebiasaan baruku."],
+["consistent","ken-SIS-tent","adj","konsisten, istiqamah","Small steps are fine if you stay consistent.","Langkah kecil tidak apa-apa asal kamu konsisten."],
+["reflect","ri-FLEKT","verb","merenungkan","I reflect on my day before I sleep.","Aku merenungkan hariku sebelum tidur."],
+["journal","JER-nel","noun","jurnal, buku catatan harian","My journal knows all my worries.","Jurnalku tahu semua kekhawatiranku."],
+["overthink","O-ver-THINK","verb","terlalu banyak berpikir","Try not to overthink small mistakes.","Cobalah untuk tidak memikirkan kesalahan kecil secara berlebihan."],
+["calm","KAAM","adj","tenang","Take a deep breath and stay calm.","Tarik napas dalam-dalam dan tetap tenang."],
+["goal","GOUL","noun","tujuan, target","My goal this month is to read more.","Targetku bulan ini adalah lebih banyak membaca."],
+["progress","PRO-gres","noun","kemajuan","Slow progress is still progress.","Kemajuan yang pelan tetap sebuah kemajuan."],
+["routine","ru-TIIN","noun","rutinitas","My morning routine starts with prayer.","Rutinitas pagiku dimulai dengan sholat."],
+["remind","ri-MAIND","verb","mengingatkan","Please remind me to call my mother.","Tolong ingatkan aku untuk menelepon ibuku."],
+["gentle","JEN-tel","adj","lembut","Be gentle with yourself today.","Bersikaplah lembut pada dirimu hari ini."],
+["effort","E-fert","noun","usaha","Allah sees every effort you make.","Allah melihat setiap usaha yang kamu lakukan."],
+["hope","HOUP","noun / verb","harapan; berharap","I hope tomorrow is a better day.","Aku berharap besok hari yang lebih baik."],
+["kindness","KAIND-nes","noun","kebaikan","A little kindness can change someone's day.","Sedikit kebaikan bisa mengubah hari seseorang."],
+["focus","FO-kes","verb / noun","fokus","Focus on what you can control.","Fokuslah pada hal yang bisa kamu kendalikan."],
+["schedule","SKE-jul","noun","jadwal","My schedule is busy this week.","Jadwalku padat minggu ini."],
+["budget","BA-jet","noun","anggaran","I made a budget for this month.","Aku membuat anggaran untuk bulan ini."],
+["save","SEIV","verb","menabung; menyimpan","I want to save money for my family.","Aku ingin menabung untuk keluargaku."],
+["expense","ik-SPENS","noun","pengeluaran","Write down every expense, even small ones.","Catat setiap pengeluaran, sekecil apa pun."],
+["income","IN-kam","noun","pemasukan, penghasilan","My income comes from two jobs.","Penghasilanku berasal dari dua pekerjaan."],
+["customer","KAS-te-mer","noun","pelanggan","Our customer came back to buy again.","Pelanggan kami datang lagi untuk membeli."],
+["receipt","ri-SIIT","noun","nota, struk","Can I have the receipt, please?","Boleh saya minta notanya?"],
+["peace","PIIS","noun","kedamaian","I feel peace after reading the Qur'an.","Aku merasa damai setelah membaca Al-Qur'an."],
+["forgive","for-GIV","verb","memaafkan","It takes courage to forgive.","Butuh keberanian untuk memaafkan."],
+["strength","STRENGTH","noun","kekuatan","Prayer gives me strength.","Doa memberiku kekuatan."],
+["tired","TAI-erd","adj","lelah","I am tired, but I am still trying.","Aku lelah, tapi aku masih berusaha."],
+["rest","REST","verb / noun","istirahat","It is okay to rest for a while.","Tidak apa-apa beristirahat sejenak."],
+["confident","KON-fi-dent","adj","percaya diri","She looks more confident now.","Dia terlihat lebih percaya diri sekarang."],
+["brave","BREIV","adj","berani","Being honest is brave.","Bersikap jujur itu berani."],
+["honest","O-nest","adj","jujur","Please be honest with me.","Tolong jujur padaku."],
+["achieve","e-CHIIV","verb","mencapai, meraih","You can achieve it step by step.","Kamu bisa meraihnya selangkah demi selangkah."],
+["improve","im-PRUUV","verb","memperbaiki, meningkatkan","I want to improve my English.","Aku ingin meningkatkan bahasa Inggrisku."],
+["practice","PREK-tis","verb / noun","berlatih; latihan","Practice a little every day.","Berlatihlah sedikit setiap hari."],
+["mistake","mis-TEIK","noun","kesalahan","Everyone makes mistakes.","Setiap orang pernah berbuat salah."],
+["learn","LERN","verb","belajar","We never stop learning.","Kita tidak pernah berhenti belajar."],
+["knowledge","NO-lij","noun","ilmu, pengetahuan","Knowledge is light for the heart.","Ilmu adalah cahaya bagi hati."],
+["memorize","ME-mo-raiz","verb","menghafal","I memorize one verse a day.","Aku menghafal satu ayat sehari."],
+["pray","PREI","verb","berdoa; sholat","Let's pray together.","Mari kita berdoa bersama."],
+["blessing","BLE-sing","noun","berkah, nikmat","My family is a blessing.","Keluargaku adalah sebuah nikmat."],
+["sincere","sin-SIIR","adj","tulus, ikhlas","Her smile is sincere.","Senyumnya tulus."],
+["humble","HAM-bel","adj","rendah hati","Stay humble when you succeed.","Tetaplah rendah hati saat kamu berhasil."],
+["support","se-PORT","verb / noun","mendukung; dukungan","Thank you for your support.","Terima kasih atas dukunganmu."],
+["share","SYEER","verb","berbagi","Share your story with a friend.","Bagikan ceritamu kepada seorang teman."],
+["worry","WA-ri","verb / noun","khawatir; kekhawatiran","Don't worry, you are not alone.","Jangan khawatir, kamu tidak sendirian."],
+["feeling","FII-ling","noun","perasaan","Write down your feelings today.","Tuliskan perasaanmu hari ini."],
+["mood","MUUD","noun","suasana hati","My mood is better after a walk.","Suasana hatiku lebih baik setelah jalan kaki."],
+["balance","BE-lens","noun","keseimbangan","Find balance between work and rest.","Temukan keseimbangan antara kerja dan istirahat."],
+["priority","prai-O-ri-ti","noun","prioritas","My family is my priority.","Keluargaku adalah prioritasku."],
+["deadline","DED-lain","noun","tenggat waktu","The deadline is on Friday.","Tenggat waktunya hari Jumat."],
+["appointment","e-POINT-ment","noun","janji temu","I have an appointment at ten.","Aku ada janji temu jam sepuluh."],
+["shift","SYIFT","noun","giliran kerja","My shift starts at seven.","Giliran kerjaku dimulai jam tujuh."],
+["ready","RE-di","adj","siap","Are you ready to start?","Apakah kamu siap untuk mulai?"],
+["enough","i-NAF","adj","cukup","What you have today is enough.","Apa yang kamu miliki hari ini sudah cukup."],
+["simple","SIM-pel","adj","sederhana","Keep your plan simple.","Buat rencanamu tetap sederhana."],
+["gratitude","GRE-ti-tyud","noun","rasa syukur","Start your day with gratitude.","Mulailah harimu dengan rasa syukur."],
+["purpose","PER-pes","noun","tujuan hidup, maksud","Live with purpose.","Hiduplah dengan tujuan."],
+["intention","in-TEN-syen","noun","niat","Every action starts with intention.","Setiap amal dimulai dengan niat."],
+["growth","GROUTH","noun","pertumbuhan","Growth takes time.","Pertumbuhan butuh waktu."],
+["journey","JER-ni","noun","perjalanan","Enjoy the journey, not only the result.","Nikmati perjalanannya, bukan hanya hasilnya."],
+["steady","STE-di","adj","stabil, mantap","Slow and steady wins the race.","Pelan tapi pasti akan menang."],
+["proud","PRAUD","adj","bangga","I am proud of you.","Aku bangga padamu."],
+["lonely","LON-li","adj","kesepian","Living far from home can feel lonely.","Tinggal jauh dari rumah bisa terasa sepi."],
+["miss","MIS","verb","rindu; melewatkan","I miss my family.","Aku rindu keluargaku."],
+["homesick","HOUM-sik","adj","rindu kampung halaman","I feel homesick during Ramadan.","Aku rindu kampung halaman saat Ramadhan."],
+["comfortable","KAM-fer-te-bel","adj","nyaman","This chair is very comfortable.","Kursi ini sangat nyaman."],
+["schedule a","—","phrase","—","—","—"],
+["opportunity","o-per-TYU-ni-ti","noun","kesempatan","This job is a good opportunity.","Pekerjaan ini kesempatan yang bagus."],
+["responsible","ri-SPON-si-bel","adj","bertanggung jawab","She is responsible for the team.","Dia bertanggung jawab atas tim."],
+["reliable","ri-LAI-e-bel","adj","dapat diandalkan","He is a reliable worker.","Dia pekerja yang bisa diandalkan."],
+["polite","po-LAIT","adj","sopan","Thank you for being polite.","Terima kasih sudah bersikap sopan."],
+["delicious","di-LI-syes","adj","lezat","This soup is delicious.","Sup ini lezat."],
+["recipe","RE-si-pi","noun","resep","Can you share the recipe?","Bisakah kamu bagikan resepnya?"],
+["ingredient","in-GRII-di-ent","noun","bahan (masakan)","We need three ingredients.","Kita butuh tiga bahan."],
+["neighbour","NEI-ber","noun","tetangga","My neighbour is very kind.","Tetanggaku sangat baik."],
+["weather","WE-ther","noun","cuaca","The weather is hot today.","Cuaca hari ini panas."],
+["sunrise","SAN-raiz","noun","matahari terbit","We watched the sunrise after Subuh.","Kami melihat matahari terbit setelah Subuh."],
+["moment","MO-ment","noun","momen, saat","Enjoy this moment.","Nikmati momen ini."],
+["memory","ME-mo-ri","noun","kenangan; ingatan","This photo is a sweet memory.","Foto ini kenangan yang manis."],
+["courage","KA-rij","noun","keberanian","It takes courage to start again.","Butuh keberanian untuk memulai lagi."],
+["dream","DRIIM","noun / verb","mimpi; bermimpi","Write your dream in your planner.","Tulis mimpimu di plannermu."],
+["trust","TRAST","verb / noun","percaya; kepercayaan","Trust the process.","Percayalah pada prosesnya."],
+["listen","LI-sen","verb","mendengarkan","Thank you for listening to me.","Terima kasih sudah mendengarkanku."],
+["advice","ed-VAIS","noun","nasihat","My teacher gave me good advice.","Guruku memberiku nasihat yang baik."],
+["explain","ik-SPLEIN","verb","menjelaskan","Can you explain it again?","Bisakah kamu menjelaskannya lagi?"],
+["available","e-VEI-le-bel","adj","tersedia; sempat","Are you available tomorrow?","Apakah kamu sempat besok?"],
+["arrive","e-RAIV","verb","tiba, sampai","The bus will arrive soon.","Busnya akan segera tiba."],
+["borrow","BO-rou","verb","meminjam","May I borrow your pen?","Boleh aku pinjam pulpenmu?"],
+["promise","PRO-mis","noun / verb","janji; berjanji","Keep your promise.","Tepati janjimu."],
+["quiet","KWAI-et","adj","sepi, tenang","I like quiet nights.","Aku suka malam yang tenang."]
+].filter(x=>x[1]!=="—");
+const KOSA0=new Date(2026,0,1);
+const kosaIdx=d=>{const n=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-KOSA0)/864e5);return ((n%KOSA.length)+KOSA.length)%KOSA.length;};
+let KOSAOFF=0;
+function kosaSay(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){toast("Suara belum didukung di perangkat ini");}}
+function kosakata(){
+  let K;try{K=JSON.parse(lsGet("kosakata.v1")||"{}");}catch(e){K={};}K.hafal=K.hafal||[];
+  const d=new Date();d.setDate(d.getDate()+KOSAOFF);const today=KOSAOFF===0;
+  const w=KOSA[kosaIdx(d)],hf=K.hafal.includes(w[0]);
+  const past=[...Array(7)].map((_,i)=>{const x=new Date();x.setDate(x.getDate()-i-1);return KOSA[kosaIdx(x)];});
+  const fd=d.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long"});
+  app.innerHTML=`<div class="wrap">
+  <div class="row" style="justify-content:space-between;align-items:center"><button class="back" id="kBack">‹ Rak</button><span class="small">Kosakata Inggris</span></div>
+  <p class="small" style="margin:18px 0 4px">${today?"Kosakata hari ini":"Kosakata"} · ${fd}</p>
+  <div class="card kosa">
+    <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h1 class="kw">${esc(w[0])}</h1><p class="kp">dibaca: <b>${esc(w[1])}</b><br><i>${esc(w[2])}</i></p></div>
+    <button class="kspk" id="kSay" aria-label="Dengarkan">🔊</button></div>
+    <p class="karti">${esc(w[3])}</p>
+    <div class="kex"><p class="ken">“${esc(w[4])}” <button class="kspk sm" id="kSay2" aria-label="Dengarkan contoh">🔊</button></p><p class="kid">${esc(w[5])}</p></div>
+    <button class="btn ${hf?"light":""}" id="kHf" style="margin-top:16px">${hf?"✓ Sudah hafal":"Tandai sudah hafal"}</button>
+  </div>
+  <div class="row" style="margin-top:10px"><button class="btn light" id="kPrev" style="padding:11px;font-size:13.5px">‹ Kemarin</button>${today?"":`<button class="btn light" id="kNext" style="padding:11px;font-size:13.5px">Berikutnya ›</button>`}</div>
+  <p class="small" style="margin:22px 2px 8px"><b>7 hari terakhir</b> · ${K.hafal.length} kata sudah kamu hafal</p>
+  <div class="card" style="padding:6px 14px">${past.map(p=>`<div class="kpast"><b>${esc(p[0])}</b><span>${esc(p[3])}</span>${K.hafal.includes(p[0])?"<em>✓</em>":""}</div>`).join("")}</div>
+  <p class="small" style="text-align:center;margin-top:16px">Kosakata baru muncul setiap hari 🌱</p></div>`;
+  $("#kBack").onclick=()=>{KOSAOFF=0;go("shelf");};
+  $("#kSay").onclick=()=>kosaSay(w[0]);$("#kSay2").onclick=()=>kosaSay(w[4]);
+  $("#kHf").onclick=()=>{K.hafal=hf?K.hafal.filter(x=>x!==w[0]):[...K.hafal,w[0]];lsSet("kosakata.v1",JSON.stringify(K));kosakata();};
+  $("#kPrev").onclick=()=>{KOSAOFF--;kosakata();};if($("#kNext"))$("#kNext").onclick=()=>{KOSAOFF++;kosakata();};
+}
+
 function lookSheet(){const e=document.createElement("div");e.className="modal";let L=look();
   const save=()=>{lsSet("ln.look",JSON.stringify(L));render();};
   const draw=()=>{e.innerHTML=`<div class="sheet" style="max-height:88vh;overflow:auto"><h3>🎨 Tampilan aplikasi</h3><p class="small" style="margin:4px 0 0">Pilih warna dan latar yang kamu suka. Langsung berubah, dan berlaku untuk semua produkmu di perangkat ini.</p>
@@ -493,6 +622,7 @@ function lookSheet(){const e=document.createElement("div");e.className="modal";l
 function render(){
   const nav=$("#nav");
   if(view==="shelf"){nav.classList.add("hidden");theme("hub");return shelf();}
+  if(view==="kosakata"){nav.classList.add("hidden");theme("hub");return kosakata();}
   if(view.startsWith("cu")){theme("cu");setNav("cu");nav.classList.remove("hidden");
     const sec={cusales:"cusales",cunota:"cusales",curep:"curep",cumore:"cumore",cushop:"cumore"}[view]||"cuhome";
     document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===sec));
@@ -2279,6 +2409,7 @@ function shelf(){if(CLEAN())return shelfClean();
      <img src="covers/${p.id}.jpg" alt=""><b>${esc(p.name)}</b><span>${esc(!live?p.tagline:(own?p.tagline:"Dapatkan di lynk.id/littlesnoor"))}</span></button>`}).join("")}</div>`).join("")}
   ${pushCard()}
   ${["littlesnoor@gmail.com"].includes((A.email||"").toLowerCase())?`<a class="card fbcard" href="adminwildhard/" style="text-decoration:none;color:inherit"><span style="font-size:28px">🛠️</span><span style="flex:1;text-align:left"><b>Dashboard admin</b><small>Progres user, penjualan, masukan & reward. Hanya terlihat olehmu</small></span><span class="small">›</span></a>`:""}
+  <button class="card fbcard" id="kosaOpen" style="border-style:solid"><span style="font-size:28px">🔤</span><span style="flex:1;text-align:left"><b>Kosakata Inggris hari ini: ${esc(KOSA[kosaIdx(new Date())][0])}</b><small>Satu kata baru setiap hari, lengkap dengan arti & contoh</small></span><span class="small">›</span></button>
   <button class="card fbcard" id="lookOpen" style="border-style:solid"><span style="font-size:28px">🎨</span><span style="flex:1;text-align:left"><b>Tampilan aplikasi</b><small>Ganti warna tema dan latar sesukamu</small></span><span class="small">›</span></button>
   <button class="card fbcard" id="fbOpen"><span style="font-size:28px">💌</span><span style="flex:1;text-align:left"><b>Tulis pesan dan kesanmu di sini ❤️</b><small>Kesan, masukan, ide produk baru, atau kalau ada yang error</small></span><span class="small">›</span></button>
   <div class="card" style="margin-top:18px;display:flex;align-items:center;gap:10px"><p class="small" style="margin:0;flex:1">Masuk sebagai <b>${esc(A.email||"")}</b></p><button class="mini" id="logoutBtn">Keluar</button></div>
@@ -2286,7 +2417,7 @@ function shelf(){if(CLEAN())return shelfClean();
 </div>`;
   $("#editShelf").onclick=()=>{shelfEdit=!shelfEdit;shelf();};bindSummary();bindMsgCard();
   bindPushCard();
-  $("#logoutTop").onclick=logout;$("#logoutBtn").onclick=logout;$("#fbOpen").onclick=feedbackSheet;$("#lookOpen").onclick=lookSheet;if($("#tsOpen"))$("#tsOpen").onclick=()=>testiSheet(owned,P0);
+  $("#logoutTop").onclick=logout;$("#logoutBtn").onclick=logout;$("#fbOpen").onclick=feedbackSheet;$("#lookOpen").onclick=lookSheet;$("#kosaOpen").onclick=()=>go("kosakata");if($("#tsOpen"))$("#tsOpen").onclick=()=>testiSheet(owned,P0);
   app.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{shelfCat=b.dataset.cat;shelf();});
   setTimeout(()=>{const on=app.querySelector("[data-cat].on");if(on)on.scrollIntoView({inline:"center",block:"nearest"});},0);
   app.querySelectorAll(".prod").forEach(el=>el.onclick=e=>{
@@ -2337,6 +2468,7 @@ function shelfClean(){
     ${LNS.badge()}
     ${MSGS.length?it("mMsg","💌","Pesan dari littlesnoor",unread?unread+" belum dibaca":""):""}
     ${it("mEdit","⇅","Atur rak","Sematkan & urutkan produk")}
+    ${it("mKosa","🔤","Kosakata Inggris","Hari ini: "+KOSA[kosaIdx(new Date())][0])}
     ${it("mLook","🎨","Tampilan aplikasi","Warna tema & latar")}
     ${it("mFb","❤️","Tulis pesan dan kesanmu","Kesan, masukan, ide, atau error")}
     ${adm?`<a class="sumrow" href="adminwildhard/" style="text-decoration:none;color:inherit"><span class="sumic">🛠️</span><span class="sumtx"><b>Dashboard admin</b><small>Hanya terlihat olehmu</small></span><span class="small">›</span></a>`:""}
@@ -2346,7 +2478,7 @@ function shelfClean(){
     <button class="btn ghost" id="mOut" style="margin-top:10px">Keluar</button></div>`;
     document.body.appendChild(e);bindPushCard();e.onclick=v=>{if(v.target===e)e.remove();};
     const on=(id,f)=>{const b=e.querySelector("#"+id);if(b)b.onclick=()=>{e.remove();f();};};
-    on("mSum",openSum);on("mMsg",msgList);on("mEdit",()=>{shelfEdit=true;shelf();});on("mLook",lookSheet);on("mFb",feedbackSheet);
+    on("mSum",openSum);on("mMsg",msgList);on("mEdit",()=>{shelfEdit=true;shelf();});on("mLook",lookSheet);on("mKosa",()=>go("kosakata"));on("mFb",feedbackSheet);
     on("mHelp",()=>window.open("https://instagram.com/littlesnoor","_blank","noopener"));on("mOut",logout);
     on("mOld",()=>{try{localStorage.removeItem("ln.clean");}catch(x){}shelf();});};
   app.querySelectorAll(".prod").forEach(el=>el.onclick=e=>{
@@ -2887,7 +3019,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=88;
+const APP_VERSION=89;
 (function(){
   let shown=false;
   async function check(){
