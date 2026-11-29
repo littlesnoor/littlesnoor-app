@@ -577,7 +577,17 @@ const KOSA=[
 const KOSA0=new Date(2026,0,1);
 const kosaIdx=d=>{const n=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-KOSA0)/864e5);return ((n%KOSA.length)+KOSA.length)%KOSA.length;};
 let KOSAOFF=0;
-function kosaSay(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){toast("Suara belum didukung di perangkat ini");}}
+let KVOICE=null;function kosaVoice(){try{const v=speechSynthesis.getVoices()||[];KVOICE=v.find(x=>/^en[-_]US/i.test(x.lang)&&/Samantha|Google|Aaron|Nicky|Female/i.test(x.name))||v.find(x=>/^en[-_](US|GB|AU)/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null;}catch(e){}}
+try{if(window.speechSynthesis){kosaVoice();speechSynthesis.onvoiceschanged=kosaVoice;}}catch(e){}
+function kosaSay(t){
+  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){toast("Suara belum didukung di perangkat ini");return;}
+  try{if(!KVOICE)kosaVoice();
+    if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t);u.lang=KVOICE?KVOICE.lang:"en-US";if(KVOICE)u.voice=KVOICE;u.rate=.85;u.pitch=1;u.volume=1;
+    let ok=false;u.onstart=()=>{ok=true;};u.onerror=()=>{if(!ok)toast("Suara belum bisa diputar. Coba matikan mode senyap 🔕 lalu ketuk lagi");};
+    setTimeout(()=>{speechSynthesis.resume();speechSynthesis.speak(u);},60);
+    setTimeout(()=>{if(!ok)toast("Kalau tidak terdengar, matikan mode senyap 🔕 dan naikkan volume, lalu ketuk lagi");},2200);
+  }catch(e){toast("Suara belum didukung di perangkat ini");}}
 function kosakata(){
   let K;try{K=JSON.parse(lsGet("kosakata.v1")||"{}");}catch(e){K={};}K.hafal=K.hafal||[];
   const d=new Date();d.setDate(d.getDate()+KOSAOFF);const today=KOSAOFF===0;
