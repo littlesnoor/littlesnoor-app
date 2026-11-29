@@ -2310,7 +2310,7 @@ function shelfClean(){
   const ini=((S.name||A.email||"?").trim()[0]||"?").toUpperCase();
   const d=new Date(),q=SHORTQ[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%SHORTQ.length];
   const pills=[sum?`<button class="cpill" id="cSum">${T.st>=1?`🔥 ${T.st} hari`:"📊 Ringkasanku"}</button>`:"",
-    sum&&!T.today?`<button class="cpill soft" id="cSum2">✍️ Belum mengisi hari ini</button>`:sum?`<span class="cpill soft">✅ Hari ini sudah mengisi</span>`:"",
+    sum?`<span class="cpill soft" style="cursor:default">${T.today?"✅ Hari ini sudah mengisi":"✍️ Belum mengisi hari ini"}</span>`:"",
     unread?`<button class="cpill hot" id="cMsg">💌 ${unread} pesan baru</button>`:""].join("");
   app.innerHTML=`<div class="wrap cwrap">
   <div class="ctop"><b class="clogo">littlesnoor</b><button class="cav" id="cMenu" aria-label="Menu">${esc(ini)}${needSync||unread?"<i></i>":""}</button></div>
@@ -2329,13 +2329,12 @@ function shelfClean(){
     e.innerHTML=`<div class="sheet">${h}<button class="btn ghost" id="sx" style="margin-top:10px">Tutup</button></div>`;document.body.appendChild(e);
     const tg=e.querySelector("#sumTg");if(tg)tg.style.display="none";e.querySelector("#sx").onclick=()=>e.remove();e.onclick=v=>{if(v.target===e)e.remove();};
     e.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{e.remove();openProduct(b.dataset.open);});};
-  if($("#cSum"))$("#cSum").onclick=openSum;if($("#cSum2"))$("#cSum2").onclick=openSum;if($("#cMsg"))$("#cMsg").onclick=msgList;
+  if($("#cSum"))$("#cSum").onclick=openSum;if($("#cMsg"))$("#cMsg").onclick=msgList;
   if($("#editShelf"))$("#editShelf").onclick=()=>{shelfEdit=false;shelf();};
   $("#cMenu").onclick=()=>{const e=document.createElement("div");e.className="modal";
     const it=(id,ic,t,s)=>`<button class="sumrow" id="${id}"><span class="sumic">${ic}</span><span class="sumtx"><b>${t}</b>${s?`<small>${s}</small>`:""}</span><span class="small">›</span></button>`;
     e.innerHTML=`<div class="sheet"><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><span class="cav big">${esc(ini)}</span><div style="min-width:0"><b>${S.name?esc(S.name):"Akunku"}</b><p class="small" style="margin:0;overflow:hidden;text-overflow:ellipsis">${esc(A.email||"")}</p></div></div>
     ${LNS.badge()}
-    ${sum?it("mSum","📊","Ringkasanku","Progres & lencana istiqamah"):""}
     ${MSGS.length?it("mMsg","💌","Pesan dari littlesnoor",unread?unread+" belum dibaca":""):""}
     ${it("mEdit","⇅","Atur rak","Sematkan & urutkan produk")}
     ${it("mLook","🎨","Tampilan aplikasi","Warna tema & latar")}
