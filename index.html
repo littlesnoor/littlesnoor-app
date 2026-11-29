@@ -363,6 +363,18 @@ body.wp-on::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:n
 .badge.on{opacity:1;filter:none;background:#FFF4E0;box-shadow:0 2px 8px rgba(224,161,46,.25)}
 .msgdot{display:inline-block;background:#C0563B;color:#fff;font-size:11px;font-weight:600;border-radius:99px;padding:1px 8px;margin-left:4px;vertical-align:middle}
 #msgCard{margin-top:14px}
+
+.cwrap{padding-top:22px}.ctop{display:flex;justify-content:space-between;align-items:center}.clogo{font:700 19px Poppins,system-ui;color:var(--ter)}
+.cav{position:relative;width:40px;height:40px;border-radius:50%;border:0;background:#EFE4DB;color:var(--ter);font:700 16px Poppins,system-ui;display:grid;place-items:center;cursor:pointer;flex:none}
+.cav i{position:absolute;top:1px;right:1px;width:10px;height:10px;border-radius:50%;background:#E0705A;border:2px solid var(--cream)}.cav.big{width:48px;height:48px;font-size:19px}
+.chi{margin:26px 0 0;color:var(--muted);font-size:15px}.cname{margin:0;font:700 30px Poppins,system-ui;color:var(--ink)}.cq{margin:6px 0 0;color:var(--muted);font-size:14px}
+.cpills{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.cpill{border:0;background:#fff;border-radius:99px;padding:8px 13px;font:600 12.5px Poppins,system-ui;color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.05);cursor:pointer}
+.cpill.soft{font-weight:500;color:var(--muted)}.cpill.hot{background:#FFE9E1;color:#9C3B22}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px 16px;margin-top:24px}@media(min-width:700px){.cgrid{grid-template-columns:repeat(3,1fr)}}
+.cbk{border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}.cbk b{display:block;margin-top:8px;font:500 13.5px Poppins,system-ui;color:var(--ink)}
+.ccv{position:relative;display:block;aspect-ratio:3/4;border-radius:16px;background-size:cover;background-position:center;box-shadow:0 8px 22px rgba(60,40,40,.12)}
+.ccv.dim{filter:saturate(.55) brightness(.97)}.ccv em{position:absolute;left:8px;top:8px;font-style:normal;background:rgba(255,255,255,.92);border-radius:99px;padding:3px 9px;font:600 11px Poppins,system-ui;color:var(--ink)}
+.ccv em.pn{left:auto;right:8px}.cgrid .sedit{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px;padding:0;background:none;box-shadow:none;width:auto;height:auto;transform:none;top:auto}.cgrid .sedit i{all:unset;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;font:700 15px Poppins,system-ui;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer}.cgrid .sedit i.on{background:#FFE9E1}.cgrid .sedit i.off{opacity:.35}
 </style>
 </head>
 <body>
@@ -409,6 +421,9 @@ const partOf=n=>PARTS.find(p=>n>=p.r[0]&&n<=p.r[1]);
 const doneCount=()=>Object.values(S.done).filter(Boolean).length;
 const curDay=()=>{for(let i=1;i<=30;i++) if(!S.done[i]) return i; return 30;};
 function ymd(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+(function(){try{const q=new URLSearchParams(location.search);if(q.has("clean")){if(q.get("clean")==="0")localStorage.removeItem("ln.clean");else localStorage.setItem("ln.clean","1");history.replaceState(null,"",location.pathname);}}catch(e){}})();
+const CLEAN=()=>{try{return localStorage.getItem("ln.clean")==="1";}catch(e){return false;}};
+const SHORTQ=["Pelan-pelan saja, yang penting jalan.","Satu halaman hari ini sudah cukup.","Tumbuh pelan, bersinar perlahan.","Hari ini, mulai dari yang kecil dulu.","Allah melihat setiap usahamu 🤍","Istirahat juga bagian dari tumbuh.","Tulis saja dulu, rapi belakangan."];
 function greet(){const h=new Date().getHours();if(h<4)return["Masih terjaga","Istirahat juga bagian dari tumbuh 🤍"];return[h<11?"Selamat pagi":h<15?"Selamat siang":h<18?"Selamat sore":"Selamat malam",null];}
 function words(){let n=0;const walk=v=>{if(typeof v==="string")n+=(v.trim().match(/\S+/g)||[]).length;else if(Array.isArray(v))v.forEach(walk);else if(v&&typeof v==="object")Object.values(v).forEach(walk);};walk(S.ans);return n;}
 function stepsDone(){return Object.values(S.step).filter(Boolean).length;}
@@ -2229,7 +2244,7 @@ function summaryCard(owned,P0){
   let st=0;const c=new Date();if(!days.has(ymd(c)))c.setDate(c.getDate()-1);while(days.has(ymd(c))){st++;c.setDate(c.getDate()-1);}
   // rekor hari berturut-turut sepanjang waktu
   let best=0,run=0,prev=null;[...days].filter(d=>d<=ymd(new Date())).sort().forEach(d=>{const t=Date.parse(d+"T00:00:00");run=(prev!=null&&Math.round((t-prev)/864e5)===1)?run+1:1;prev=t;if(run>best)best=run;});
-  best=Math.max(best,st);
+  best=Math.max(best,st);window.LN_ST={st,best,today:days.has(ymd(new Date()))};
   const got=BADGES.filter(b=>best>=b[0]),nxt=BADGES.find(b=>best<b[0]);
   setTimeout(()=>celebrate(got),400);
   const head=st>=2?`🔥 <b>${st} hari</b> berturut-turut kamu mengisi. MasyaAllah!`:days.has(ymd(new Date()))?"✅ Hari ini kamu sudah mengisi. Terus pelan-pelan ya.":"Belum ada isian hari ini. Satu langkah kecil saja cukup 🤍";
@@ -2239,7 +2254,7 @@ function summaryCard(owned,P0){
   <p class="small" style="margin:6px 0 8px">${nxt?`Rekormu <b>${best} hari</b> berturut-turut. ${nxt[0]-Math.max(st,0)>0?`<b>${nxt[0]-st} hari lagi</b> mengisi tanpa bolong untuk lencana ${nxt[1]} <b>${nxt[2]}</b>.`:""}`:`MasyaAllah, semua lencana sudah kamu raih! 🏅`}<br>🎁 Tiap bulan, beberapa user yang paling istiqamah mendapat <b>Traktiran littlesnoor</b>.</p>${rows.map(([id,ic,nm,txt,pr])=>`<button class="sumrow" data-open="${id}"><span class="sumic">${ic}</span><span class="sumtx"><b>${nm}</b><small>${txt}</small>${pr!=null?`<i class="sumbar"><i style="width:${Math.round(Math.max(0,Math.min(1,pr))*100)}%"></i></i>`:""}</span><span class="small">›</span></button>`).join("")}`:""}</div>`;}
 function bindSummary(){const t=$("#sumTg");if(t)t.onclick=()=>{sumOpen=!sumOpen;try{localStorage.setItem("ln.sumOpen",sumOpen?"1":"0");}catch(e){}shelf();};
   app.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openProduct(b.dataset.open));}
-function shelf(){
+function shelf(){if(CLEAN())return shelfClean();
   const A=acc()||{}, owned=[...(A.owned||[]),"saku"], P0=[...(A.products||[]),SAKU];
   const [sal,gsub]=greet();
   let SO;try{SO=JSON.parse(lsGet("littlesnoor.shelf")||"null");}catch(e){}SO=Object.assign({order:[],pin:[]},SO||{});
@@ -2276,6 +2291,65 @@ function shelf(){
   app.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{shelfCat=b.dataset.cat;shelf();});
   setTimeout(()=>{const on=app.querySelector("[data-cat].on");if(on)on.scrollIntoView({inline:"center",block:"nearest"});},0);
   app.querySelectorAll(".prod").forEach(el=>el.onclick=e=>{
+    if(shelfEdit){const t=e.target;
+      if(t.dataset.pin){const id=t.dataset.pin;SO.pin=SO.pin.includes(id)?SO.pin.filter(x=>x!==id):[...SO.pin,id];saveSO();shelf();}
+      else if(t.dataset.mv&&!t.classList.contains("off")){const ids=P.map(x=>x.id),i=ids.indexOf(t.dataset.p),j=i+(+t.dataset.mv);[ids[i],ids[j]]=[ids[j],ids[i]];
+        const pinned=SO.pin.filter(x=>ids.includes(x));SO.pin=ids.filter(x=>pinned.includes(x));SO.order=ids;saveSO();shelf();}
+      return;}
+    openProduct(el.dataset.id);});
+}
+
+/* ===== Tampilan rak versi clean (uji coba, aktif lewat ?clean=1) ===== */
+function shelfClean(){
+  const A=acc()||{}, owned=[...(A.owned||[]),"saku"], P0=[...(A.products||[]),SAKU];
+  const [sal]=greet();const adm=["littlesnoor@gmail.com"].includes((A.email||"").toLowerCase());
+  let SO;try{SO=JSON.parse(lsGet("littlesnoor.shelf")||"null");}catch(e){}SO=Object.assign({order:[],pin:[]},SO||{});
+  const rank=p=>{const pi=SO.pin.indexOf(p.id),oi=SO.order.indexOf(p.id),di=P0.indexOf(p);return (pi>=0?pi:1000)*100000+(oi>=0?oi:500+di)*10;};
+  const P=[...P0].sort((a,b)=>rank(a)-rank(b));const saveSO=()=>lsSet("littlesnoor.shelf",JSON.stringify(SO));
+  const sum=summaryCard(owned,P0);const T=window.LN_ST||{st:0,today:false};
+  const unread=MSGS.filter(m=>!m.read).length,needSync=!(window.LNS&&LNS.has());
+  const ini=((S.name||A.email||"?").trim()[0]||"?").toUpperCase();
+  const d=new Date(),q=SHORTQ[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%SHORTQ.length];
+  const pills=[sum?`<button class="cpill" id="cSum">${T.st>=1?`🔥 ${T.st} hari`:"📊 Ringkasanku"}</button>`:"",
+    sum&&!T.today?`<button class="cpill soft" id="cSum2">✍️ Belum mengisi hari ini</button>`:sum?`<span class="cpill soft">✅ Hari ini sudah mengisi</span>`:"",
+    unread?`<button class="cpill hot" id="cMsg">💌 ${unread} pesan baru</button>`:""].join("");
+  app.innerHTML=`<div class="wrap cwrap">
+  <div class="ctop"><b class="clogo">littlesnoor</b><button class="cav" id="cMenu" aria-label="Menu">${esc(ini)}${needSync||unread?"<i></i>":""}</button></div>
+  <p class="chi">${sal},</p><h1 class="cname">${S.name?esc(S.name):"Sahabat"} ${sal==="Masih terjaga"?"🌙":"🤍"}</h1>
+  <p class="cq">${q}</p>
+  ${pills.trim()?`<div class="cpills">${pills}</div>`:""}
+  ${shelfEdit?`<div class="row" style="justify-content:space-between;align-items:center;margin-top:14px"><p class="small" style="margin:0">Ketuk 📌 untuk menyematkan, ‹ › untuk menggeser.</p><button class="pillbtn" id="editShelf">✓ Selesai</button></div>`:""}
+  <div class="cgrid ${shelfEdit?"editing":""}">${P.map((p,ix)=>{const own=owned.includes(p.id),live=p.live,pin=SO.pin.includes(p.id);
+    const tag=p.id==="saku"?"Gratis":!live?(adm&&own?"Pratinjau":"Segera"):(own?"":"🔒");
+    return `<button class="cbk" data-id="${p.id}"><span class="ccv ${own&&live?"":"dim"}" style="background-image:url(covers/${p.id}.jpg)">${tag?`<em>${tag}</em>`:""}${pin&&!shelfEdit?`<em class="pn">📌</em>`:""}
+    ${shelfEdit?`<span class="sedit"><i data-mv="-1" data-p="${p.id}" ${ix===0?'class="off"':""}>‹</i><i data-pin="${p.id}" class="${pin?"on":""}">📌</i><i data-mv="1" data-p="${p.id}" ${ix===P.length-1?'class="off"':""}>›</i></span>`:""}</span><b>${esc(p.name)}</b></button>`;}).join("")}</div>
+</div>`;
+  const openSum=()=>{const e=document.createElement("div");e.className="modal";const keep=sumOpen;sumOpen=true;const h=summaryCard(owned,P0);sumOpen=keep;
+    e.innerHTML=`<div class="sheet">${h}<button class="btn ghost" id="sx" style="margin-top:10px">Tutup</button></div>`;document.body.appendChild(e);
+    const tg=e.querySelector("#sumTg");if(tg)tg.style.display="none";e.querySelector("#sx").onclick=()=>e.remove();e.onclick=v=>{if(v.target===e)e.remove();};
+    e.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{e.remove();openProduct(b.dataset.open);});};
+  if($("#cSum"))$("#cSum").onclick=openSum;if($("#cSum2"))$("#cSum2").onclick=openSum;if($("#cMsg"))$("#cMsg").onclick=msgList;
+  if($("#editShelf"))$("#editShelf").onclick=()=>{shelfEdit=false;shelf();};
+  $("#cMenu").onclick=()=>{const e=document.createElement("div");e.className="modal";
+    const it=(id,ic,t,s)=>`<button class="sumrow" id="${id}"><span class="sumic">${ic}</span><span class="sumtx"><b>${t}</b>${s?`<small>${s}</small>`:""}</span><span class="small">›</span></button>`;
+    e.innerHTML=`<div class="sheet"><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><span class="cav big">${esc(ini)}</span><div style="min-width:0"><b>${S.name?esc(S.name):"Akunku"}</b><p class="small" style="margin:0;overflow:hidden;text-overflow:ellipsis">${esc(A.email||"")}</p></div></div>
+    ${LNS.badge()}
+    ${sum?it("mSum","📊","Ringkasanku","Progres & lencana istiqamah"):""}
+    ${MSGS.length?it("mMsg","💌","Pesan dari littlesnoor",unread?unread+" belum dibaca":""):""}
+    ${it("mEdit","⇅","Atur rak","Sematkan & urutkan produk")}
+    ${it("mLook","🎨","Tampilan aplikasi","Warna tema & latar")}
+    ${it("mFb","❤️","Tulis pesan dan kesanmu","Kesan, masukan, ide, atau error")}
+    ${adm?`<a class="sumrow" href="adminwildhard/" style="text-decoration:none;color:inherit"><span class="sumic">🛠️</span><span class="sumtx"><b>Dashboard admin</b><small>Hanya terlihat olehmu</small></span><span class="small">›</span></a>`:""}
+    ${pushCard()}
+    ${it("mHelp","💬","Bantuan","DM Instagram @littlesnoor")}
+    ${adm?it("mOld","↩️","Kembali ke tampilan lama","Matikan uji coba tampilan clean"):""}
+    <button class="btn ghost" id="mOut" style="margin-top:10px">Keluar</button></div>`;
+    document.body.appendChild(e);bindPushCard();e.onclick=v=>{if(v.target===e)e.remove();};
+    const on=(id,f)=>{const b=e.querySelector("#"+id);if(b)b.onclick=()=>{e.remove();f();};};
+    on("mSum",openSum);on("mMsg",msgList);on("mEdit",()=>{shelfEdit=true;shelf();});on("mLook",lookSheet);on("mFb",feedbackSheet);
+    on("mHelp",()=>window.open("https://instagram.com/littlesnoor","_blank","noopener"));on("mOut",logout);
+    on("mOld",()=>{try{localStorage.removeItem("ln.clean");}catch(x){}shelf();});};
+  app.querySelectorAll(".cbk").forEach(el=>el.onclick=e=>{
     if(shelfEdit){const t=e.target;
       if(t.dataset.pin){const id=t.dataset.pin;SO.pin=SO.pin.includes(id)?SO.pin.filter(x=>x!==id):[...SO.pin,id];saveSO();shelf();}
       else if(t.dataset.mv&&!t.classList.contains("off")){const ids=P.map(x=>x.id),i=ids.indexOf(t.dataset.p),j=i+(+t.dataset.mv);[ids[i],ids[j]]=[ids[j],ids[i]];
