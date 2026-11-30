@@ -576,8 +576,15 @@ const KOSA=[
 ].filter(x=>x[1]!=="—");
 const KOSA0=new Date(2026,0,1);
 const kosaIdx=d=>{const n=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-KOSA0)/864e5);return ((n%KOSA.length)+KOSA.length)%KOSA.length;};
-let KOSAOFF=0;
-let KVOICE=null;function kosaVoice(){try{const v=speechSynthesis.getVoices()||[];KVOICE=v.find(x=>/^en[-_]US/i.test(x.lang)&&/Samantha|Google|Aaron|Nicky|Female/i.test(x.name))||v.find(x=>/^en[-_](US|GB|AU)/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null;}catch(e){}}
+let KOSAOFF=0;const KAUD={};
+async function kosaPrep(w){if(KAUD[w]!==undefined)return;KAUD[w]=null;
+  try{let m={};try{m=JSON.parse(localStorage.getItem("kosakata.audio")||"{}");}catch(e){}
+    let url=m[w];if(url===undefined){const r=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(w));
+      if(r.ok){const j=await r.json(),ph=(j||[]).flatMap(x=>x.phonetics||[]).filter(x=>x.audio);url=((ph.find(x=>/-us\.mp3$/.test(x.audio))||ph.find(x=>/-(uk|au)\.mp3$/.test(x.audio))||ph[0]||{}).audio)||"";}else url="";
+      m[w]=url;try{localStorage.setItem("kosakata.audio",JSON.stringify(m));}catch(e){}}
+    if(url){const a=new Audio(url);a.preload="auto";KAUD[w]=a;}}catch(e){}}
+function kosaWord(w){const a=KAUD[w];if(a){try{a.currentTime=0;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>kosaSay(w));return;}catch(e){}}kosaSay(w);}
+let KVOICE=null;function kosaVoice(){try{const v=speechSynthesis.getVoices()||[];KVOICE=v.find(x=>/^en/i.test(x.lang)&&/Premium|Enhanced|Natural|Neural|Siri/i.test(x.name))||v.find(x=>/^en[-_]US/i.test(x.lang)&&/Samantha|Ava|Google US|Aaron|Nicky/i.test(x.name))||v.find(x=>/^en[-_](US|GB|AU)/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null;}catch(e){}}
 try{if(window.speechSynthesis){kosaVoice();speechSynthesis.onvoiceschanged=kosaVoice;}}catch(e){}
 function kosaSay(t){
   if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){toast("Suara belum didukung di perangkat ini");return;}
@@ -607,9 +614,10 @@ function kosakata(){
   <div class="row" style="margin-top:10px"><button class="btn light" id="kPrev" style="padding:11px;font-size:13.5px">‹ Kemarin</button>${today?"":`<button class="btn light" id="kNext" style="padding:11px;font-size:13.5px">Berikutnya ›</button>`}</div>
   <p class="small" style="margin:22px 2px 8px"><b>7 hari terakhir</b> · ${K.hafal.length} kata sudah kamu hafal</p>
   <div class="card" style="padding:6px 14px">${past.map(p=>`<div class="kpast"><b>${esc(p[0])}</b><span>${esc(p[3])}</span>${K.hafal.includes(p[0])?"<em>✓</em>":""}</div>`).join("")}</div>
-  <p class="small" style="text-align:center;margin-top:16px">Kosakata baru muncul setiap hari 🌱</p></div>`;
+  <p class="small" style="text-align:center;margin-top:16px">Kosakata baru muncul setiap hari 🌱</p>
+  <p class="small" style="text-align:center;margin-top:6px;font-size:11px;opacity:.7">Suara kata: rekaman manusia dari Wikimedia Commons (CC BY-SA) via dictionaryapi.dev. Suara kalimat memakai suara bawaan HP.</p></div>`;
   $("#kBack").onclick=()=>{KOSAOFF=0;go("shelf");};
-  $("#kSay").onclick=()=>kosaSay(w[0]);$("#kSay2").onclick=()=>kosaSay(w[4]);
+  kosaPrep(w[0]);$("#kSay").onclick=()=>kosaWord(w[0]);$("#kSay2").onclick=()=>kosaSay(w[4]);
   $("#kHf").onclick=()=>{K.hafal=hf?K.hafal.filter(x=>x!==w[0]):[...K.hafal,w[0]];lsSet("kosakata.v1",JSON.stringify(K));kosakata();};
   $("#kPrev").onclick=()=>{KOSAOFF--;kosakata();};if($("#kNext"))$("#kNext").onclick=()=>{KOSAOFF++;kosakata();};
 }
@@ -3029,7 +3037,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=89;
+const APP_VERSION=90;
 (function(){
   let shown=false;
   async function check(){
