@@ -379,6 +379,9 @@ body.wp-on::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:n
 .karti{margin:16px 0 0;font:600 19px Poppins,system-ui;color:var(--ter)}.kex{margin-top:16px;padding:14px 16px;border-radius:16px;background:#FAF5F0}
 .ken{margin:0;font-size:15px;line-height:1.55;color:var(--ink)}.kid{margin:6px 0 0;font-size:13.5px;color:var(--muted);font-style:italic}
 .kpast{display:flex;gap:10px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line)}.kpast:last-child{border-bottom:0}.kpast b{min-width:96px;font-size:14px}.kpast span{flex:1;font-size:13px;color:var(--muted)}.kpast em{font-style:normal;color:#5E8B6A;font-weight:700}
+.chat{flex:1;overflow:auto;margin-top:12px;padding:4px 2px;display:flex;flex-direction:column;gap:10px;min-height:120px}
+.cb{max-width:85%;align-self:flex-start;background:#FFF3EC;border-radius:18px 18px 18px 6px;padding:10px 14px}.cb div{white-space:pre-wrap;line-height:1.55;font-size:14.5px}
+.cb small{display:block;margin-top:4px;font-size:11px;color:var(--muted)}.cb.me{align-self:flex-end;background:#E9F3EC;border-radius:18px 18px 6px 18px}
 </style>
 </head>
 <body>
@@ -2330,29 +2333,33 @@ async function loadMsgs(){if(!window.LNS||!LNS.has()||navigator.onLine===false)r
   try{const r=await rpc("my_messages",{},true);if(Array.isArray(r)){MSGS=r;try{localStorage.setItem("ln.msgs",JSON.stringify(r));}catch(e){}
     if(view==="shelf"&&!document.querySelector(".modal")){const c=document.getElementById("msgCard");if(c)c.outerHTML=msgCard();bindMsgCard();}
     const n=MSGS.find(m=>!m.read);let shown=[];try{shown=JSON.parse(localStorage.getItem("ln.msgShown")||"[]");}catch(e){}
-    if(n&&!shown.includes(n.id)&&!document.querySelector(".modal")){shown.push(n.id);try{localStorage.setItem("ln.msgShown",JSON.stringify(shown.slice(-50)));}catch(e){}openMsg(n.id);}}}catch(e){}}
+    const nk=n?(n.id+"-"+(n.thread||[]).filter(x=>x.sender==="admin").length):null,sk=n&&nk.endsWith("-0")?n.id:nk;
+    if(n&&!shown.includes(sk)&&!document.querySelector(".modal")){shown.push(sk);try{localStorage.setItem("ln.msgShown",JSON.stringify(shown.slice(-50)));}catch(e){}openMsg(n.id);}}}catch(e){}}
 function msgCard(){if(!MSGS.length)return `<span id="msgCard"></span>`;const u=MSGS.filter(m=>!m.read).length;
   return `<button class="card fbcard" id="msgCard" style="border-style:solid;border-color:#E7B9A5;background:#FFF3EC"><span style="font-size:28px">💌</span><span style="flex:1;text-align:left"><b>Pesan dari littlesnoor${u?` <span class="msgdot">${u} baru</span>`:""}</b><small>${esc((MSGS[0]||{}).title||"")}</small></span><span class="small">›</span></button>`;}
 function bindMsgCard(){const c=document.getElementById("msgCard");if(c&&c.tagName==="BUTTON")c.onclick=msgList;}
 function msgList(){const e=document.createElement("div");e.className="modal";
-  e.innerHTML=`<div class="sheet"><h3>💌 Pesan dari littlesnoor</h3>${MSGS.map(m=>`<button class="sumrow" data-m="${m.id}"><span class="sumic">${m.read?"📭":"📬"}</span><span class="sumtx"><b>${esc(m.title)}</b><small>${new Date(m.at).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})}</small></span><span class="small">›</span></button>`).join("")}<button class="btn ghost" id="mx" style="margin-top:10px">Tutup</button></div>`;
+  e.innerHTML=`<div class="sheet"><h3>💌 Pesan dari littlesnoor</h3>${MSGS.map(m=>`<button class="sumrow" data-m="${m.id}"><span class="sumic">${m.read?"📭":"📬"}</span><span class="sumtx"><b>${esc(m.title)}</b><small>${(()=>{const t=m.thread||[],l=t[t.length-1];return l?(l.sender==="user"?"Kamu: ":"littlesnoor: ")+esc(String(l.body).slice(0,40)):new Date(m.at).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});})()}</small></span><span class="small">›</span></button>`).join("")}<button class="btn ghost" id="mx" style="margin-top:10px">Tutup</button></div>`;
   document.body.appendChild(e);e.querySelector("#mx").onclick=()=>e.remove();e.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{e.remove();openMsg(+b.dataset.m);});}
-function openMsg(id){const m=MSGS.find(x=>x.id===id);if(!m)return;const e=document.createElement("div");e.className="modal";
-  e.innerHTML=`<div class="sheet"><div style="font-size:42px;text-align:center">${m.kind==="ucapan"?"🎁":"💌"}</div><h3 style="text-align:center;margin-top:4px">${esc(m.title)}</h3>
-  <p class="small" style="text-align:center;margin:0 0 10px">${new Date(m.at).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})} · dari littlesnoor</p>
-  <div style="white-space:pre-wrap;line-height:1.6;font-size:14.5px;background:#FFF9F3;border-radius:16px;padding:14px">${esc(m.body)}</div>
-  <button class="btn" id="mr" style="margin-top:12px">💬 Balas</button><button class="btn ghost" id="mx" style="margin-top:8px">Tutup</button></div>`;
-  document.body.appendChild(e);e.querySelector("#mx").onclick=()=>e.remove();
-  e.querySelector("#mr").onclick=()=>{e.remove();replyMsg(m);};
+function openMsg(id){const m=MSGS.find(x=>x.id===id);if(!m)return;const A=acc()||{},e=document.createElement("div");e.className="modal";
+  const dt=x=>new Date(x).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  const bub=(who,body,at)=>`<div class="cb ${who==="user"?"me":""}"><div>${esc(body)}</div><small>${who==="user"?"Kamu":"littlesnoor"} · ${dt(at)}</small></div>`;
+  const draw=()=>{const box=e.querySelector("#chat");box.innerHTML=bub("admin",m.body,m.at)+(m.thread||[]).map(x=>bub(x.sender,x.body,x.at)).join("");box.scrollTop=box.scrollHeight;};
+  e.innerHTML=`<div class="sheet" style="display:flex;flex-direction:column;max-height:88vh"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:30px">${m.kind==="ucapan"?"🎁":"💌"}</span><div style="min-width:0"><h3 style="margin:0">${esc(m.title)}</h3><p class="small" style="margin:0">Percakapan dengan littlesnoor</p></div></div>
+  <div id="chat" class="chat"></div>
+  <div class="row" style="gap:8px;align-items:flex-end;margin-top:10px"><textarea id="rm" rows="2" style="flex:1;min-height:48px;margin:0" placeholder="Tulis balasanmu..."></textarea><button class="btn" id="rs2" style="width:auto;padding:12px 16px">Kirim</button></div>
+  <button class="btn ghost" id="mx" style="margin-top:8px">Tutup</button></div>`;
+  document.body.appendChild(e);draw();e.querySelector("#mx").onclick=()=>e.remove();e.onclick=v=>{if(v.target===e)e.remove();};
+  e.querySelector("#rs2").onclick=async()=>{const ta=e.querySelector("#rm"),t=ta.value.trim();if(t.length<2){toast("Tulis balasannya dulu ya");return;}const b=e.querySelector("#rs2");b.disabled=true;b.textContent="...";
+    let ok=false;try{const r=await rpc("user_reply_message",{p_id:m.id,p_body:t.slice(0,2000)},true);ok=!!(r&&r.ok);}catch(x){}
+    if(!ok){try{const r=await rpc("send_feedback",{p_email:A.email||"",p_kind:"balasan",p_msg:t.slice(0,2000),p_ctx:"balas pesan #"+m.id+": "+String(m.title).slice(0,120)});ok=!(r&&r.ok===false);}catch(x){}}
+    b.disabled=false;b.textContent="Kirim";
+    if(!ok){toast("Belum terkirim, cek internetmu ya");return;}
+    (m.thread=m.thread||[]).push({sender:"user",body:t,at:new Date().toISOString(),read:true});ta.value="";draw();
+    try{localStorage.setItem("ln.msgs",JSON.stringify(MSGS));}catch(x){}toast("Balasan terkirim 🤍");};
   if(!m.read){m.read=true;try{localStorage.setItem("ln.msgs",JSON.stringify(MSGS));}catch(x){}rpc("read_message",{p_id:m.id},true).catch(()=>{});
     if(view==="shelf"){const c=document.getElementById("msgCard");if(c){c.outerHTML=msgCard();bindMsgCard();}}}}
-function replyMsg(m){const A=acc()||{},e=document.createElement("div");e.className="modal";
-  e.innerHTML=`<div class="sheet"><h3>💬 Balas pesan</h3><p class="small">Balasanmu langsung sampai ke littlesnoor.</p><textarea id="rm" style="min-height:130px;margin-top:8px" placeholder="Tulis balasanmu..."></textarea>
-  <button class="btn" id="rs2" style="margin-top:12px">Kirim balasan</button><button class="btn ghost" id="rx" style="margin-top:8px">Batal</button></div>`;
-  document.body.appendChild(e);e.querySelector("#rx").onclick=()=>e.remove();
-  e.querySelector("#rs2").onclick=async()=>{const t=e.querySelector("#rm").value.trim();if(t.length<2){toast("Tulis balasannya dulu ya");return;}const b=e.querySelector("#rs2");b.disabled=true;b.textContent="Mengirim...";
-    try{const r=await rpc("send_feedback",{p_email:A.email||"",p_kind:"balasan",p_msg:t.slice(0,2000),p_ctx:"balas pesan: "+String(m.title).slice(0,120)});if(r&&r.ok===false)throw 0;e.remove();toast("Balasan terkirim 🤍");}
-    catch(x){b.disabled=false;b.textContent="Kirim balasan";toast("Belum terkirim, cek internetmu ya");}};}
+function replyMsg(m){openMsg(m.id);}
 /* ===== Lencana istiqamah (hari berturut-turut mengisi) ===== */
 const BADGES=[[3,"🌱","Langkah Awal"],[7,"⭐","Seminggu Istiqamah"],[14,"🌙","Dua Pekan Konsisten"],[30,"✨","Sebulan Bersinar"],[60,"🌿","Dua Bulan Teguh"],[100,"🏅","Seratus Hari Bercahaya"]];
 function celebrate(got){
@@ -3036,7 +3043,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=92;
+const APP_VERSION=93;
 (function(){
   let shown=false;
   async function check(){

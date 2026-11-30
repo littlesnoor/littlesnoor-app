@@ -40,6 +40,7 @@ h2{font-size:16px;margin:26px 0 10px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
 .chip{background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:500}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tchat{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px}.tb{max-width:85%;align-self:flex-start;background:#F3EEF6;border-radius:16px 16px 16px 6px;padding:9px 13px}.tb div{white-space:pre-wrap}.tb small{display:block;margin-top:3px;font-size:11px;color:var(--soft)}.tb.me{align-self:flex-end;background:#FFF1E6;border-radius:16px 16px 6px 16px}
 .tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 0 12px;margin:8px 0 4px;background:var(--bg,#FBF8F5);scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 .tabb{position:relative;text-align:center;background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:10px 6px;font-weight:600;font-size:13px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.04)}
 .tabb.on{background:var(--ink);color:#fff;border-color:var(--ink)}.tabb em{font-style:normal;position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#E0705A;color:#fff;font-size:11px;line-height:20px;text-align:center}.tabb em:empty{display:none}
@@ -184,6 +185,21 @@ async function compose(d){if(!d)return;const o=document.createElement("div");o.c
       if(r.status===404){b.textContent="Fitur pesan belum dipasang (jalankan supabase/06-pesan-pembeli.sql)";return;}
       const j=await r.json();if(!j.ok)throw 0;o.querySelector(".box").innerHTML=`<p style="font-size:40px;margin:0;text-align:center">✅</p><p style="text-align:center"><b>Terkirim ke ${esc(d.email)}</b><br><span class="sub">Muncul saat dia membuka aplikasi.</span></p><button id="ok2" style="width:100%">Tutup</button>`;o.querySelector("#ok2").onclick=()=>o.remove();}
     catch(e){b.disabled=false;b.textContent="Coba kirim lagi";}};}
+/* ===== Percakapan: admin <-> user saling balas ===== */
+async function thread(id){const o=document.createElement("div");o.className="ov";o.innerHTML=`<div class="box"><p class="sub">Memuat percakapan...</p></div>`;document.body.appendChild(o);o.onclick=e=>{if(e.target===o)o.remove();};
+  const call=async(fn,body)=>{const t=await token();const r=await fetch(CONFIG.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"Content-Type":"application/json",apikey:CONFIG.key,Authorization:"Bearer "+t},body:JSON.stringify(body)});if(r.status===404)return {missing:true};return r.json();};
+  let d;try{d=await call("admin_thread",{p_id:id});}catch(e){d=null;}
+  if(!d||d.missing||!d.ok){o.querySelector(".box").innerHTML=`<p><b>${d&&d.missing?"Fitur balas-membalas belum dipasang.":"Percakapan tidak ditemukan."}</b></p>${d&&d.missing?`<p class="sub">Jalankan <code>supabase/08-pesan-balasan.sql</code> di Supabase → SQL Editor.</p>`:""}<button id="tx" style="width:100%;margin-top:10px">Tutup</button>`;o.querySelector("#tx").onclick=()=>o.remove();return;}
+  const dt=x=>new Date(x).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  const bub=(who,body,at,rd)=>`<div class="tb ${who==="admin"?"me":""}"><div>${esc(body)}</div><small>${who==="admin"?"Kamu (littlesnoor)":esc(d.email)} · ${dt(at)}${who==="admin"?(rd?" · dibaca":" · belum dibaca"):""}</small></div>`;
+  const draw=()=>{const c=o.querySelector("#tc");c.innerHTML=bub("admin",d.body,d.at,d.read)+(d.thread||[]).map(x=>bub(x.sender,x.body,x.at,x.read)).join("");c.scrollTop=c.scrollHeight;};
+  o.querySelector(".box").innerHTML=`<b style="font-size:16px">💬 ${esc(d.title)}</b><p class="sub" style="margin:2px 0 8px">Percakapan dengan <b>${esc(d.email)}</b>. Balasanmu muncul di pesan yang sama di aplikasinya.</p>
+   <div id="tc" class="tchat"></div><textarea id="tr" rows="3" placeholder="Tulis balasan..." style="margin-top:10px"></textarea>
+   <div style="display:flex;gap:8px;margin-top:10px"><button class="light" id="tx" style="flex:1">Tutup</button><button id="ts" style="flex:2">Kirim balasan</button></div>`;
+  draw();o.querySelector("#tx").onclick=()=>o.remove();
+  o.querySelector("#ts").onclick=async()=>{const ta=o.querySelector("#tr"),t=ta.value.trim(),b=o.querySelector("#ts");if(t.length<2){ta.focus();return;}b.disabled=true;b.textContent="Mengirim...";
+    try{const j=await call("admin_reply_message",{p_id:id,p_body:t});if(!j||!j.ok)throw 0;(d.thread=d.thread||[]).push({sender:"admin",body:t,at:new Date().toISOString(),read:false});ta.value="";draw();b.textContent="Terkirim ✓";setTimeout(()=>{b.textContent="Kirim balasan";b.disabled=false;},1200);}
+    catch(e){b.disabled=false;b.textContent="Coba kirim lagi";}};}
 /* tombol kirim email: Gmail di web (default) atau aplikasi email */
 function mailBtns(to,sub,body,label){
   const g="https://mail.google.com/mail/?authuser=littlesnoor@gmail.com&view=cm&fs=1&to="+encodeURIComponent(to)+"&su="+encodeURIComponent(sub)+"&body="+encodeURIComponent(body);
@@ -278,6 +294,8 @@ function drawExtra(){
   <div class="chips"><button class="chip ${!FBALL?"on":""}" data-fb="0">Belum selesai</button><button class="chip ${FBALL===true?"on":""}" data-fb="1">Semua</button><button class="chip ${FBALL==="t"?"on":""}" data-fb="t">⭐ Testimoni (${F.filter(f=>f.kind==="testimoni").length})</button></div>
   <div>${(FBALL==="t"?F.filter(f=>f.kind==="testimoni"):FBALL?F:open).map(f=>`<div class="user"><div class="urow"><div><span class="p" style="--c:${f.kind==="testimoni"?"#C98A1E":"var(--teal)"}">${f.kind==="testimoni"?"⭐ testimoni":esc(f.kind||"saran")}</span> <span class="em" style="font-weight:500">${esc(f.email||"tanpa email")}</span></div><div class="when">${agoTxt(f.at)}</div></div>
     <p style="margin:8px 0 6px;white-space:pre-wrap">${esc(f.msg||"")}</p>${f.ctx?`<p class="sub">dari: ${esc(f.ctx)}</p>`:""}
+    ${(()=>{const mm=/balas pesan #(\d+)/.exec(f.ctx||"");if(mm)return `<button data-th="${mm[1]}" style="margin:6px 6px 0 0;padding:6px 12px;font-size:12px">↩️ Balas</button>`;
+      if(f.kind==="balasan"&&f.email)return appBtn(f.email,"Re: "+String(f.ctx||"").replace(/^balas pesan: /,"").slice(0,100),"Assalamu'alaikum 🤍\n\n","pesan").replace("💌 Kirim di aplikasi","↩️ Balas");return "";})()}
     <button class="light" data-done="${f.id}" data-v="${f.done?0:1}" style="margin-top:6px;padding:6px 12px;font-size:12px">${f.done?"↺ Tandai belum selesai":"✓ Tandai selesai"}</button></div>`).join("")||`<p class="sub">Tidak ada masukan di sini 🎉</p>`}</div>
   </div><div class="sec" data-sec="prod"><h2>✨ Pemakaian fitur</h2><div class="tiles">
     <div class="tile"><b>${fi.akun_sinkron||0}</b><span>Akun tersinkron</span><small>datanya tersimpan di akun</small></div>
@@ -286,6 +304,7 @@ function drawExtra(){
     <div class="tile"><b>${fi.perangkat||0}</b><span>Perangkat terdaftar</span><small>HP & laptop pembeli</small></div></div></div>`;
   $("#extra").innerHTML=h;const mb=document.querySelector('[data-tab="msk"] em');if(mb)mb.textContent=open.length||"";applyTab();
   document.querySelectorAll("[data-trm]").forEach(b=>b.onclick=async()=>{TRM=b.dataset.trm;await loadTR();drawExtra();});
+  document.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>thread(+b.dataset.th));
   document.querySelectorAll("[data-fb]").forEach(b=>b.onclick=()=>{FBALL=b.dataset.fb==="t"?"t":b.dataset.fb==="1";drawExtra();});
   document.querySelectorAll("[data-done]").forEach(b=>b.onclick=async()=>{b.disabled=true;
     try{const t=await token();await fetch(CONFIG.url+"/rest/v1/rpc/admin_feedback_done",{method:"POST",headers:{"Content-Type":"application/json",apikey:CONFIG.key,Authorization:"Bearer "+t},body:JSON.stringify({p_id:+b.dataset.done,p_done:b.dataset.v==="1"})});
