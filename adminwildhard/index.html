@@ -40,6 +40,9 @@ h2{font-size:16px;margin:26px 0 10px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
 .chip{background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:500}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 0 12px;margin:8px 0 4px;background:var(--bg,#FBF8F5);scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabb{position:relative;text-align:center;background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:10px 6px;font-weight:600;font-size:13px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.tabb.on{background:var(--ink);color:#fff;border-color:var(--ink)}.tabb em{font-style:normal;position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#E0705A;color:#fff;font-size:11px;line-height:20px;text-align:center}.tabb em:empty{display:none}
 input[type=search]{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font:500 14px Poppins,system-ui;background:#fff;color:var(--ink)}
 .user{background:var(--card);border-radius:18px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 8px rgba(46,36,51,.04)}
 .urow{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
@@ -261,7 +264,7 @@ function drawExtra(){
   const perProd={};tx30.forEach(x=>x.items.forEach(p=>perProd[p]=(perProd[p]||0)+1));
   const F=EX.feedback||[],open=F.filter(f=>!f.done);
   const fi=EX.fitur||{};
-  let h=rewardsHtml()+`<h2>💰 Penjualan</h2><div class="tiles">
+  let h=`<div class="sec" data-sec="trak">`+rewardsHtml()+`</div><div class="sec" data-sec="jual"><h2>💰 Penjualan</h2><div class="tiles">
     <div class="tile"><b>${tx7.length}</b><span>Transaksi 7 hari</span><small>pembelian (1 checkout = 1)</small></div>
     <div class="tile"><b>${tx30.length}</b><span>Transaksi 30 hari</span><small>${bundle30} di antaranya paket 5 produk</small></div>
     <div class="tile"><b>${items30}</b><span>Produk terjual 30 hari</span><small>dihitung per produk</small></div>
@@ -271,17 +274,17 @@ function drawExtra(){
     <p class="hcap">Angka di bawah = tanggal. Data dari pembeli yang tercatat otomatis lewat Lynk.id.</p>
     <div style="margin-top:12px">${Object.keys(perProd).length?Object.entries(perProd).sort((a,b)=>b[1]-a[1]).map(([p,n])=>`<div class="kv"><span>${esc(pname(p))}</span><b>${n}</b></div>`).join(""):`<p class="sub">Belum ada penjualan 30 hari terakhir.</p>`}</div></div>
   <div class="prod" style="--c:var(--plum);margin-top:12px"><h3>Pembelian terbaru</h3>${T.slice(0,8).map(x=>`<div class="kv"><span>${esc(x.email)}<br><small style="color:var(--soft)">${x.items.length>=5?"📦 Paket "+x.items.length+" produk":x.items.map(pname).map(esc).join(", ")}</small></span><b style="font-weight:500;color:var(--soft);font-size:12px;text-align:right">${new Date(x.t).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</b></div>`).join("")||`<p class="sub">Belum ada.</p>`}</div>
-  <h2>💬 Masukan & testimoni user <span class="sub" style="font-weight:500">(${open.length} belum ditandai selesai)</span></h2>
+  </div><div class="sec" data-sec="msk"><h2>💬 Masukan & testimoni user <span class="sub" style="font-weight:500">(${open.length} belum ditandai selesai)</span></h2>
   <div class="chips"><button class="chip ${!FBALL?"on":""}" data-fb="0">Belum selesai</button><button class="chip ${FBALL===true?"on":""}" data-fb="1">Semua</button><button class="chip ${FBALL==="t"?"on":""}" data-fb="t">⭐ Testimoni (${F.filter(f=>f.kind==="testimoni").length})</button></div>
   <div>${(FBALL==="t"?F.filter(f=>f.kind==="testimoni"):FBALL?F:open).map(f=>`<div class="user"><div class="urow"><div><span class="p" style="--c:${f.kind==="testimoni"?"#C98A1E":"var(--teal)"}">${f.kind==="testimoni"?"⭐ testimoni":esc(f.kind||"saran")}</span> <span class="em" style="font-weight:500">${esc(f.email||"tanpa email")}</span></div><div class="when">${agoTxt(f.at)}</div></div>
     <p style="margin:8px 0 6px;white-space:pre-wrap">${esc(f.msg||"")}</p>${f.ctx?`<p class="sub">dari: ${esc(f.ctx)}</p>`:""}
     <button class="light" data-done="${f.id}" data-v="${f.done?0:1}" style="margin-top:6px;padding:6px 12px;font-size:12px">${f.done?"↺ Tandai belum selesai":"✓ Tandai selesai"}</button></div>`).join("")||`<p class="sub">Tidak ada masukan di sini 🎉</p>`}</div>
-  <h2>✨ Pemakaian fitur</h2><div class="tiles">
+  </div><div class="sec" data-sec="prod"><h2>✨ Pemakaian fitur</h2><div class="tiles">
     <div class="tile"><b>${fi.akun_sinkron||0}</b><span>Akun tersinkron</span><small>datanya tersimpan di akun</small></div>
     <div class="tile"><b>${fi.tulisan_tangan||0}</b><span>Tulisan tangan</span><small>oleh ${fi.penulis_tangan||0} pembeli</small></div>
     <div class="tile"><b>${fi.foto_produk||0}</b><span>Foto produk</span><small>Catat Usaha</small></div>
-    <div class="tile"><b>${fi.perangkat||0}</b><span>Perangkat terdaftar</span><small>HP & laptop pembeli</small></div></div>`;
-  $("#extra").innerHTML=h;
+    <div class="tile"><b>${fi.perangkat||0}</b><span>Perangkat terdaftar</span><small>HP & laptop pembeli</small></div></div></div>`;
+  $("#extra").innerHTML=h;const mb=document.querySelector('[data-tab="msk"] em');if(mb)mb.textContent=open.length||"";applyTab();
   document.querySelectorAll("[data-trm]").forEach(b=>b.onclick=async()=>{TRM=b.dataset.trm;await loadTR();drawExtra();});
   document.querySelectorAll("[data-fb]").forEach(b=>b.onclick=()=>{FBALL=b.dataset.fb==="t"?"t":b.dataset.fb==="1";drawExtra();});
   document.querySelectorAll("[data-done]").forEach(b=>b.onclick=async()=>{b.disabled=true;
@@ -290,19 +293,23 @@ function drawExtra(){
 }
 
 let DATA=null, FILTER="semua", Q="";
+const TABS=[["ring","📊 Ringkasan"],["trak","🎁 Traktiran"],["jual","💰 Penjualan"],["msk","💬 Masukan"],["prod","📦 Produk"],["beli","👥 Pembeli"]];
+let TAB=(()=>{try{return localStorage.getItem("adm.tab")||"ring"}catch(e){return "ring"}})();
+function applyTab(){document.querySelectorAll(".sec").forEach(x=>x.style.display=x.dataset.sec===TAB?"":"none");document.querySelectorAll(".tabb").forEach(b=>b.classList.toggle("on",b.dataset.tab===TAB));}
 function draw(r){
   DATA=r;const U=r.users;
   $("#upd").textContent="Diperbarui "+new Date(r.now).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})+" · hanya angka progres, bukan isi tulisan pembeli";
   const akun=U.filter(u=>u.akun).length, a7=U.filter(u=>ago(u.aktif_terakhir)!=null&&ago(u.aktif_terakhir)<=7).length,
         a30=U.filter(u=>ago(u.aktif_terakhir)!=null&&ago(u.aktif_terakhir)<=30).length, never=U.filter(u=>!u.aktif_terakhir).length;
   const pct=n=>U.length?Math.round(n/U.length*100)+"% pembeli":"";
-  let h=`<div class="tiles">
+  let h=`<div class="tabs">${TABS.map(([k,l])=>`<button class="tabb" data-tab="${k}">${l}${k==="msk"?"<em></em>":""}</button>`).join("")}</div>
+  <div class="sec" data-sec="ring"><h2 style="margin-top:6px">📊 Ringkasan</h2><div class="tiles">
    <div class="tile"><b>${U.length}</b><span>Pembeli</span><small>email unik</small></div>
    <div class="tile"><b>${akun}</b><span>Sudah login</span><small>${pct(akun)}</small></div>
    <div class="tile"><b>${a7}</b><span>Aktif 7 hari</span><small>${pct(a7)}</small></div>
    <div class="tile"><b>${a30}</b><span>Aktif 30 hari</span><small>${pct(a30)}</small></div>
-   <div class="tile"><b>${never}</b><span>Belum pernah dipakai</span><small>${pct(never)}</small></div></div>${nudge(U)}<div id="extra"></div>`;
-  h+=`<h2>Per produk</h2><div class="prods">`;
+   <div class="tile"><b>${never}</b><span>Belum pernah dipakai</span><small>${pct(never)}</small></div></div>${nudge(U)}</div><div id="extra"></div>`;
+  h+=`<div class="sec" data-sec="prod"><h2>📦 Per produk</h2><div class="prods">`;
   for(const p of P){
     const buy=U.filter(u=>(u.owned||[]).includes(p.id));
     const used=buy.filter(u=>u.progres&&u.progres[p.k]);
@@ -324,12 +331,12 @@ function draw(r){
     }
     h+=`</div>`;
   }
-  h+=`</div><h2>Pembeli</h2>
+  h+=`</div></div><div class="sec" data-sec="beli"><h2>👥 Pembeli</h2>
    <input type="search" id="q" placeholder="Cari email..." value="${esc(Q)}">
    <div class="chips">${[["semua","Semua"],["aktif","Aktif 7 hari"],["diam","Tidak aktif > 14 hari"],["belum","Belum pernah dipakai"]].map(([k,l])=>`<button class="chip ${FILTER===k?"on":""}" data-f="${k}">${l}</button>`).join("")}</div>
    <div id="list"></div>
-   <p class="note">"Sudah login" = sudah masuk dengan kode email (sejak versi 61). Pembeli yang hanya memakai cara masuk lama tercatat dari jumlah perangkat, tapi progresnya baru terlihat setelah mereka masuk dengan kode. Saku tidak dihitung karena tidak menyimpan progres.</p>`;
-  $("#out").innerHTML=h;
+   <p class="note">"Sudah login" = sudah masuk dengan kode email (sejak versi 61). Pembeli yang hanya memakai cara masuk lama tercatat dari jumlah perangkat, tapi progresnya baru terlihat setelah mereka masuk dengan kode. Saku tidak dihitung karena tidak menyimpan progres.</p></div>`;
+  $("#out").innerHTML=h;document.querySelectorAll(".tabb").forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;try{localStorage.setItem("adm.tab",TAB)}catch(e){}applyTab();window.scrollTo({top:0,behavior:"smooth"});});applyTab();
   $("#q").oninput=e=>{Q=e.target.value.trim().toLowerCase();list();};
   document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{FILTER=b.dataset.f;document.querySelectorAll("[data-f]").forEach(x=>x.classList.toggle("on",x===b));list();});
   list();
