@@ -2686,7 +2686,7 @@ async function qrpage(){qFont();qStop();const p=qrP,Q=qLoad();if(Q.mode!=="page"
 /* ===== Dzikir Pagi & Petang =====
    Bacaan Al-Qur'an (Ayat Kursi, Al-Ikhlas, Al-Falaq, An-Nas) diambil dari sumber Al-Qur'an aplikasi (quran-uthmani).
    Dzikir lainnya dari Hisnul Muslim. Hitungan harian disimpan di "dzikir.v1" (ikut sinkron ke akun). */
-const DZ_LIVE=false; /* true = tampil untuk semua user; false = hanya admin (pratinjau sebelum dicek) */
+const DZ_LIVE=true; /* true = tampil untuk semua user; false = hanya admin (pratinjau sebelum dicek) */
 const DZKEY="dzikir.v1";
 const DZ=[
  {k:"kursi",q:"2:255",n:1,t:["Ayat Kursi","Ayat al-Kursi"],src:"QS. Al-Baqarah: 255 · HR. An-Nasa'i"},
@@ -3514,7 +3514,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=103;
+const APP_VERSION=104;
 (function(){
   let shown=false;
   async function check(){

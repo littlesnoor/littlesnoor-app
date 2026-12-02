@@ -1,11 +1,11 @@
 {
- "v": 103,
+ "v": 104,
  "notes": [
-  "✨ Rak lebih rapi: ikon Al-Qur'an & Kosakata di atas, tombol Pesan & Warna tampilan di bawah",
-  "Menu profil lebih ringkas"
+  "📿 Baru: Dzikir Pagi & Petang dengan teks Arab, latin, arti, dan penghitung",
+  "Ketuk ikon Dzikir di atas rak, progres harianmu tersimpan otomatis"
  ],
  "notes_en": [
-  "✨ A tidier shelf: Qur'an icon at the top, Message & Colours buttons at the bottom",
-  "A shorter profile menu"
+  "📿 New: Morning & Evening Adhkar with Arabic, transliteration, meaning and a tap counter",
+  "Tap the Adhkar icon at the top of your shelf, your daily progress is saved automatically"
  ]
 }

@@ -165,7 +165,7 @@ function appBtn(email,title,body,kind){const id="d"+Math.random().toString(36).s
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-app]");if(!a)return;e.preventDefault();compose(DRAFTS[a.dataset.app]);});
 async function compose(d){if(!d)return;const o=document.createElement("div");o.className="ov";
   const c=ctxOf(d.email);let cur=d.kind==="sapaan"&&d.title.startsWith("Kangen")?"kangen":(KIND2TPL[d.kind]||"kosong");
-  {const t=TPL.find(x=>x[0]===cur);if(t){const [a,b]=t[2](c);d={...d,title:a,body:b};}}
+  let cpos=-1;if(d.kind==="balas"){cpos=d.body.length;d={...d,body:d.body+"\n\n"+SIGN.trim()};}else{const t=TPL.find(x=>x[0]===cur);if(t){const [a,b]=t[2](c);d={...d,title:a,body:b};}}
   o.innerHTML=`<div class="box"><b style="font-size:16px">💌 Kirim di aplikasi</b><p class="sub" style="margin:2px 0 10px">Ke <b>${esc(d.email)}</b>. Pesan muncul saat dia membuka aplikasi littlesnoor (setelah masuk pakai kode). Pilih template, lalu ubah sesukamu.</p>
   <div class="chips" id="tp" style="margin:0 0 10px">${TPL.map(t=>`<button class="chip ${t[0]===cur?"on":""}" data-tp="${t[0]}" style="font-size:12px;padding:5px 10px">${t[1]}</button>`).join("")}</div>
   <label class="sub">Judul</label><input id="ct" value="${esc(d.title)}" maxlength="120">
@@ -176,7 +176,7 @@ async function compose(d){if(!d)return;const o=document.createElement("div");o.c
   const cb=o.querySelector("#cb");
   o.querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>{const t=TPL.find(x=>x[0]===b.dataset.tp);const [a,bd]=t[2](c);o.querySelector("#ct").value=a;cb.value=bd;cur=t[0];
     o.querySelectorAll("[data-tp]").forEach(x=>x.classList.toggle("on",x===b));});
-  cb.focus();cb.setSelectionRange(cb.value.length,cb.value.length);
+  cb.focus();{const q=cpos>=0?cpos:cb.value.length;cb.setSelectionRange(q,q);}
   try{const t=await token();const r=await fetch(CONFIG.url+"/rest/v1/rpc/admin_messages",{method:"POST",headers:{"Content-Type":"application/json",apikey:CONFIG.key,Authorization:"Bearer "+t},body:JSON.stringify({p_email:d.email})});
     const L=r.ok?await r.json():[];if(L.length)o.querySelector("#ch").innerHTML="Sudah pernah dikirim: "+L.slice(0,3).map(m=>`${esc(m.title)} (${agoTxt(m.at)}${m.read?", sudah dibaca":", belum dibaca"})`).join(" · ");}catch(e){}
   o.querySelector("#cs").onclick=async()=>{const b=o.querySelector("#cs"),title=o.querySelector("#ct").value.trim(),body=cb.value.trim();if(body.length<3){cb.focus();return;}
@@ -295,7 +295,12 @@ function drawExtra(){
   <div>${(FBALL==="t"?F.filter(f=>f.kind==="testimoni"):FBALL?F:open).map(f=>`<div class="user"><div class="urow"><div><span class="p" style="--c:${f.kind==="testimoni"?"#C98A1E":"var(--teal)"}">${f.kind==="testimoni"?"⭐ testimoni":esc(f.kind||"saran")}</span> <span class="em" style="font-weight:500">${esc(f.email||"tanpa email")}</span></div><div class="when">${agoTxt(f.at)}</div></div>
     <p style="margin:8px 0 6px;white-space:pre-wrap">${esc(f.msg||"")}</p>${f.ctx?`<p class="sub">dari: ${esc(f.ctx)}</p>`:""}
     ${(()=>{const mm=/balas pesan #(\d+)/.exec(f.ctx||"");if(mm)return `<button data-th="${mm[1]}" style="margin:6px 6px 0 0;padding:6px 12px;font-size:12px">↩️ Balas</button>`;
-      if(f.kind==="balasan"&&f.email)return appBtn(f.email,"Re: "+String(f.ctx||"").replace(/^balas pesan: /,"").slice(0,100),"Assalamu'alaikum 🤍\n\n","pesan").replace("💌 Kirim di aplikasi","↩️ Balas");return "";})()}
+      if(f.kind==="balasan"&&f.email)return appBtn(f.email,"Re: "+String(f.ctx||"").replace(/^balas pesan: /,"").slice(0,100),"Assalamu'alaikum 🤍\n\n","balas").replace("💌 Kirim di aplikasi","↩️ Balas");
+      if(f.email){const q=String(f.msg||"").trim(),kut=q.length>160?q.slice(0,160)+"…":q;
+        const tt=f.kind==="testimoni"?"Terima kasih atas testimonimu 🤍":f.kind==="masalah"?"Tentang kendala yang kamu laporkan":f.kind==="usul"?"Terima kasih atas usulanmu 💡":"Terima kasih atas masukanmu 🤍";
+        const bd=f.kind==="testimoni"?`Assalamu'alaikum 🤍\n\nJazakillahu khairan atas testimonimu:\n“${kut}”\n\n`:`Assalamu'alaikum 🤍\n\nTerima kasih sudah menulis:\n“${kut}”\n\n`;
+        return appBtn(f.email,tt,bd,"balas").replace("💌 Kirim di aplikasi","↩️ Balas");}
+      return "";})()}
     <button class="light" data-done="${f.id}" data-v="${f.done?0:1}" style="margin-top:6px;padding:6px 12px;font-size:12px">${f.done?"↺ Tandai belum selesai":"✓ Tandai selesai"}</button></div>`).join("")||`<p class="sub">Tidak ada masukan di sini 🎉</p>`}</div>
   </div><div class="sec" data-sec="prod"><h2>✨ Pemakaian fitur</h2><div class="tiles">
     <div class="tile"><b>${fi.akun_sinkron||0}</b><span>Akun tersinkron</span><small>datanya tersimpan di akun</small></div>
