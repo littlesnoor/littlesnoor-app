@@ -1,8 +1,13 @@
 {
- "v": 97,
+ "v": 98,
  "notes": [
-  "Huruf pertama di awal tulisan, awal baris, dan setelah titik otomatis jadi huruf besar di semua kolom isian",
-  "Custom notes ✍️ di Mulai Lagi & Planner: tulis apa saja, sepanjang apa pun, tanpa pertanyaan",
-  "Tombol Layar penuh di kolom menulis, dan menulis panjang lebih lancar"
+  "Pilihan bahasa 🇮🇩/🇬🇧 di halaman masuk, rak, dan menu Planner",
+  "Planner sekarang tersedia dalam bahasa Inggris, isianmu tetap aman saat ganti bahasa",
+  "Produk lain tetap berbahasa Indonesia"
+ ],
+ "notes_en": [
+  "Choose your language 🇬🇧/🇮🇩 on the sign-in page, your shelf, and the Planner menu",
+  "The Muslimah Planner 2027 is now available in English",
+  "Your entries stay safe when you switch languages"
  ]
 }
