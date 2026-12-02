@@ -396,6 +396,30 @@ body.wp-on::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:n
 .fwbody .inkrow{max-height:30%;overflow:auto}
 .fwfoot{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);padding:8px 6px 2px}
 body.fwopen nav{display:none!important}
+.qcard{border-style:solid!important;border-color:#E8D49A!important;background:linear-gradient(135deg,#FFFBEF,#F4FAFB)!important}
+.qico{width:44px;height:44px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(184,137,42,.18)}
+.qhero{background:linear-gradient(135deg,#1F5E70,#3E93A8);border-radius:22px;padding:18px;text-align:center;color:#fff;margin-top:4px}
+.qhar{font-family:"Amiri Quran","Amiri","Noto Naskh Arabic",serif;font-size:34px;line-height:1.6}
+.qcont{display:flex;gap:12px;align-items:center;border:0;width:100%;cursor:pointer;font:inherit;color:inherit}
+.qcont small{display:block;color:var(--muted);font-size:12px}.qcont b{font-size:15px}
+.qbm summary{font-weight:600;font-size:14.5px;cursor:pointer}
+.qbmrow{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 2px;font:inherit;color:inherit;cursor:pointer}
+.qbmrow b{font-size:14px;display:block}.qbmrow small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.qrow{display:flex;gap:12px;align-items:center;width:100%;border:0;background:#fff;border-radius:18px;padding:12px 14px;margin-top:8px;font:inherit;color:inherit;text-align:left;cursor:pointer;box-shadow:0 3px 12px rgba(62,91,74,.06)}
+.qnum{flex:none;width:34px;height:34px;border-radius:50%;background:var(--pl,#DDF0F5);color:var(--pd,#1F5E70);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.qtx{flex:1;min-width:0}.qtx b{display:block;font-size:15px}.qtx small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.qarn{font-family:"Amiri Quran","Amiri","Noto Naskh Arabic",serif;font-size:21px;color:var(--pd,#1F5E70);direction:rtl}
+.qhead{text-align:center;margin:4px 0 8px}.qhead h2{font-size:20px;margin-top:2px}
+.qtools{position:sticky;top:0;z-index:3;background:var(--bg,#FFF9F3);padding:8px 0 10px;margin:0 -2px}
+.qbis{font-family:"Amiri Quran","Amiri","Noto Naskh Arabic",serif;text-align:center;font-size:calc(var(--qfs) + 2px);color:var(--pd,#1F5E70);margin:10px 0 6px;line-height:2}
+.qayah{background:#fff;border-radius:20px;padding:12px 14px 14px;margin-top:10px;box-shadow:0 3px 12px rgba(62,91,74,.06);scroll-margin-top:110px;transition:box-shadow .3s}
+.qayah.qhl{box-shadow:0 0 0 3px #E8C36A}
+.qbar{display:flex;align-items:center;gap:6px}
+.qbtn{border:0;background:var(--pl,#F1F7F8);border-radius:99px;width:36px;height:32px;cursor:pointer;font-size:14px;color:var(--pd,#1F5E70)}
+.qbtn.on{background:#F7E7B4}
+.qar{font-family:"Amiri Quran","Amiri","Scheherazade New","Noto Naskh Arabic",serif;direction:rtl;text-align:right;font-size:var(--qfs,26px);line-height:2.15;margin:8px 0 4px;color:#1d2a2e}
+.qend{color:#B8892A;font-size:.85em}
+.qtr{font-size:14px;line-height:1.65;margin:8px 0 0;color:#3a3a3a}.qtr b{font-size:11px;color:var(--pd,#1F5E70);margin-right:4px}
 .langpick{display:flex;gap:6px;margin:10px 0 0;background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:99px;padding:4px;width:max-content;max-width:100%}
 .welcome .langpick{margin:0 auto 6px}
 .langpick button{border:0;background:none;border-radius:99px;padding:7px 14px;font:600 13px Poppins,system-ui;color:var(--muted);cursor:pointer}
@@ -692,7 +716,9 @@ function lookSheet(){const e=document.createElement("div");e.className="modal";l
 
 function render(){
   const nav=$("#nav");
-  UIL=(view==="shelf"||/^pl/.test(view))?LANG:"id";applyLang();
+  UIL=(view==="shelf"||/^pl/.test(view)||/^qr/.test(view))?LANG:"id";applyLang();
+  if(view!=="qrread"){const sc=document.getElementById("app");if(sc)sc.onscroll=null;if(typeof qStop==="function"&&qrAud)qStop();}
+  if(view==="qrlist"||view==="qrread"){nav.classList.add("hidden");theme("pl");return view==="qrlist"?qrlist():qrread();}
   if(view==="shelf"){nav.classList.add("hidden");theme("hub");return shelf();}
   if(view==="kosakata"){nav.classList.add("hidden");theme("hub");return kosakata();}
   if(view.startsWith("cu")){theme("cu");setNav("cu");nav.classList.remove("hidden");
@@ -1745,7 +1771,7 @@ plcat(){const M=plLoad();const n=plCatOpen&&M.cat.find(x=>x.id===plCatOpen);
   ${M.cat.map(c=>`<button class="mjcard" data-c="${c.id}"><b>${esc(c.t||TX("(tanpa judul)","(untitled)"))}</b><span>${fmtD(c.d)}</span>${(c.b||"").trim()?`<div class="small" style="margin-top:4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${esc(c.b)}</div>`:""}</button>`).join("")||`<div class="card"><p class="small" style="margin:0">${TX("Belum ada catatan 🌱","No notes yet 🌱")}</p></div>`}</div>`;
   plBind(PLBK());$("#cn").onclick=()=>{const c={id:uid(),t:"",b:"",d:today()};M.cat.unshift(c);plSave();plCatOpen=c.id;PLV.plcat();};
   app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{plCatOpen=b.dataset.c;PLV.plcat();});},
-plmore(){const SECT=UIL==="en"?[["plref","🌙 Reflection 2026","Look back on this year"],["plvisi","✨ Vision 2027","One word & main du'a"],["pltgt","🎯 Goals: This Life & Hereafter","Goals and small steps"],["plram","🌙 Ramadan 1448 AH","Preparation, tracker, last 10 nights"],["plhari","📅 Key Dates 2027","Ramadan, Eid al-Fitr, Eid al-Adha & more"],["plprompt","💭 30 Journal Prompts","Ideas when you're stuck"],["plcat","📝 Notes","A free page"],["plfree","✍️ Custom notes","Write anything, no prompts"]]:[["plref","🌙 Refleksi 2026","Melihat kembali tahun ini"],["plvisi","✨ Visi 2027","Satu kata & doa utama"],["pltgt","🎯 Target Dunia & Akhirat","Target dan langkah kecil"],["plram","🌙 Ramadhan 1448 H","Persiapan, tracker, 10 malam terakhir"],["plhari","📅 Hari Penting 2027","Ramadhan, Idul Fitri, Idul Adha & lainnya"],["plprompt","💭 30 Pertanyaan Jurnal","Ide tulisan saat bingung"],["plcat","📝 Catatan","Halaman bebas"],["plfree","✍️ Custom notes","Tulis apa saja, tanpa pertanyaan"]];
+plmore(){const SECT=UIL==="en"?[["plref","🌙 Reflection 2026","Look back on this year"],["plvisi","✨ Vision 2027","One word & main du'a"],["pltgt","🎯 Goals: This Life & Hereafter","Goals and small steps"],["plram","🌙 Ramadan 1448 AH","Preparation, tracker, last 10 nights"],["plhari","📅 Key Dates 2027","Ramadan, Eid al-Fitr, Eid al-Adha & more"],["plprompt","💭 30 Journal Prompts","Ideas when you're stuck"],["plcat","📝 Notes","A free page"],["plfree","✍️ Custom notes","Write anything, no prompts"],["qrlist","📖 Al-Qur'an","Read, bookmark & translation"]]:[["plref","🌙 Refleksi 2026","Melihat kembali tahun ini"],["plvisi","✨ Visi 2027","Satu kata & doa utama"],["pltgt","🎯 Target Dunia & Akhirat","Target dan langkah kecil"],["plram","🌙 Ramadhan 1448 H","Persiapan, tracker, 10 malam terakhir"],["plhari","📅 Hari Penting 2027","Ramadhan, Idul Fitri, Idul Adha & lainnya"],["plprompt","💭 30 Pertanyaan Jurnal","Ide tulisan saat bingung"],["plcat","📝 Catatan","Halaman bebas"],["plfree","✍️ Custom notes","Tulis apa saja, tanpa pertanyaan"],["qrlist","📖 Al-Qur'an","Baca, tandai ayat & terjemahan"]];
   app.innerHTML=`<div class="wrap">${plHead(TX("Lainnya","More"),"")}
   <div class="card"><b style="font-size:15px">🌐 ${TX("Bahasa planner","Planner language")}</b><p class="small" style="margin:4px 0 0">${TX("Isianmu tetap aman saat ganti bahasa.","Your entries stay safe when you switch languages.")}</p>${langPick()}</div>
   ${SECT.map(([v,t,s])=>`<button class="mjcard" data-v="${v}"><b>${t}</b><span>${s}</span></button>`).join("")}
@@ -1755,7 +1781,7 @@ plmore(){const SECT=UIL==="en"?[["plref","🌙 Reflection 2026","Look back on th
   <details class="card bkman"><summary>🗂️ ${TX("Cadangan manual (opsional)","Manual backup (optional)")}</summary><p class="small">${TX("Hanya untuk jaga-jaga, misalnya sebelum menghapus banyak isian. Ketuk <b>Salin kode cadangan</b>, lalu simpan kodenya (misalnya di Notes, atau kirim WhatsApp ke dirimu sendiri). Untuk mengembalikan, ketuk <b>Pulihkan</b>, tempel kodenya, lalu ketuk Pulihkan lagi. Isian di perangkat ini akan diganti dengan isi kode.","Just in case, for example before deleting lots of entries. Tap <b>Copy backup code</b>, then keep the code somewhere (e.g. in Notes, or WhatsApp it to yourself). To restore, tap <b>Restore</b>, paste the code, then tap Restore again. Entries on this device will be replaced by the code's contents.")}</p>
   <div class="row"><button class="btn light" id="cp">${TX("Salin kode cadangan","Copy backup code")}</button><button class="btn light" id="rs">${TX("Pulihkan","Restore")}</button></div>
   <textarea id="bk" class="hidden" rows="4" placeholder="${TX("Tempel kode cadangan di sini, lalu ketuk Pulihkan lagi","Paste the backup code here, then tap Restore again")}" style="margin-top:10px"></textarea></details></div>`;
-  plBind();plBindRem();bindLangPick(async()=>{NAVKIND=null;await openProduct(PLID);go("plmore");});pdfBindMonth(v=>plPdf("m",v),v=>plPdf("y",v));app.querySelectorAll(".mjcard[data-v]").forEach(b=>b.onclick=()=>go(b.dataset.v));
+  plBind();plBindRem();bindLangPick(async()=>{NAVKIND=null;await openProduct(PLID);go("plmore");});pdfBindMonth(v=>plPdf("m",v),v=>plPdf("y",v));app.querySelectorAll(".mjcard[data-v]").forEach(b=>b.onclick=()=>{if(b.dataset.v==="qrlist")qrBack="plmore";go(b.dataset.v);});
   $("#cp").onclick=async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(plLoad()))));try{await navigator.clipboard.writeText(code);toast(TX("Kode cadangan disalin ✓","Backup code copied ✓"));}catch(e){const b=$("#bk");b.classList.remove("hidden");b.value=code;b.select();toast(TX("Salin kode di bawah ini","Copy the code below"));}};
   $("#rs").onclick=()=>{const b=$("#bk");if(b.classList.contains("hidden")||!b.value.trim()){b.classList.remove("hidden");b.value="";b.focus();return;}
     try{const s=decodeURIComponent(escape(atob(b.value.trim())));JSON.parse(s);lsSet(PLKEY,s);PL=null;plLoad();toast(TX("Planner-mu sudah dipulihkan ✓","Your planner has been restored ✓"));go("plhome");}catch(e){toast(TX("Kodenya tidak cocok","That code doesn't match"));}};}
@@ -2477,6 +2503,97 @@ function shelfGroups(P,SO){
   if(used.length<=1&&!pins.length)return [["",P]];
   const G=[];if(pins.length)G.push(["📌 Disematkan",pins]);
   used.forEach(c=>G.push([c[1]+" "+c[2],rest.filter(p=>catOf(p)===c[0])]));return G;}
+/* ===== Al-Qur'an digital (gratis untuk semua user, Indonesia & English) =====
+   Teks & terjemahan dari api.alquran.cloud: quran-uthmani, id.indonesian (Kemenag), en.sahih (Sahih International).
+   Audio murattal per ayat: Mishary Alafasy (cdn.islamic.network). Data surah disimpan di Cache Storage
+   (ln-quran-*) supaya surah yang pernah dibuka tetap bisa dibaca saat offline.
+   Penanda & bacaan terakhir disimpan di "quran.v1" (ikut sinkron ke akun). */
+const QAPI="https://api.alquran.cloud/v1", QCACHE="ln-quran-v1", QKEY="quran.v1";
+const QN_ID=["Al-Fatihah", "Al-Baqarah", "Ali 'Imran", "An-Nisa'", "Al-Ma'idah", "Al-An'am", "Al-A'raf", "Al-Anfal", "At-Taubah", "Yunus", "Hud", "Yusuf", "Ar-Ra'd", "Ibrahim", "Al-Hijr", "An-Nahl", "Al-Isra'", "Al-Kahf", "Maryam", "Taha", "Al-Anbiya'", "Al-Hajj", "Al-Mu'minun", "An-Nur", "Al-Furqan", "Asy-Syu'ara'", "An-Naml", "Al-Qasas", "Al-'Ankabut", "Ar-Rum", "Luqman", "As-Sajdah", "Al-Ahzab", "Saba'", "Fatir", "Yasin", "As-Saffat", "Sad", "Az-Zumar", "Gafir", "Fussilat", "Asy-Syura", "Az-Zukhruf", "Ad-Dukhan", "Al-Jasiyah", "Al-Ahqaf", "Muhammad", "Al-Fath", "Al-Hujurat", "Qaf", "Az-Zariyat", "At-Tur", "An-Najm", "Al-Qamar", "Ar-Rahman", "Al-Waqi'ah", "Al-Hadid", "Al-Mujadilah", "Al-Hasyr", "Al-Mumtahanah", "As-Saff", "Al-Jumu'ah", "Al-Munafiqun", "At-Tagabun", "At-Talaq", "At-Tahrim", "Al-Mulk", "Al-Qalam", "Al-Haqqah", "Al-Ma'arij", "Nuh", "Al-Jinn", "Al-Muzzammil", "Al-Muddassir", "Al-Qiyamah", "Al-Insan", "Al-Mursalat", "An-Naba'", "An-Nazi'at", "'Abasa", "At-Takwir", "Al-Infitar", "Al-Mutaffifin", "Al-Insyiqaq", "Al-Buruj", "At-Tariq", "Al-A'la", "Al-Gasyiyah", "Al-Fajr", "Al-Balad", "Asy-Syams", "Al-Lail", "Ad-Duha", "Asy-Syarh", "At-Tin", "Al-'Alaq", "Al-Qadr", "Al-Bayyinah", "Az-Zalzalah", "Al-'Adiyat", "Al-Qari'ah", "At-Takasur", "Al-'Asr", "Al-Humazah", "Al-Fil", "Quraisy", "Al-Ma'un", "Al-Kausar", "Al-Kafirun", "An-Nasr", "Al-Lahab", "Al-Ikhlas", "Al-Falaq", "An-Nas"], QM_ID=["Pembukaan", "Sapi Betina", "Keluarga Imran", "Wanita", "Hidangan", "Binatang Ternak", "Tempat Tertinggi", "Harta Rampasan Perang", "Pengampunan", "Yunus", "Hud", "Yusuf", "Guruh", "Ibrahim", "Gunung Al-Hijr", "Lebah", "Perjalanan Malam", "Gua", "Maryam", "Ta Ha", "Para Nabi", "Haji", "Orang-Orang Mukmin", "Cahaya", "Pembeda", "Para Penyair", "Semut", "Kisah-Kisah", "Laba-Laba", "Bangsa Romawi", "Luqman", "Sajdah", "Golongan yang Bersekutu", "Saba'", "Pencipta", "Yasin", "Barisan-Barisan", "Sad", "Rombongan", "Maha Pengampun", "Yang Dijelaskan", "Musyawarah", "Perhiasan", "Kabut", "Yang Berlutut", "Bukit Pasir", "Muhammad", "Kemenangan", "Kamar-Kamar", "Qaf", "Angin yang Menerbangkan", "Bukit", "Bintang", "Bulan", "Yang Maha Pengasih", "Hari Kiamat", "Besi", "Gugatan", "Pengusiran", "Wanita yang Diuji", "Barisan", "Jumat", "Orang-Orang Munafik", "Hari Ditampakkan Kesalahan", "Talak", "Mengharamkan", "Kerajaan", "Pena", "Hari Kiamat", "Tempat Naik", "Nuh", "Jin", "Orang yang Berselimut", "Orang yang Berkemul", "Hari Kiamat", "Manusia", "Malaikat yang Diutus", "Berita Besar", "Malaikat yang Mencabut", "Bermuka Masam", "Menggulung", "Terbelah", "Orang-Orang Curang", "Terbelah", "Gugusan Bintang", "Yang Datang di Malam Hari", "Yang Mahatinggi", "Hari Pembalasan", "Fajar", "Negeri", "Matahari", "Malam", "Waktu Duha", "Kelapangan", "Buah Tin", "Segumpal Darah", "Kemuliaan", "Bukti Nyata", "Guncangan", "Kuda Perang yang Berlari Kencang", "Hari Kiamat", "Bermegah-megahan", "Masa", "Pengumpat", "Gajah", "Suku Quraisy", "Barang yang Berguna", "Nikmat yang Berlimpah", "Orang-Orang Kafir", "Pertolongan", "Gejolak Api", "Ikhlas", "Waktu Subuh", "Manusia"];
+let qrS=1, qrGo=0, qrBack="shelf", qrList=null, qrQ="", qrAud=null, qrPlay=null;
+function qLoad(){let o=null;try{o=JSON.parse(lsGet(QKEY)||"null");}catch(e){}return Object.assign({bm:[],last:null,fs:26},o||{});}
+function qSave(o){lsSet(QKEY,JSON.stringify(o));}
+async function qFetch(path){const url=QAPI+path;let c=null;try{c=await caches.open(QCACHE);const hit=await c.match(url);if(hit)return await hit.json();}catch(e){}
+  const r=await fetch(url);if(!r.ok)throw new Error("http "+r.status);const j=await r.json();if(!j||j.code!==200)throw new Error("api");
+  try{if(c)await c.put(url,new Response(JSON.stringify(j),{headers:{"Content-Type":"application/json"}}));}catch(e){}return j;}
+function qFont(){if(document.getElementById("qfont"))return;const l=document.createElement("link");l.id="qfont";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap";document.head.appendChild(l);}
+const qDig=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const qName=s=>UIL==="en"&&qrList?qrList[s-1].englishName:QN_ID[s-1];
+const qMean=s=>UIL==="en"&&qrList?qrList[s-1].englishNameTranslation:QM_ID[s-1];
+const qNorm=t=>String(t||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const QICON='<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><path d="M24 12c-5-3.6-11-4.4-17-3.4v28c6-1 12-.2 17 3.4 5-3.6 11-4.4 17-3.4v-28c-6-1-12-.2-17 3.4z" fill="#F7E7B4" stroke="#B8892A" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 12v28" stroke="#B8892A" stroke-width="2.2"/><path d="M33 17.5a4.5 4.5 0 1 0 0 7a3.6 3.6 0 1 1 0-7z" fill="#2C7A90"/></svg>';
+function quranCard(){const Q=qLoad(),l=Q.last;
+  return `<button class="card fbcard qcard" id="qrOpen"><span class="qico">${QICON}</span><span style="flex:1;text-align:left"><b>Al-Qur'an</b><small>${l?TX("Lanjutkan: ","Continue: ")+esc(qName(l.s))+TX(" · ayat "," · verse ")+l.a:TX("Baca, tandai ayat, terjemahan Indonesia & English, murattal","Read, bookmark verses, English & Indonesian translation, recitation")}</small></span><span class="small">›</span></button>`;}
+function bindQuranCard(back){const b=$("#qrOpen");if(b)b.onclick=()=>{qrBack=back||"shelf";go("qrlist");};}
+async function qEnsureList(){if(qrList)return qrList;const j=await qFetch("/surah");qrList=j.data;return qrList;}
+function qrlist(){qFont();const Q=qLoad();
+  app.innerHTML=`<div class="wrap"><div class="brand"><button class="back" id="qrB">‹ ${qrBack==="shelf"?TX("Rak","Shelf"):TX("Kembali","Back")}</button><span>Al-Qur'an</span></div>
+  <div class="qhero"><div class="qhar">القرآن الكريم</div><div class="sub" style="color:#fff;opacity:.9;margin:2px 0 0">${TX("Baca pelan-pelan, satu ayat pun berarti 🤍","Read gently, even one verse matters 🤍")}</div></div>
+  ${Q.last?`<button class="card qcont" id="qrCont"><span style="font-size:24px">📖</span><span style="flex:1;text-align:left"><small>${TX("Lanjutkan membaca","Continue reading")}</small><b>${esc(qName(Q.last.s))} · ${TX("ayat","verse")} ${Q.last.a}</b></span><span class="small">›</span></button>`:""}
+  ${Q.bm.length?`<details class="card qbm"><summary>🔖 ${TX("Ayat yang ditandai","Bookmarked verses")} (${Q.bm.length})</summary>${Q.bm.slice().reverse().map(b=>`<button class="qbmrow" data-bs="${b.s}" data-ba="${b.a}"><b>${esc(qName(b.s))} · ${b.a}</b>${b.t?`<small>${esc(b.t)}</small>`:""}</button>`).join("")}</details>`:""}
+  <div class="card" style="padding:12px 14px"><input type="text" id="qrSearch" placeholder="${TX("🔍  Cari surah (nama atau nomor)","🔍  Search surah (name or number)")}" value="${esc(qrQ)}" data-nocap="1"></div>
+  <div id="qrRows"><p class="small" style="text-align:center;margin-top:18px">${TX("Memuat daftar surah…","Loading surahs…")}</p></div></div>`;
+  $("#qrB").onclick=()=>go(qrBack);
+  if($("#qrCont"))$("#qrCont").onclick=()=>{qrS=Q.last.s;qrGo=Q.last.a;go("qrread");};
+  app.querySelectorAll("[data-bs]").forEach(b=>b.onclick=()=>{qrS=+b.dataset.bs;qrGo=+b.dataset.ba;go("qrread");});
+  const draw=()=>{const box=$("#qrRows");if(!box||!qrList)return;const q=qNorm(qrQ);
+    const rows=qrList.filter(x=>!q||String(x.number)===qrQ.trim()||qNorm(qName(x.number)).includes(q)||qNorm(QN_ID[x.number-1]).includes(q)||qNorm(x.englishName).includes(q)||qNorm(qMean(x.number)).includes(q));
+    box.innerHTML=rows.map(x=>`<button class="qrow" data-s="${x.number}"><span class="qnum">${x.number}</span><span class="qtx"><b>${esc(qName(x.number))}</b><small>${esc(qMean(x.number))} · ${x.numberOfAyahs} ${TX("ayat","verses")} · ${x.revelationType==="Meccan"?TX("Makkiyah","Meccan"):TX("Madaniyah","Medinan")}</small></span><span class="qarn">${esc(x.name.replace(/^سُورَةُ\s*/,""))}</span></button>`).join("")||`<p class="small" style="text-align:center">${TX("Surah tidak ditemukan","No surah found")}</p>`;
+    box.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{qrS=+b.dataset.s;qrGo=0;go("qrread");});};
+  $("#qrSearch").oninput=e=>{qrQ=e.target.value;draw();};
+  qEnsureList().then(draw).catch(()=>{const box=$("#qrRows");if(box)box.innerHTML=`<div class="card"><p class="small" style="margin:0">${TX("Butuh internet untuk membuka Al-Qur'an pertama kali. Sambungkan dulu, lalu coba lagi 🤍","You need internet to open the Qur'an the first time. Connect, then try again 🤍")}</p></div>`;});}
+function qStop(){if(qrAud){try{qrAud.pause();}catch(e){}}qrAud=null;qrPlay=null;document.querySelectorAll(".qplay.on").forEach(b=>{b.classList.remove("on");b.textContent="▶";});}
+async function qrread(){qFont();qStop();const s=qrS,Q=qLoad();const tr=Q["tr_"+UIL]||(UIL==="en"?"en":"id");
+  app.innerHTML=`<div class="wrap qread" style="--qfs:${Q.fs}px"><div class="brand"><button class="back" id="qrB">‹ ${TX("Daftar surah","Surahs")}</button><span>Al-Qur'an</span></div>
+  <div class="qhead"><div class="qarn" style="font-size:30px">${qrList?esc(qrList[s-1].name):""}</div><h2>${s}. ${esc(qName(s))}</h2><p class="small" style="margin:2px 0 0" id="qrMeta">${esc(qMean(s))}</p></div>
+  <div class="qtools"><div class="chips" style="margin:0">${[["id","Indonesia"],["en","English"],["both",TX("Keduanya","Both")],["ar",TX("Arab saja","Arabic only")]].map(([k,l])=>`<button class="fchip ${tr===k?"on":""}" data-tr="${k}">${l}</button>`).join("")}</div>
+  <div class="row" style="gap:6px;margin-top:8px;align-items:center"><button class="mini" id="qfm">A−</button><button class="mini" id="qfp">A+</button><span style="flex:1"></span><input type="number" id="qgo" min="1" placeholder="${TX("Ke ayat…","Go to verse…")}" inputmode="numeric" style="width:120px;padding:8px 10px"><button class="mini" id="qgob">${TX("Buka","Go")}</button></div></div>
+  <div id="qrAyat"><p class="small" style="text-align:center;margin-top:24px">${TX("Memuat surah…","Loading surah…")}</p></div>
+  <div class="row" style="margin-top:16px;gap:8px">${s>1?`<button class="btn light" id="qprev">‹ ${TX("Surah sebelumnya","Previous surah")}</button>`:""}${s<114?`<button class="btn light" id="qnext">${TX("Surah berikutnya","Next surah")} ›</button>`:""}</div></div>`;
+  $("#qrB").onclick=()=>{qStop();go("qrlist");};
+  if($("#qprev"))$("#qprev").onclick=()=>{qrS=s-1;qrGo=0;go("qrread");};
+  if($("#qnext"))$("#qnext").onclick=()=>{qrS=s+1;qrGo=0;go("qrread");};
+  app.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{const o=qLoad();o["tr_"+UIL]=b.dataset.tr;qSave(o);const y=document.getElementById("app").scrollTop;qrread().then(()=>{document.getElementById("app").scrollTop=y;});});
+  const fs=d=>{const o=qLoad();o.fs=Math.max(20,Math.min(44,(o.fs||26)+d));qSave(o);app.querySelector(".qread").style.setProperty("--qfs",o.fs+"px");};
+  $("#qfm").onclick=()=>fs(-2);$("#qfp").onclick=()=>fs(2);
+  let data;try{await qEnsureList().catch(()=>{});data=(await qFetch(`/surah/${s}/editions/quran-uthmani,id.indonesian,en.sahih`)).data;}
+  catch(e){const b=$("#qrAyat");if(b)b.innerHTML=`<div class="card"><p class="small" style="margin:0">${TX("Butuh internet untuk membuka surah ini pertama kali. Setelah dibuka, surah tersimpan dan bisa dibaca tanpa internet 🤍","You need internet to open this surah the first time. After that it's saved and works offline 🤍")}</p></div>`;return;}
+  if(view!=="qrread"||qrS!==s)return;
+  const [AR,ID,EN]=data,info=qrList?qrList[s-1]:AR;
+  app.querySelector(".qhead .qarn").textContent=AR.name;app.querySelector(".qhead h2").textContent=s+". "+qName(s);
+  $("#qrMeta").textContent=qMean(s)+" · "+AR.numberOfAyahs+TX(" ayat"," verses")+" · "+(info.revelationType==="Meccan"?TX("Makkiyah","Meccan"):TX("Madaniyah","Medinan"));
+  const BIS="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+  const bm=new Set(qLoad().bm.filter(b=>b.s===s).map(b=>b.a));
+  const html=(s!==1&&s!==9?`<div class="qbis">${BIS}</div>`:"")+AR.ayahs.map((a,i)=>{let t=a.text.replace(/^﻿/,"");if(i===0&&s!==1&&t.startsWith(BIS))t=t.slice(BIS.length).trim();
+    const n=a.numberInSurah;
+    return `<div class="qayah" id="qa${n}" data-n="${n}" data-g="${a.number}"><div class="qbar"><span class="qnum">${n}</span><span style="flex:1"></span><button class="qbtn qplay" data-play="${n}" title="${TX("Putar","Play")}">▶</button><button class="qbtn qbmk ${bm.has(n)?"on":""}" data-bm="${n}" title="${TX("Tandai","Bookmark")}">${bm.has(n)?"🔖":"🏷️"}</button><button class="qbtn" data-cp="${n}" title="${TX("Salin","Copy")}">📋</button></div>
+    <div class="qar">${esc(t)} <span class="qend">﴿${qDig(n)}﴾</span></div>
+    ${tr==="id"||tr==="both"?`<p class="qtr">${tr==="both"?"<b>ID</b> ":""}${esc(ID.ayahs[i].text)}</p>`:""}${tr==="en"||tr==="both"?`<p class="qtr">${tr==="both"?"<b>EN</b> ":""}${esc(EN.ayahs[i].text)}</p>`:""}</div>`;}).join("")
+    +`<p class="small" style="margin-top:14px">${TX("Terjemahan Indonesia: Kementerian Agama RI. Terjemahan Inggris: Sahih International. Murattal: Mishary Rashid Alafasy.","English translation: Sahih International. Indonesian translation: Ministry of Religious Affairs of Indonesia. Recitation: Mishary Rashid Alafasy.")}</p>`;
+  $("#qrAyat").innerHTML=html;
+  const trTxt=i=>tr==="en"?EN.ayahs[i].text:ID.ayahs[i].text;
+  app.querySelectorAll("[data-bm]").forEach(b=>b.onclick=()=>{const n=+b.dataset.bm,o=qLoad(),k=o.bm.findIndex(x=>x.s===s&&x.a===n);
+    if(k>=0){o.bm.splice(k,1);toast(TX("Tanda dihapus","Bookmark removed"));}else{o.bm.push({s,a:n,t:trTxt(n-1).slice(0,90),at:Date.now()});toast(TX("Ayat ditandai 🔖","Verse bookmarked 🔖"));}
+    qSave(o);const on=k<0;b.classList.toggle("on",on);b.textContent=on?"🔖":"🏷️";});
+  app.querySelectorAll("[data-cp]").forEach(b=>b.onclick=async()=>{const i=+b.dataset.cp-1;const txt=AR.ayahs[i].text.replace(/^﻿/,"")+"\n\n"+(tr==="ar"||tr==="both"?ID.ayahs[i].text+"\n"+EN.ayahs[i].text:trTxt(i))+"\n(QS. "+QN_ID[s-1]+": "+(i+1)+")";
+    try{await navigator.clipboard.writeText(txt);toast(TX("Ayat disalin ✓","Verse copied ✓"));}catch(e){toast(TX("Tidak bisa menyalin","Couldn't copy"));}});
+  const playN=n=>{qStop();const el=$("#qa"+n);if(!el)return;const b=el.querySelector("[data-play]");
+    const au=new Audio("https://cdn.islamic.network/quran/audio/128/ar.alafasy/"+el.dataset.g+".mp3");qrAud=au;qrPlay=n;b.classList.add("on");b.textContent="⏸";
+    el.scrollIntoView({behavior:"smooth",block:"center"});
+    au.onended=()=>{if(qrAud!==au)return;b.classList.remove("on");b.textContent="▶";if($("#qa"+(n+1)))playN(n+1);else qStop();};
+    au.onerror=()=>{if(qrAud===au){qStop();toast(TX("Audio belum bisa diputar. Cek internetmu ya","Audio can't play right now. Please check your internet"));}};
+    const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{});};
+  app.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{const n=+b.dataset.play;if(qrPlay===n){qStop();return;}playN(n);});
+  const goA=n=>{const el=$("#qa"+n);if(el){el.scrollIntoView({block:"start"});el.classList.add("qhl");setTimeout(()=>el.classList.remove("qhl"),2200);}};
+  $("#qgob").onclick=()=>{const n=+$("#qgo").value;if(n>=1&&n<=AR.ayahs.length)goA(n);else toast(TX("Nomor ayat 1–","Verse number 1–")+AR.ayahs.length);};
+  $("#qgo").onkeydown=e=>{if(e.key==="Enter")$("#qgob").onclick();};
+  if(qrGo){const g=qrGo;qrGo=0;setTimeout(()=>goA(g),60);}
+  // simpan bacaan terakhir: ayat paling atas yang terlihat
+  let lt;const sc=document.getElementById("app");const mark=()=>{clearTimeout(lt);lt=setTimeout(()=>{if(view!=="qrread"||qrS!==s)return;const top=sc.getBoundingClientRect().top+90;let cur=null;
+    for(const el of app.querySelectorAll(".qayah")){if(el.getBoundingClientRect().bottom>top){cur=+el.dataset.n;break;}}
+    if(cur){const o=qLoad();if(!o.last||o.last.s!==s||o.last.a!==cur){o.last={s,a:cur,at:Date.now()};qSave(o);}}},700);};
+  sc.onscroll=mark;mark();
+}
 /* ===== Pesan dari littlesnoor (dikirim admin, muncul di aplikasi pembeli) ===== */
 let MSGS=(function(){try{return JSON.parse(localStorage.getItem("ln.msgs")||"[]");}catch(e){return [];}})();
 async function loadMsgs(){if(!window.LNS||!LNS.has()||navigator.onLine===false)return;
@@ -2572,6 +2689,7 @@ function shelf(){if(CLEAN()&&UIL!=="en")return shelfClean();
   <div class="hello">${sal}${S.name?", "+esc(S.name):""} ${gsub?"🌙":"🤍"}</div>
   <div class="sub">${gsub?gsub+"<br>":""}${TX("Kamu semangat terus ya, jangan menyerah. Biarlah Allah menjadi sebaik-baik saksi atas setiap hal yang kamu usahakan 😊","Keep going and don't give up. Let Allah be the best witness of every effort you make 😊")}</div>
   ${msgCard()}
+  ${quranCard()}
   ${summaryCard(owned,P0)}
   <div class="row" style="justify-content:space-between;align-items:center;margin-top:12px"><span></span><button class="pillbtn" id="editShelf">${shelfEdit?TX("✓ Selesai","✓ Done"):TX("⇅ Atur rak","⇅ Arrange")}</button></div>
   ${shelfEdit?`<p class="small" style="margin:6px 0 0">${TX("Ketuk 📌 untuk menyematkan di atas, atau geser dengan ‹ ›.","Tap 📌 to pin to the top, or move with ‹ ›.")}</p>`:""}
@@ -2593,7 +2711,7 @@ function shelf(){if(CLEAN()&&UIL!=="en")return shelfClean();
   <div class="card" style="margin-top:18px;display:flex;align-items:center;gap:10px"><p class="small" style="margin:0;flex:1">${TX("Masuk sebagai","Signed in as")} <b>${esc(A.email||"")}</b></p><button class="mini" id="logoutBtn">${TX("Keluar","Sign out")}</button></div>
   <p class="small" style="text-align:center;margin-top:16px">${TX("Butuh bantuan? DM Instagram","Need help? DM us on Instagram")} <a href='https://instagram.com/littlesnoor' target='_blank' rel='noopener' style='color:var(--sage);font-weight:700'>@littlesnoor</a></p>
 </div>`;
-  $("#editShelf").onclick=()=>{shelfEdit=!shelfEdit;shelf();};bindSummary();bindMsgCard();
+  $("#editShelf").onclick=()=>{shelfEdit=!shelfEdit;shelf();};bindSummary();bindMsgCard();bindQuranCard("shelf");
   bindPushCard();
   $("#logoutTop").onclick=logout;$("#logoutBtn").onclick=logout;$("#fbOpen").onclick=feedbackSheet;$("#lookOpen").onclick=lookSheet;if($("#kosaOpen"))$("#kosaOpen").onclick=()=>go("kosakata");
   bindLangPick(()=>{NAVKIND=null;render();});$("#langTop").onclick=()=>{setLang(LANG==="en"?"id":"en");NAVKIND=null;render();toast(LANG==="en"?"Language: English":"Bahasa: Indonesia");};if($("#tsOpen"))$("#tsOpen").onclick=()=>testiSheet(owned,P0);
@@ -2748,7 +2866,7 @@ async function boot(){
 }
 /* ===== Akun aman (kode OTP) + sinkron antar-perangkat =====
    Tambah aplikasi baru? Daftarkan key localStorage-nya di LNS_KEYS supaya ikut tersimpan di akun pembeli. */
-var LNS_KEYS=["mulailagi.v1","majelis.v1","planner.v1","cukup.v1","catatusaha.v1","saku.fav","littlesnoor.shelf","ln.look"];
+var LNS_KEYS=["mulailagi.v1","majelis.v1","planner.v1","cukup.v1","catatusaha.v1","saku.fav","littlesnoor.shelf","ln.look","quran.v1"];
 var LNS=(function(){
 const KEYS=LNS_KEYS, SK="ln.sess", TK="ln.trust", OWN="ln.owner", MT="ln.mt", PEND="ln.otp", IMGQ="cu.imgq", SEEN="cu.imgseen";
 const J=JSON.stringify;
@@ -3202,7 +3320,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=98;
+const APP_VERSION=99;
 (function(){
   let shown=false;
   async function check(){
