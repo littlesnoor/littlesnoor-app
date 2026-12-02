@@ -142,6 +142,8 @@ async function load(){
   draw(r);loadExtra(t);
 }
 /* ===== Template pesan (tinggal pilih, isi otomatis menyesuaikan pembeli) ===== */
+const FOOT="- littlesnoor"; /* footer tetap setiap membalas pesan */
+const withFoot=t=>{t=String(t||"").replace(/\s+$/,"");return /(^|\n)- littlesnoor$/.test(t)?t:t+"\n\n"+FOOT;};
 const SIGN="\n\nTumbuh pelan, bersinar perlahan.\nPlan with intention, grow with barakah.\n— littlesnoor";
 function ctxOf(email){const u=(DATA&&DATA.users||[]).find(x=>x.email===email)||{},r=(RW&&RW.list||[]).find(x=>x.email===email)||{};
   const prods=P.filter(p=>(u.owned||[]).includes(p.id)).map(p=>p.name),bln=new Date().toLocaleDateString("id-ID",{month:"long"});
@@ -165,7 +167,7 @@ function appBtn(email,title,body,kind){const id="d"+Math.random().toString(36).s
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-app]");if(!a)return;e.preventDefault();compose(DRAFTS[a.dataset.app]);});
 async function compose(d){if(!d)return;const o=document.createElement("div");o.className="ov";
   const c=ctxOf(d.email);let cur=d.kind==="sapaan"&&d.title.startsWith("Kangen")?"kangen":(KIND2TPL[d.kind]||"kosong");
-  let cpos=-1;if(d.kind==="balas"){cpos=d.body.length;d={...d,body:d.body+"\n\n"+SIGN.trim()};}else{const t=TPL.find(x=>x[0]===cur);if(t){const [a,b]=t[2](c);d={...d,title:a,body:b};}}
+  let cpos=-1;if(d.kind==="balas"){cpos=d.body.length;d={...d,body:d.body+"\n\n"+FOOT};}else{const t=TPL.find(x=>x[0]===cur);if(t){const [a,b]=t[2](c);d={...d,title:a,body:b};}}
   o.innerHTML=`<div class="box"><b style="font-size:16px">💌 Kirim di aplikasi</b><p class="sub" style="margin:2px 0 10px">Ke <b>${esc(d.email)}</b>. Pesan muncul saat dia membuka aplikasi littlesnoor (setelah masuk pakai kode). Pilih template, lalu ubah sesukamu.</p>
   <div class="chips" id="tp" style="margin:0 0 10px">${TPL.map(t=>`<button class="chip ${t[0]===cur?"on":""}" data-tp="${t[0]}" style="font-size:12px;padding:5px 10px">${t[1]}</button>`).join("")}</div>
   <label class="sub">Judul</label><input id="ct" value="${esc(d.title)}" maxlength="120">
@@ -179,7 +181,7 @@ async function compose(d){if(!d)return;const o=document.createElement("div");o.c
   cb.focus();{const q=cpos>=0?cpos:cb.value.length;cb.setSelectionRange(q,q);}
   try{const t=await token();const r=await fetch(CONFIG.url+"/rest/v1/rpc/admin_messages",{method:"POST",headers:{"Content-Type":"application/json",apikey:CONFIG.key,Authorization:"Bearer "+t},body:JSON.stringify({p_email:d.email})});
     const L=r.ok?await r.json():[];if(L.length)o.querySelector("#ch").innerHTML="Sudah pernah dikirim: "+L.slice(0,3).map(m=>`${esc(m.title)} (${agoTxt(m.at)}${m.read?", sudah dibaca":", belum dibaca"})`).join(" · ");}catch(e){}
-  o.querySelector("#cs").onclick=async()=>{const b=o.querySelector("#cs"),title=o.querySelector("#ct").value.trim(),body=cb.value.trim();if(body.length<3){cb.focus();return;}
+  o.querySelector("#cs").onclick=async()=>{const b=o.querySelector("#cs"),title=o.querySelector("#ct").value.trim(),body=d.kind==="balas"?withFoot(cb.value.trim()):cb.value.trim();if(body.length<3){cb.focus();return;}
     b.disabled=true;b.textContent="Mengirim...";
     try{const t=await token();const r=await fetch(CONFIG.url+"/rest/v1/rpc/admin_send_message",{method:"POST",headers:{"Content-Type":"application/json",apikey:CONFIG.key,Authorization:"Bearer "+t},body:JSON.stringify({p_email:d.email,p_title:title,p_body:body,p_kind:["traktir","apresiasi"].includes(cur)?"ucapan":"pesan"})});
       if(r.status===404){b.textContent="Fitur pesan belum dipasang (jalankan supabase/06-pesan-pembeli.sql)";return;}
@@ -194,10 +196,10 @@ async function thread(id){const o=document.createElement("div");o.className="ov"
   const bub=(who,body,at,rd)=>`<div class="tb ${who==="admin"?"me":""}"><div>${esc(body)}</div><small>${who==="admin"?"Kamu (littlesnoor)":esc(d.email)} · ${dt(at)}${who==="admin"?(rd?" · dibaca":" · belum dibaca"):""}</small></div>`;
   const draw=()=>{const c=o.querySelector("#tc");c.innerHTML=bub("admin",d.body,d.at,d.read)+(d.thread||[]).map(x=>bub(x.sender,x.body,x.at,x.read)).join("");c.scrollTop=c.scrollHeight;};
   o.querySelector(".box").innerHTML=`<b style="font-size:16px">💬 ${esc(d.title)}</b><p class="sub" style="margin:2px 0 8px">Percakapan dengan <b>${esc(d.email)}</b>. Balasanmu muncul di pesan yang sama di aplikasinya.</p>
-   <div id="tc" class="tchat"></div><textarea id="tr" rows="3" placeholder="Tulis balasan..." style="margin-top:10px"></textarea>
+   <div id="tc" class="tchat"></div><textarea id="tr" rows="3" placeholder="Tulis balasan..." style="margin-top:10px"></textarea><p class="sub" style="margin:4px 0 0">Otomatis ditutup dengan: <b>- littlesnoor</b></p>
    <div style="display:flex;gap:8px;margin-top:10px"><button class="light" id="tx" style="flex:1">Tutup</button><button id="ts" style="flex:2">Kirim balasan</button></div>`;
   draw();o.querySelector("#tx").onclick=()=>o.remove();
-  o.querySelector("#ts").onclick=async()=>{const ta=o.querySelector("#tr"),t=ta.value.trim(),b=o.querySelector("#ts");if(t.length<2){ta.focus();return;}b.disabled=true;b.textContent="Mengirim...";
+  o.querySelector("#ts").onclick=async()=>{const ta=o.querySelector("#tr"),raw=ta.value.trim(),b=o.querySelector("#ts");if(raw.length<2){ta.focus();return;}const t=withFoot(raw);b.disabled=true;b.textContent="Mengirim...";
     try{const j=await call("admin_reply_message",{p_id:id,p_body:t});if(!j||!j.ok)throw 0;(d.thread=d.thread||[]).push({sender:"admin",body:t,at:new Date().toISOString(),read:false});ta.value="";draw();b.textContent="Terkirim ✓";setTimeout(()=>{b.textContent="Kirim balasan";b.disabled=false;},1200);}
     catch(e){b.disabled=false;b.textContent="Coba kirim lagi";}};}
 /* tombol kirim email: Gmail di web (default) atau aplikasi email */

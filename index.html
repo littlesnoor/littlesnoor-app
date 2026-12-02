@@ -411,6 +411,7 @@ body.fwopen nav{display:none!important}
 .dzbis{display:block;text-align:center;color:var(--pd,#1F5E70);margin-bottom:4px}
 .dzbtn{width:100%;margin-top:10px;border:0;border-radius:14px;padding:13px;background:var(--pl,#DDF0F5);color:var(--pd,#1F5E70);font:600 14px Poppins,system-ui;cursor:pointer}
 .dzc.ok .dzbtn{background:#DFF2E6;color:#2F7A4A}
+.lcard{display:block;width:100%;text-align:left}.lcard span{display:block}.lok{font-style:normal;color:#2F7A4A;font-weight:600}.lno{font-style:normal;color:#B0613C;font-weight:600}
 .qcard{border-style:solid!important;border-color:#E8D49A!important;background:linear-gradient(135deg,#FFFBEF,#F4FAFB)!important}
 .qico{width:44px;height:44px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(184,137,42,.18)}
 .qhero{background:linear-gradient(135deg,#1F5E70,#3E93A8);border-radius:22px;padding:18px;text-align:center;color:#fff;margin-top:4px}
@@ -739,6 +740,7 @@ function lookSheet(){const e=document.createElement("div");e.className="modal";l
 
 function render(){
   const nav=$("#nav");
+  if(typeof mjRow!=="undefined"&&mjRow&&mjRow.v!==view)mjRow=null;
   UIL=(view==="shelf"||/^pl/.test(view)||/^qr/.test(view)||view==="dzlist")?LANG:"id";applyLang();
   if(view==="dzlist"){nav.classList.add("hidden");theme("pl");return dzlist();}
   if(view!=="qrread"&&view!=="qrpage"){const sc=document.getElementById("app");if(sc)sc.onscroll=null;if(typeof qStop==="function"&&qrAud)qStop();}
@@ -1510,31 +1512,56 @@ mjmore(){const SECT=[["mjhal","🤝 Rekap Halaqah","Kehadiran, materi & tugas"],
   $("#rs").onclick=()=>{const b=$("#bk");if(b.classList.contains("hidden")||!b.value.trim()){b.classList.remove("hidden");b.value="";b.focus();return;}
     try{MJ=JSON.parse(decodeURIComponent(escape(atob(b.value.trim()))));MJ=null;lsSet(MJKEY,decodeURIComponent(escape(atob(b.value.trim()))));mjLoad();toast("Catatanmu sudah dipulihkan ✓");go("mjhome");}catch(e){toast("Kodenya tidak cocok");}};}
 };
-function listView(view,key,title,sub,fields,addLabel,extra){
+let mjRow=null; /* baris yang sedang dibuka di daftar Halaqah/Hafalan/Bacaan/Doa/Pertanyaan */
+function listView(view,key,title,sub,fields,addLabel,extra,meta){
+  const txt=fields.filter(f=>!f[2]||f[2]==="area");
+  const isEmpty=r=>!fields.some(([k,,t])=>t!=="toggle"&&t!=="date"&&t!=="dots"&&String(r[k]||"").trim());
   MJV[view]=()=>{const M=mjLoad(), L=M[key];
-    app.innerHTML=`<div class="wrap">${mjHead(title,sub,["mjmore","Lainnya"])}
-    <button class="btn" id="add" style="margin-top:12px">＋ ${addLabel}</button><div id="rows">${L.map((r,i)=>`<div class="lrow" data-i="${i}">${fields.map(([k,lab,type])=>
-      type==="area"?`<label style="font-size:12.5px;font-weight:600">${lab}</label><textarea data-k="${k}" rows="2">${esc(r[k]||"")}</textarea>`:
-      type==="date"?`<label style="font-size:12.5px;font-weight:600">${lab}</label><input type="date" data-k="${k}" value="${esc(r[k]||"")}">`:
-      type==="toggle"?`<div class="amal ${r[k]?"on":""}" data-t="${k}" style="border:0"><div class="check">${r[k]?"✓":""}</div><span>${lab}</span></div>`:
-      type==="dots"?`<label style="font-size:12.5px;font-weight:600">${lab}</label><div class="pdots" data-p="${k}">${[...Array(10)].map((_,j)=>`<button class="${(r[k]||0)>j?"on":""}" data-j="${j}"></button>`).join("")}</div>`:
-      `<label style="font-size:12.5px;font-weight:600">${lab}</label><input type="text" data-k="${k}" value="${esc(r[k]||"")}">`).join("<div style='height:8px'></div>")}
-      <div style="text-align:right"><button class="mini" data-del="${i}">Hapus</button></div></div>`).join("")||`<div class="card"><p class="small" style="margin:0">Belum ada. Ketuk tombol di atas untuk menambah 🌱</p></div>`}</div>
-    ${L.length?`<button class="btn" id="saveL" style="margin-top:14px">💾 Simpan</button>`:""}<div class="saved" id="sv"></div></div>`;
-    mjBind(["mjmore","Lainnya"]);
-    if($("#saveL"))$("#saveL").onclick=()=>{clearTimeout(mjT);mjSave();toast("Tersimpan ✓");};
-    $("#add").onclick=()=>{const o={id:uid()};if(extra)Object.assign(o,extra());L.unshift(o);mjSave();MJV[view]();};
-    app.querySelectorAll(".lrow").forEach(row=>{const r=L[+row.dataset.i];
+    if(mjRow&&mjRow.v!==view)mjRow=null;
+    const r=mjRow&&L.find(x=>x.id===mjRow.id);
+    if(mjRow&&!r)mjRow=null;
+    if(r){ /* ---- detail ---- */
+      app.innerHTML=`<div class="wrap">${mjHead(esc(String(r[txt[0][0]]||"").split("\n")[0].slice(0,60))||addLabel,"",[view,title])}
+      <div class="lrow">${fields.map(([k,lab,type])=>
+        type==="area"?`<label style="font-size:12.5px;font-weight:600">${lab}</label><textarea data-k="${k}" rows="3">${esc(r[k]||"")}</textarea>`:
+        type==="date"?`<label style="font-size:12.5px;font-weight:600">${lab}</label><input type="date" data-k="${k}" value="${esc(r[k]||"")}">`:
+        type==="toggle"?`<div class="amal ${r[k]?"on":""}" data-t="${k}" style="border:0"><div class="check">${r[k]?"✓":""}</div><span>${lab}</span></div>`:
+        type==="dots"?`<label style="font-size:12.5px;font-weight:600">${lab}</label><div class="pdots" data-p="${k}">${[...Array(10)].map((_,j)=>`<button class="${(r[k]||0)>j?"on":""}" data-j="${j}"></button>`).join("")}</div>`:
+        `<label style="font-size:12.5px;font-weight:600">${lab}</label><input type="text" data-k="${k}" value="${esc(r[k]||"")}">`).join("<div style='height:8px'></div>")}</div>
+      <button class="btn" id="saveL" style="margin-top:14px">💾 Simpan</button><button class="btn ghost" id="delL" style="margin-top:10px">Hapus</button><div class="saved" id="sv"></div></div>`;
+      mjBind([view,title]);
+      const back=()=>{clearTimeout(mjT);if(isEmpty(r)){const i=L.indexOf(r);if(i>=0)L.splice(i,1);}mjSave();mjRow=null;MJV[view]();document.getElementById("app").scrollTop=0;};
+      $("#mjBack").onclick=back;
+      $("#saveL").onclick=()=>{toast("Tersimpan ✓");back();};
+      $("#delL").onclick=()=>confirmBox("Hapus data ini?","Data ini akan dihapus dari perangkatmu dan akunmu.",()=>{const i=L.indexOf(r);if(i>=0)L.splice(i,1);mjSave();mjRow=null;MJV[view]();});
+      const row=app.querySelector(".lrow");
       row.querySelectorAll("[data-k]").forEach(el=>{if(el.tagName==="TEXTAREA")auto(el);el.oninput=()=>{r[el.dataset.k]=el.value;if(el.tagName==="TEXTAREA")auto(el);mjFlash();};});
       row.querySelectorAll("[data-t]").forEach(el=>el.onclick=()=>{r[el.dataset.t]=!r[el.dataset.t];mjSave();el.classList.toggle("on",!!r[el.dataset.t]);el.querySelector(".check").textContent=r[el.dataset.t]?"✓":"";});
       row.querySelectorAll(".pdots").forEach(p=>p.querySelectorAll("button").forEach(b=>b.onclick=()=>{const j=+b.dataset.j+1;r[p.dataset.p]=(r[p.dataset.p]===j?j-1:j);mjSave();p.querySelectorAll("button").forEach((x,k)=>x.classList.toggle("on",k<r[p.dataset.p]));}));
-      row.querySelector("[data-del]").onclick=()=>confirmBox("Hapus baris ini?","Data ini akan dihapus dari perangkatmu.",()=>{L.splice(+row.dataset.i,1);mjSave();MJV[view]();});});};
+      if(mjRow.fresh){mjRow.fresh=false;const f=row.querySelector("input[type=text],textarea");if(f)setTimeout(()=>f.focus(),60);}
+      return;}
+    /* ---- daftar ringkas ---- */
+    app.innerHTML=`<div class="wrap">${mjHead(title,sub,["mjmore","Lainnya"])}
+    <button class="btn" id="add" style="margin-top:12px">＋ ${addLabel}</button>
+    <div id="rows">${L.map((x,i)=>{const t=String(x[txt[0][0]]||"").trim().split("\n")[0],m=meta?meta(x):"";
+      return `<button class="mjcard lcard" data-i="${i}"><b>${esc(t.slice(0,80))||"<span style='color:var(--muted);font-weight:500'>(belum diisi)</span>"}</b>${m?`<span>${m}</span>`:""}</button>`;}).join("")
+      ||`<div class="card"><p class="small" style="margin:0">Belum ada. Ketuk tombol di atas untuk menambah 🌱</p></div>`}</div>
+    ${L.length?`<p class="small" style="text-align:center;margin-top:12px">Ketuk salah satu untuk melihat & mengubah detailnya.</p>`:""}</div>`;
+    mjBind(["mjmore","Lainnya"]);
+    $("#add").onclick=()=>{const o={id:uid()};if(extra)Object.assign(o,extra());L.unshift(o);mjSave();mjRow={v:view,id:o.id,fresh:true};MJV[view]();};
+    app.querySelectorAll(".lcard").forEach(b=>b.onclick=()=>{const x=L[+b.dataset.i];mjRow={v:view,id:x.id};MJV[view]();document.getElementById("app").scrollTop=0;});};
 }
-listView("mjhal","hal","Rekap Halaqah","Catat kehadiran, materi, dan tugas dari murabbi.",[["tgl","Tanggal","date"],["materi","Materi"],["tugas","Tugas / target","area"],["hadir","Hadir","toggle"]],"Pertemuan baru",()=>({tgl:today(),hadir:true}));
-listView("mjhaf","haf","Target Hafalan","Tulis surat/ayat, lalu warnai progresnya.",[["surat","Surat / ayat"],["mulai","Mulai","date"],["prog","Progres","dots"],["selesai","Selesai dihafal","toggle"]],"Target hafalan baru",()=>({mulai:today(),prog:0}));
-listView("mjbaca","baca","Daftar Bacaan","Kitab & buku islami yang kubaca.",[["judul","Judul"],["penulis","Penulis"],["catatan","Catatan singkat","area"],["selesai","Selesai dibaca","toggle"]],"Buku baru");
-listView("mjdoa","doa","Doa & Dzikir","Kumpulan doa yang didapat dari kajian.",[["judul","Judul doa"],["lafaz","Lafaz","area"],["arti","Arti","area"],["sumber","Sumber"]],"Doa baru");
-listView("mjtanya","tanya","Pertanyaan untuk Ustadzah","Simpan pertanyaanmu sebelum lupa.",[["q","Pertanyaan","area"],["a","Jawaban","area"],["done","Sudah terjawab","toggle"]],"Pertanyaan baru");
+const mjOk=(on,a,b)=>on?`<i class="lok">✓ ${a}</i>`:`<i class="lno">${b}</i>`;
+listView("mjhal","hal","Rekap Halaqah","Catat kehadiran, materi, dan tugas dari murabbi.",[["tgl","Tanggal","date"],["materi","Materi"],["tugas","Tugas / target","area"],["hadir","Hadir","toggle"]],"Pertemuan baru",()=>({tgl:today(),hadir:true}),
+  x=>[x.tgl?fmtD(x.tgl):"",mjOk(x.hadir,"Hadir","Tidak hadir"),(x.tugas||"").trim()?"📝 ada tugas":""].filter(Boolean).join(" · "));
+listView("mjhaf","haf","Target Hafalan","Tulis surat/ayat, lalu warnai progresnya.",[["surat","Surat / ayat"],["mulai","Mulai","date"],["prog","Progres","dots"],["selesai","Selesai dihafal","toggle"]],"Target hafalan baru",()=>({mulai:today(),prog:0}),
+  x=>[x.selesai?mjOk(true,"Selesai dihafal"):`Progres ${(x.prog||0)*10}%`,x.mulai?"mulai "+fmtD(x.mulai):""].filter(Boolean).join(" · "));
+listView("mjbaca","baca","Daftar Bacaan","Kitab & buku islami yang kubaca.",[["judul","Judul"],["penulis","Penulis"],["catatan","Catatan singkat","area"],["selesai","Selesai dibaca","toggle"]],"Buku baru",null,
+  x=>[(x.penulis||"").trim()?esc(x.penulis):"",mjOk(x.selesai,"Selesai","Sedang dibaca")].filter(Boolean).join(" · "));
+listView("mjdoa","doa","Doa & Dzikir","Kumpulan doa yang didapat dari kajian.",[["judul","Judul doa"],["lafaz","Lafaz","area"],["arti","Arti","area"],["sumber","Sumber"]],"Doa baru",null,
+  x=>(x.sumber||"").trim()?esc(x.sumber):"");
+listView("mjtanya","tanya","Pertanyaan untuk Ustadzah","Simpan pertanyaanmu sebelum lupa.",[["q","Pertanyaan","area"],["a","Jawaban","area"],["done","Sudah terjawab","toggle"]],"Pertanyaan baru",null,
+  x=>mjOk(x.done||(x.a||"").trim(),"Sudah terjawab","Belum terjawab"));
 /* ================= PLANNER MUSLIMAH 2027 ================= */
 const PLID="planner-2027-id", PLCKEY="littlesnoor.content."+PLID, PLKEY="planner.v1", PLID_EN="planner-2027-en", PLCKEY_EN="littlesnoor.content."+PLID_EN;
 let PLT_LANG="id";
@@ -3514,7 +3541,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=104;
+const APP_VERSION=105;
 (function(){
   let shown=false;
   async function check(){

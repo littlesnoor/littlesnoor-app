@@ -1,11 +1,8 @@
 {
- "v": 104,
+ "v": 105,
  "notes": [
-  "📿 Baru: Dzikir Pagi & Petang dengan teks Arab, latin, arti, dan penghitung",
-  "Ketuk ikon Dzikir di atas rak, progres harianmu tersimpan otomatis"
+  "Catatan Majelis: Halaqah, Hafalan, Bacaan, Doa & Pertanyaan sekarang tampil sebagai daftar ringkas, ketuk untuk melihat detailnya",
+  "Terima kasih untuk usulan dari user 🤍"
  ],
- "notes_en": [
-  "📿 New: Morning & Evening Adhkar with Arabic, transliteration, meaning and a tap counter",
-  "Tap the Adhkar icon at the top of your shelf, your daily progress is saved automatically"
- ]
+ "notes_en": []
 }
