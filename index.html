@@ -2564,7 +2564,7 @@ async function qrread(){qFont();qStop();const s=qrS,Q=qLoad();const tr=Q["tr_"+U
   $("#qrMeta").textContent=qMean(s)+" · "+AR.numberOfAyahs+TX(" ayat"," verses")+" · "+(info.revelationType==="Meccan"?TX("Makkiyah","Meccan"):TX("Madaniyah","Medinan"));
   const BIS="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
   const bm=new Set(qLoad().bm.filter(b=>b.s===s).map(b=>b.a));
-  const html=(s!==1&&s!==9?`<div class="qbis">${BIS}</div>`:"")+AR.ayahs.map((a,i)=>{let t=a.text.replace(/^﻿/,"");if(i===0&&s!==1&&t.startsWith(BIS))t=t.slice(BIS.length).trim();
+  const html=(s!==1&&s!==9?`<div class="qbis">${BIS}</div>`:"")+AR.ayahs.map((a,i)=>{let t=a.text.replace(/^﻿/,"");if(i===0&&s!==1){const w=t.split(/\s+/),bare=x=>x.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,"").replace(/\u0671/g,"\u0627");if(w.length>4&&bare(w[0])==="بسم"&&bare(w[3]).indexOf("رحيم")>=0)t=w.slice(4).join(" ");}
     const n=a.numberInSurah;
     return `<div class="qayah" id="qa${n}" data-n="${n}" data-g="${a.number}"><div class="qbar"><span class="qnum">${n}</span><span style="flex:1"></span><button class="qbtn qplay" data-play="${n}" title="${TX("Putar","Play")}">▶</button><button class="qbtn qbmk ${bm.has(n)?"on":""}" data-bm="${n}" title="${TX("Tandai","Bookmark")}">${bm.has(n)?"🔖":"🏷️"}</button><button class="qbtn" data-cp="${n}" title="${TX("Salin","Copy")}">📋</button></div>
     <div class="qar">${esc(t)} <span class="qend">﴿${qDig(n)}﴾</span></div>
@@ -3320,7 +3320,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=99;
+const APP_VERSION=100;
 (function(){
   let shown=false;
   async function check(){
