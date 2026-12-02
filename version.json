@@ -1,13 +1,11 @@
 {
- "v": 102,
+ "v": 103,
  "notes": [
-  "✨ Tampilan rak baru yang lebih bersih: lebih sedikit tulisan, produk lebih menonjol",
-  "Menu (atur rak, tampilan, pesan, bantuan, keluar) pindah ke ikon profil di kanan atas",
-  "Tombol 🌐 di atas untuk ganti bahasa Indonesia/English"
+  "✨ Rak lebih rapi: ikon Al-Qur'an & Kosakata di atas, tombol Pesan & Warna tampilan di bawah",
+  "Menu profil lebih ringkas"
  ],
  "notes_en": [
-  "✨ A cleaner shelf: less text, your products front and centre",
-  "The menu (arrange shelf, appearance, messages, help, sign out) is now under your profile icon at the top right",
-  "Tap 🌐 at the top to switch between English and Indonesian"
+  "✨ A tidier shelf: Qur'an icon at the top, Message & Colours buttons at the bottom",
+  "A shorter profile menu"
  ]
 }

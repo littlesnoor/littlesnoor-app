@@ -396,6 +396,21 @@ body.wp-on::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:n
 .fwbody .inkrow{max-height:30%;overflow:auto}
 .fwfoot{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);padding:8px 6px 2px}
 body.fwopen nav{display:none!important}
+.ttiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.ttile{border:0;background:#fff;border-radius:20px;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font:inherit;color:var(--ink);box-shadow:0 3px 12px rgba(62,91,74,.07)}
+.tti{width:54px;height:54px;border-radius:17px;display:flex;align-items:center;justify-content:center}
+.ttl{font:600 12px/1.25 Poppins,system-ui;text-align:center}
+.cbot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.cbtn{border:0;background:#fff;border-radius:18px;padding:14px 10px;display:flex;align-items:center;justify-content:center;gap:8px;font:600 13.5px Poppins,system-ui;color:var(--ink);cursor:pointer;box-shadow:0 3px 12px rgba(62,91,74,.07)}
+.cbtn span{font-size:20px}
+.dzc{background:#fff;border-radius:20px;padding:12px 14px 14px;margin-top:10px;box-shadow:0 3px 12px rgba(62,91,74,.06);scroll-margin-top:16px}
+.dzc.ok{background:#F1FAF4;box-shadow:0 0 0 1.5px #BFE3CB}
+.dzt{flex:1;font-size:14px}.dzn{font:700 12px Poppins,system-ui;color:var(--pd,#1F5E70);background:var(--pl,#DDF0F5);border-radius:99px;padding:4px 10px}
+.dzla{font-size:13.5px;font-style:italic;color:#4a5a5e;line-height:1.6;margin:6px 0 0}
+.dzsrc{font-size:11.5px;color:var(--muted);margin:6px 0 0}
+.dzbis{display:block;text-align:center;color:var(--pd,#1F5E70);margin-bottom:4px}
+.dzbtn{width:100%;margin-top:10px;border:0;border-radius:14px;padding:13px;background:var(--pl,#DDF0F5);color:var(--pd,#1F5E70);font:600 14px Poppins,system-ui;cursor:pointer}
+.dzc.ok .dzbtn{background:#DFF2E6;color:#2F7A4A}
 .qcard{border-style:solid!important;border-color:#E8D49A!important;background:linear-gradient(135deg,#FFFBEF,#F4FAFB)!important}
 .qico{width:44px;height:44px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(184,137,42,.18)}
 .qhero{background:linear-gradient(135deg,#1F5E70,#3E93A8);border-radius:22px;padding:18px;text-align:center;color:#fff;margin-top:4px}
@@ -724,7 +739,8 @@ function lookSheet(){const e=document.createElement("div");e.className="modal";l
 
 function render(){
   const nav=$("#nav");
-  UIL=(view==="shelf"||/^pl/.test(view)||/^qr/.test(view))?LANG:"id";applyLang();
+  UIL=(view==="shelf"||/^pl/.test(view)||/^qr/.test(view)||view==="dzlist")?LANG:"id";applyLang();
+  if(view==="dzlist"){nav.classList.add("hidden");theme("pl");return dzlist();}
   if(view!=="qrread"&&view!=="qrpage"){const sc=document.getElementById("app");if(sc)sc.onscroll=null;if(typeof qStop==="function"&&qrAud)qStop();}
   if(view==="qrlist"||view==="qrread"||view==="qrpage"){nav.classList.add("hidden");theme("pl");return view==="qrlist"?qrlist():view==="qrpage"?qrpage():qrread();}
   if(view==="shelf"){nav.classList.add("hidden");theme("hub");return shelf();}
@@ -2667,6 +2683,110 @@ async function qrpage(){qFont();qStop();const p=qrP,Q=qLoad();if(Q.mode!=="page"
       qSave(o);sp.classList.toggle("bmk",k<0);e.querySelector("#qsB").textContent=k<0?"🔖 "+TX("Ditandai","Bookmarked"):"🏷️ "+TX("Tandai","Bookmark");};
     e.querySelector("#qsC").onclick=async()=>{const txt=qClean(sn,n,AY[i].text)+"\n\n"+TT.map(L=>L[i].text).join("\n")+"\n(QS. "+QN_ID[sn-1]+": "+n+")";try{await navigator.clipboard.writeText(txt);toast(TX("Ayat disalin ✓","Verse copied ✓"));}catch(x){toast(TX("Tidak bisa menyalin","Couldn't copy"));}};});
 }
+/* ===== Dzikir Pagi & Petang =====
+   Bacaan Al-Qur'an (Ayat Kursi, Al-Ikhlas, Al-Falaq, An-Nas) diambil dari sumber Al-Qur'an aplikasi (quran-uthmani).
+   Dzikir lainnya dari Hisnul Muslim. Hitungan harian disimpan di "dzikir.v1" (ikut sinkron ke akun). */
+const DZ_LIVE=false; /* true = tampil untuk semua user; false = hanya admin (pratinjau sebelum dicek) */
+const DZKEY="dzikir.v1";
+const DZ=[
+ {k:"kursi",q:"2:255",n:1,t:["Ayat Kursi","Ayat al-Kursi"],src:"QS. Al-Baqarah: 255 · HR. An-Nasa'i"},
+ {k:"ikhlas",qs:112,n:3,t:["Surah Al-Ikhlas","Surah Al-Ikhlas"],src:"QS. Al-Ikhlas · HR. Abu Dawud & Tirmidzi"},
+ {k:"falaq",qs:113,n:3,t:["Surah Al-Falaq","Surah Al-Falaq"],src:"QS. Al-Falaq · HR. Abu Dawud & Tirmidzi"},
+ {k:"nas",qs:114,n:3,t:["Surah An-Nas","Surah An-Nas"],src:"QS. An-Nas · HR. Abu Dawud & Tirmidzi"},
+ {k:"mulk",n:1,t:["Memulai hari / malam","Beginning the day / evening"],src:"HR. Muslim",
+  p:{ar:"أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَٰذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَٰذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+     la:"Ashbahnaa wa ashbahal mulku lillaah, wal hamdu lillaah, laa ilaaha illallaahu wahdahu laa syariika lah, lahul mulku wa lahul hamdu wa huwa 'alaa kulli syai-in qadiir. Rabbi as-aluka khaira maa fii haadzal yaumi wa khaira maa ba'dah, wa a'uudzu bika min syarri maa fii haadzal yaumi wa syarri maa ba'dah. Rabbi a'uudzu bika minal kasali wa suu-il kibar. Rabbi a'uudzu bika min 'adzaabin fin naari wa 'adzaabin fil qabr.",
+     id:"Kami memasuki pagi dan kerajaan milik Allah memasuki pagi, segala puji bagi Allah. Tidak ada tuhan yang berhak disembah selain Allah semata, tiada sekutu bagi-Nya. Milik-Nya kerajaan dan pujian, dan Dia Mahakuasa atas segala sesuatu. Wahai Rabbku, aku memohon kebaikan hari ini dan kebaikan sesudahnya, dan aku berlindung kepada-Mu dari keburukan hari ini dan keburukan sesudahnya. Wahai Rabbku, aku berlindung kepada-Mu dari kemalasan dan keburukan di hari tua. Wahai Rabbku, aku berlindung kepada-Mu dari siksa neraka dan siksa kubur.",
+     en:"We have entered the morning, and the whole kingdom belongs to Allah. All praise is for Allah. There is no god but Allah alone, with no partner. His is the dominion and His is the praise, and He has power over all things. My Lord, I ask You for the good of this day and the good after it, and I seek refuge in You from the evil of this day and the evil after it. My Lord, I seek refuge in You from laziness and the misery of old age. My Lord, I seek refuge in You from punishment in the Fire and punishment in the grave."},
+  m:{ar:"أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَٰذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَٰذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+     la:"Amsainaa wa amsal mulku lillaah, wal hamdu lillaah, laa ilaaha illallaahu wahdahu laa syariika lah, lahul mulku wa lahul hamdu wa huwa 'alaa kulli syai-in qadiir. Rabbi as-aluka khaira maa fii haadzihil lailati wa khaira maa ba'dahaa, wa a'uudzu bika min syarri maa fii haadzihil lailati wa syarri maa ba'dahaa. Rabbi a'uudzu bika minal kasali wa suu-il kibar. Rabbi a'uudzu bika min 'adzaabin fin naari wa 'adzaabin fil qabr.",
+     id:"Kami memasuki petang dan kerajaan milik Allah memasuki petang, segala puji bagi Allah. Tidak ada tuhan yang berhak disembah selain Allah semata, tiada sekutu bagi-Nya. Milik-Nya kerajaan dan pujian, dan Dia Mahakuasa atas segala sesuatu. Wahai Rabbku, aku memohon kebaikan malam ini dan kebaikan sesudahnya, dan aku berlindung kepada-Mu dari keburukan malam ini dan keburukan sesudahnya. Wahai Rabbku, aku berlindung kepada-Mu dari kemalasan dan keburukan di hari tua. Wahai Rabbku, aku berlindung kepada-Mu dari siksa neraka dan siksa kubur.",
+     en:"We have entered the evening, and the whole kingdom belongs to Allah. All praise is for Allah. There is no god but Allah alone, with no partner. His is the dominion and His is the praise, and He has power over all things. My Lord, I ask You for the good of this night and the good after it, and I seek refuge in You from the evil of this night and the evil after it. My Lord, I seek refuge in You from laziness and the misery of old age. My Lord, I seek refuge in You from punishment in the Fire and punishment in the grave."}},
+ {k:"bika",n:1,t:["Dengan-Mu kami hidup","By You we live"],src:"HR. Tirmidzi",
+  p:{ar:"اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ",la:"Allaahumma bika ashbahnaa, wa bika amsainaa, wa bika nahyaa, wa bika namuutu, wa ilaikan nusyuur.",
+     id:"Ya Allah, dengan-Mu kami memasuki pagi, dengan-Mu kami memasuki petang, dengan-Mu kami hidup, dengan-Mu kami mati, dan kepada-Mu kebangkitan.",en:"O Allah, by You we enter the morning and by You we enter the evening, by You we live and by You we die, and to You is the resurrection."},
+  m:{ar:"اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ",la:"Allaahumma bika amsainaa, wa bika ashbahnaa, wa bika nahyaa, wa bika namuutu, wa ilaikal mashiir.",
+     id:"Ya Allah, dengan-Mu kami memasuki petang, dengan-Mu kami memasuki pagi, dengan-Mu kami hidup, dengan-Mu kami mati, dan kepada-Mu tempat kembali.",en:"O Allah, by You we enter the evening and by You we enter the morning, by You we live and by You we die, and to You is the final return."}},
+ {k:"sayyid",n:1,t:["Sayyidul Istighfar","The best plea for forgiveness"],src:"HR. Bukhari",
+  a:{ar:"اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+     la:"Allaahumma anta rabbii laa ilaaha illaa anta, khalaqtanii wa ana 'abduka, wa ana 'alaa 'ahdika wa wa'dika mastatha'tu, a'uudzu bika min syarri maa shana'tu, abuu-u laka bini'matika 'alayya, wa abuu-u bidzanbii faghfir lii, fa innahuu laa yaghfirudz dzunuuba illaa anta.",
+     id:"Ya Allah, Engkau adalah Rabbku, tidak ada tuhan yang berhak disembah selain Engkau. Engkau telah menciptakanku dan aku adalah hamba-Mu. Aku berada di atas perjanjian dan janji-Mu semampuku. Aku berlindung kepada-Mu dari keburukan perbuatanku. Aku mengakui nikmat-Mu kepadaku dan aku mengakui dosaku, maka ampunilah aku. Sesungguhnya tidak ada yang mengampuni dosa selain Engkau.",
+     en:"O Allah, You are my Lord, there is no god but You. You created me and I am Your servant. I keep Your covenant and promise as much as I can. I seek refuge in You from the evil of what I have done. I acknowledge Your blessings upon me and I acknowledge my sin, so forgive me, for none forgives sins except You."}},
+ {k:"afini",n:3,t:["Memohon kesehatan","Asking for well-being"],src:"HR. Abu Dawud",
+  a:{ar:"اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَٰهَ إِلَّا أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَٰهَ إِلَّا أَنْتَ",
+     la:"Allaahumma 'aafinii fii badanii, allaahumma 'aafinii fii sam'ii, allaahumma 'aafinii fii basharii, laa ilaaha illaa anta. Allaahumma innii a'uudzu bika minal kufri wal faqr, wa a'uudzu bika min 'adzaabil qabr, laa ilaaha illaa anta.",
+     id:"Ya Allah, sehatkanlah badanku. Ya Allah, sehatkanlah pendengaranku. Ya Allah, sehatkanlah penglihatanku. Tidak ada tuhan yang berhak disembah selain Engkau. Ya Allah, aku berlindung kepada-Mu dari kekufuran dan kefakiran, dan aku berlindung kepada-Mu dari siksa kubur. Tidak ada tuhan yang berhak disembah selain Engkau.",
+     en:"O Allah, grant me well-being in my body. O Allah, grant me well-being in my hearing. O Allah, grant me well-being in my sight. There is no god but You. O Allah, I seek refuge in You from disbelief and poverty, and I seek refuge in You from the punishment of the grave. There is no god but You."}},
+ {k:"hasbi",n:7,t:["Cukuplah Allah bagiku","Allah is sufficient for me"],src:"HR. Abu Dawud",
+  a:{ar:"حَسْبِيَ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ، عَلَيْهِ تَوَكَّلْتُ، وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",la:"Hasbiyallaahu laa ilaaha illaa huwa, 'alaihi tawakkaltu, wa huwa rabbul 'arsyil 'azhiim.",
+     id:"Cukuplah Allah bagiku, tidak ada tuhan yang berhak disembah selain Dia. Kepada-Nya aku bertawakal, dan Dia adalah Rabb pemilik Arsy yang agung.",en:"Allah is sufficient for me, there is no god but Him. In Him I put my trust, and He is the Lord of the Mighty Throne."}},
+ {k:"bismi",n:3,t:["Perlindungan dengan nama Allah","Protection by Allah's name"],src:"HR. Abu Dawud & Tirmidzi",
+  a:{ar:"بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",la:"Bismillaahil ladzii laa yadhurru ma'asmihii syai-un fil ardhi wa laa fis samaa-i wa huwas samii'ul 'aliim.",
+     id:"Dengan nama Allah yang bersama nama-Nya tidak ada sesuatu pun di bumi maupun di langit yang dapat membahayakan, dan Dia Maha Mendengar lagi Maha Mengetahui.",en:"In the name of Allah, with whose name nothing on earth or in the heavens can cause harm, and He is the All-Hearing, the All-Knowing."}},
+ {k:"radhitu",n:3,t:["Ridha kepada Allah","Content with Allah"],src:"HR. Abu Dawud & Tirmidzi",
+  a:{ar:"رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا",la:"Radhiitu billaahi rabbaa, wa bil islaami diinaa, wa bi muhammadin shallallaahu 'alaihi wa sallama nabiyyaa.",
+     id:"Aku ridha Allah sebagai Rabb, Islam sebagai agama, dan Muhammad ﷺ sebagai nabi.",en:"I am pleased with Allah as my Lord, Islam as my religion, and Muhammad ﷺ as my Prophet."}},
+ {k:"hayyu",n:1,t:["Ya Hayyu Ya Qayyum","O Ever-Living, O Sustainer"],src:"HR. An-Nasa'i & Al-Hakim",
+  a:{ar:"يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَىٰ نَفْسِي طَرْفَةَ عَيْنٍ",la:"Yaa hayyu yaa qayyuum, birahmatika astaghiits, ashlih lii sya'nii kullah, wa laa takilnii ilaa nafsii tharfata 'ain.",
+     id:"Wahai Yang Mahahidup, wahai Yang terus-menerus mengurus makhluk-Nya, dengan rahmat-Mu aku memohon pertolongan. Perbaikilah seluruh urusanku dan jangan Engkau serahkan aku kepada diriku sendiri walau sekejap mata.",en:"O Ever-Living, O Sustainer of all, by Your mercy I seek help. Set right all my affairs and do not leave me to myself even for the blink of an eye."}},
+ {k:"adada",n:3,only:"p",t:["Tasbih pagi","Morning glorification"],src:"HR. Muslim",
+  a:{ar:"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ",la:"Subhaanallaahi wa bihamdih, 'adada khalqih, wa ridhaa nafsih, wa zinata 'arsyih, wa midaada kalimaatih.",
+     id:"Mahasuci Allah dan segala puji bagi-Nya, sebanyak makhluk-Nya, sesuai keridhaan-Nya, seberat timbangan Arsy-Nya, dan sebanyak tinta kalimat-Nya.",en:"Glory be to Allah and praise be to Him, as many as His creation, as much as pleases Him, as heavy as His Throne, and as much as the ink of His words."}},
+ {k:"kalimat",n:3,only:"m",t:["Berlindung dengan kalimat Allah","Refuge in Allah's perfect words"],src:"HR. Muslim",
+  a:{ar:"أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",la:"A'uudzu bikalimaatillaahit taammaati min syarri maa khalaq.",
+     id:"Aku berlindung dengan kalimat-kalimat Allah yang sempurna dari keburukan makhluk yang Dia ciptakan.",en:"I seek refuge in the perfect words of Allah from the evil of what He has created."}},
+ {k:"tahlil",n:10,t:["Tahlil","Declaration of oneness"],src:"HR. Ahmad & An-Nasa'i",
+  a:{ar:"لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",la:"Laa ilaaha illallaahu wahdahu laa syariika lah, lahul mulku wa lahul hamdu, wa huwa 'alaa kulli syai-in qadiir.",
+     id:"Tidak ada tuhan yang berhak disembah selain Allah semata, tiada sekutu bagi-Nya. Milik-Nya kerajaan dan pujian, dan Dia Mahakuasa atas segala sesuatu.",en:"There is no god but Allah alone, with no partner. His is the dominion and His is the praise, and He has power over all things."}},
+ {k:"subhan",n:100,t:["Tasbih","Glorification"],src:"HR. Muslim",
+  a:{ar:"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",la:"Subhaanallaahi wa bihamdih.",id:"Mahasuci Allah dan segala puji bagi-Nya.",en:"Glory be to Allah and praise be to Him."}},
+ {k:"istighfar",n:100,t:["Istighfar","Seeking forgiveness"],src:"HR. Bukhari & Muslim",
+  a:{ar:"أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ",la:"Astaghfirullaaha wa atuubu ilaih.",id:"Aku memohon ampun kepada Allah dan bertaubat kepada-Nya.",en:"I seek Allah's forgiveness and turn to Him in repentance."}}
+];
+let dzT=null,dzLat=null,dzTr=null;
+const dzToday=()=>today();
+function dzLoad(){let o=null;try{o=JSON.parse(lsGet(DZKEY)||"null");}catch(e){}return Object.assign({d:{},lat:true,tr:true},o||{});}
+function dzSave(o){const ks=Object.keys(o.d).sort();while(ks.length>40)delete o.d[ks.shift()];lsSet(DZKEY,JSON.stringify(o));}
+const dzOn=()=>DZ_LIVE||["littlesnoor@gmail.com"].includes(((acc()||{}).email||"").toLowerCase());
+async function dzQuran(it){
+  if(it.q){const [sn,an]=it.q.split(":").map(Number),j=(await qFetch(`/surah/${sn}/editions/quran-uthmani,id.indonesian,en.sahih`)).data,i=an-1;return {ar:qClean(sn,an,j[0].ayahs[i].text),id:j[1].ayahs[i].text,en:j[2].ayahs[i].text};}
+  const j=(await qFetch(`/surah/${it.qs}/editions/quran-uthmani,id.indonesian,en.sahih`)).data;
+  return {ar:j[0].ayahs.map((a,i)=>qClean(it.qs,i+1,a.text)+" ﴿"+qDig(i+1)+"﴾").join(" "),bis:true,id:j[1].ayahs.map((a,i)=>"("+(i+1)+") "+a.text).join(" "),en:j[2].ayahs.map((a,i)=>"("+(i+1)+") "+a.text).join(" ")};}
+function dzlist(){qFont();const O=dzLoad(),h=new Date().getHours();dzT=dzT||(h>=4&&h<15?"p":"m");
+  const L=DZ.filter(x=>!x.only||x.only===dzT),day=dzToday(),C=(O.d[day]=O.d[day]||{p:{},m:{}})[dzT];
+  const done=L.filter(x=>(C[x.k]||0)>=x.n).length;
+  app.innerHTML=`<div class="wrap qread dzw" style="--qfs:26px"><div class="brand"><button class="back" id="dzB">‹ ${TX("Rak","Shelf")}</button><span>${TX("Dzikir Pagi & Petang","Morning & Evening Adhkar")}</span></div>
+  ${DZ_LIVE?"":`<div class="card" style="background:#FFF6E0;margin-top:0"><p class="small" style="margin:0">👀 <b>Pratinjau admin.</b> Belum terlihat oleh user. Cek teks Arab, latin & arti dulu, lalu rilis.</p></div>`}
+  <div class="seg" style="margin-top:10px">${[["p",TX("🌅 Pagi","🌅 Morning")],["m",TX("🌙 Petang","🌙 Evening")]].map(([k,l])=>`<button class="${dzT===k?"on":""}" data-dt="${k}">${l}</button>`).join("")}</div>
+  <div class="card dzprog"><div class="row" style="justify-content:space-between;align-items:center"><b style="font-size:14.5px">${done===L.length?TX("MasyaAllah, selesai hari ini 🤍","MasyaAllah, all done today 🤍"):TX("Hari ini","Today")}</b><span class="small">${done}/${L.length}</span></div><div class="pbar" style="margin-top:8px"><i style="width:${Math.round(done/L.length*100)}%"></i></div>
+  <p class="small" style="margin:8px 0 0">${dzT==="p"?TX("Waktu dzikir pagi: setelah Subuh hingga matahari meninggi.","Morning adhkar: after Fajr until the sun is high."):TX("Waktu dzikir petang: setelah Ashar hingga Maghrib.","Evening adhkar: after Asr until Maghrib.")}</p></div>
+  <div class="chips" style="margin-top:4px"><button class="fchip ${O.lat?"on":""}" id="dzLat">${TX("Latin","Transliteration")}</button><button class="fchip ${O.tr?"on":""}" id="dzTr">${TX("Arti","Meaning")}</button><button class="fchip" id="dzReset">↺ ${TX("Ulang hitungan","Reset count")}</button></div>
+  <div id="dzBody">${L.map((x,i)=>{const c=C[x.k]||0,v=x.a||x[dzT]||{},ok=c>=x.n;
+    return `<div class="dzc ${ok?"ok":""}" id="dz_${x.k}"><div class="qbar"><span class="qnum">${i+1}</span><b class="dzt">${esc(TX(x.t[0],x.t[1]))}</b><span class="dzn">${x.n}×</span></div>
+    <div class="qar" data-ar="${x.k}">${v.ar?esc(v.ar):`<span class="small" style="direction:ltr">${TX("Memuat…","Loading…")}</span>`}</div>
+    ${O.lat&&v.la?`<p class="dzla">${esc(v.la)}</p>`:""}
+    ${O.tr?`<p class="qtr" data-tr="${x.k}">${v.id?esc(UIL==="en"?v.en:v.id):""}</p>`:""}
+    <p class="dzsrc">${esc(x.src)}</p>
+    <button class="dzbtn" data-dz="${x.k}">${ok?"✓ "+TX("Selesai","Done"):`${TX("Ketuk untuk menghitung","Tap to count")} · <b>${c}/${x.n}</b>`}</button></div>`;}).join("")}</div>
+  <p class="small" style="margin-top:14px">${TX("Bacaan dari Al-Qur'an dan Hisnul Muslim. Hitungan direset otomatis setiap hari.","From the Qur'an and Hisn al-Muslim. Counts reset automatically every day.")}</p></div>`;
+  $("#dzB").onclick=()=>go("shelf");
+  app.querySelectorAll("[data-dt]").forEach(b=>b.onclick=()=>{dzT=b.dataset.dt;dzlist();});
+  $("#dzLat").onclick=()=>{const o=dzLoad();o.lat=!o.lat;dzSave(o);const y=document.getElementById("app").scrollTop;dzlist();document.getElementById("app").scrollTop=y;};
+  $("#dzTr").onclick=()=>{const o=dzLoad();o.tr=!o.tr;dzSave(o);const y=document.getElementById("app").scrollTop;dzlist();document.getElementById("app").scrollTop=y;};
+  $("#dzReset").onclick=()=>confirmBox(TX("Ulang hitungan?","Reset the count?"),TX("Hitungan dzikir "+(dzT==="p"?"pagi":"petang")+" hari ini akan dikosongkan.","Today's "+(dzT==="p"?"morning":"evening")+" counts will be cleared."),()=>{const o=dzLoad();(o.d[day]=o.d[day]||{p:{},m:{}})[dzT]={};dzSave(o);dzlist();},TX("Ulang","Reset"));
+  app.querySelectorAll("[data-dz]").forEach(b=>b.onclick=()=>{const k=b.dataset.dz,x=DZ.find(y=>y.k===k),o=dzLoad(),D=(o.d[day]=o.d[day]||{p:{},m:{}})[dzT];
+    if((D[k]||0)>=x.n)return;D[k]=(D[k]||0)+1;dzSave(o);try{navigator.vibrate&&navigator.vibrate(D[k]>=x.n?[30,60,30]:15);}catch(e){}
+    const ok=D[k]>=x.n;b.innerHTML=ok?"✓ "+TX("Selesai","Done"):`${TX("Ketuk untuk menghitung","Tap to count")} · <b>${D[k]}/${x.n}</b>`;
+    if(ok){$("#dz_"+k).classList.add("ok");const dn=L.filter(y=>(D[y.k]||0)>=y.n).length;app.querySelector(".dzprog .small").textContent=dn+"/"+L.length;app.querySelector(".dzprog i").style.width=Math.round(dn/L.length*100)+"%";
+      if(dn===L.length){app.querySelector(".dzprog b").textContent=TX("MasyaAllah, selesai hari ini 🤍","MasyaAllah, all done today 🤍");toast(TX("MasyaAllah, dzikir "+(dzT==="p"?"pagi":"petang")+" selesai 🤍","MasyaAllah, "+(dzT==="p"?"morning":"evening")+" adhkar complete 🤍"));}
+      else{const i=L.findIndex(y=>y.k===k),nx=L.slice(i+1).find(y=>(D[y.k]||0)<y.n);if(nx)setTimeout(()=>{const el=$("#dz_"+nx.k);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});},350);}}});
+  L.filter(x=>x.q||x.qs).forEach(async x=>{try{const v=await dzQuran(x);if(view!=="dzlist")return;const ar=app.querySelector(`[data-ar="${x.k}"]`);if(ar)ar.innerHTML=(v.bis?`<span class="dzbis">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span> `:"")+esc(v.ar);
+      const tr=app.querySelector(`[data-tr="${x.k}"]`);if(tr)tr.textContent=UIL==="en"?v.en:v.id;}
+    catch(e){const ar=app.querySelector(`[data-ar="${x.k}"]`);if(ar)ar.innerHTML=`<span class="small" style="direction:ltr;display:block;text-align:left">${TX("Butuh internet untuk memuat ayat ini pertama kali.","You need internet to load this verse the first time.")}</span>`;}});
+}
+function topTiles(){const EN=UIL==="en";const T=[["qrOpen",QICON,"Al-Qur'an","#FFF4D6"],...(dzOn()?[["dzOpen",'<span style="font-size:28px">📿</span>',TX("Dzikir Pagi Petang","Morning & Evening Adhkar"),"#E5F3EC"]]:[]),...(EN?[]:[["kosaOpen",'<span style="font-size:28px">🔤</span>',"Kosakata","#E8F0FB"]])];
+  return `<div class="ttiles">${T.map(([id,ic,l,bg])=>`<button class="ttile" id="${id}"><span class="tti" style="background:${bg}">${ic}</span><span class="ttl">${l}</span></button>`).join("")}</div>`;}
+function bindTopTiles(){const q=$("#qrOpen");if(q)q.onclick=()=>{qrBack="shelf";go("qrlist");};const d=$("#dzOpen");if(d)d.onclick=()=>go("dzlist");const k=$("#kosaOpen");if(k)k.onclick=()=>go("kosakata");}
 /* ===== Pesan dari littlesnoor (dikirim admin, muncul di aplikasi pembeli) ===== */
 let MSGS=(function(){try{return JSON.parse(localStorage.getItem("ln.msgs")||"[]");}catch(e){return [];}})();
 async function loadMsgs(){if(!window.LNS||!LNS.has()||navigator.onLine===false)return;
@@ -2818,7 +2938,7 @@ function shelfClean(){
   <p class="chi">${sal},</p><h1 class="cname">${S.name?esc(S.name):TX("Sahabat","Friend")} ${gsub?"🌙":"🤍"}</h1>
   <p class="cq">${q}</p>
   ${pills.trim()?`<div class="cpills">${pills}</div>`:""}
-  ${quranCard()}
+  ${topTiles()}
   ${shelfEdit?`<div class="row" style="justify-content:space-between;align-items:center;margin-top:14px"><p class="small" style="margin:0">${TX("Ketuk 📌 untuk menyematkan, ‹ › untuk menggeser.","Tap 📌 to pin, ‹ › to move.")}</p><button class="pillbtn" id="editShelf">${TX("✓ Selesai","✓ Done")}</button></div>`:""}
   <div class="shelf ${shelfEdit?"editing":""}" style="margin-top:18px">${P.map((p,ix)=>{const own=owned.includes(p.id),live=p.live,pin=SO.pin.includes(p.id);
     const tag=p.id==="saku"?"✨ Gratis":!live?(adm&&own?TX("👀 Pratinjau","👀 Preview"):TX("Segera hadir","Coming soon")):(own?(EN&&!ENOK.includes(p.id)?"🇮🇩 Bahasa Indonesia":""):TX("Terkunci","Locked"));
@@ -2826,8 +2946,9 @@ function shelfClean(){
     ${tag?`<span class="tag" ${p.id==="saku"?'style="background:#FFE0D2;color:#782D1E"':""}>${tag===TX("Terkunci","Locked")?"🔒 ":""}${tag}</span>`:""}${pin&&!shelfEdit?`<span class="pinb">📌</span>`:""}
     ${shelfEdit?`<span class="sedit"><i data-mv="-1" data-p="${p.id}" ${ix===0?'class="off"':""}>‹</i><i data-pin="${p.id}" class="${pin?"on":""}">📌</i><i data-mv="1" data-p="${p.id}" ${ix===P.length-1?'class="off"':""}>›</i></span>`:""}
     <img src="covers/${p.id}.jpg" alt=""><b>${esc(pName(p))}</b><span>${esc(!live?pTag(p):(own?pTag(p):TX("Dapatkan di lynk.id/littlesnoor","Get it at littlesnoor.com")))}</span></button>`;}).join("")}</div>
+  <div class="cbot"><button class="cbtn" id="cFb"><span>💌</span>${TX("Pesan & kesan","Send a message")}</button><button class="cbtn" id="cLook"><span>🎨</span>${TX("Warna tampilan","Colours")}</button></div>
 </div>`;
-  bindQuranCard("shelf");
+  bindTopTiles();$("#cFb").onclick=feedbackSheet;$("#cLook").onclick=lookSheet;
   $("#cLang").onclick=()=>{setLang(LANG==="en"?"id":"en");NAVKIND=null;render();toast(LANG==="en"?"Language: English":"Bahasa: Indonesia");};
   const openSum=()=>{const e=document.createElement("div");e.className="modal";const keep=sumOpen;sumOpen=true;const h=summaryCard(owned,P0);sumOpen=keep;
     e.innerHTML=`<div class="sheet">${h}<button class="btn ghost" id="sx" style="margin-top:10px">${TX("Tutup","Close")}</button></div>`;document.body.appendChild(e);
@@ -2839,20 +2960,14 @@ function shelfClean(){
     const it=(id,ic,t,s)=>`<button class="sumrow" id="${id}"><span class="sumic">${ic}</span><span class="sumtx"><b>${t}</b>${s?`<small>${s}</small>`:""}</span><span class="small">›</span></button>`;
     e.innerHTML=`<div class="sheet" style="max-height:88vh;overflow:auto"><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><span class="cav big">${esc(ini)}</span><div style="min-width:0"><b>${S.name?esc(S.name):TX("Akunku","My account")}</b><p class="small" style="margin:0;overflow:hidden;text-overflow:ellipsis">${esc(A.email||"")}</p></div></div>
     ${LNS.badge()}
-    <div style="margin:4px 0 10px"><b style="font-size:13.5px">🌐 ${TX("Bahasa","Language")}</b>${langPick()}</div>
     ${MSGS.length?it("mMsg","💌",TX("Pesan dari littlesnoor","Messages from littlesnoor"),unread?unread+TX(" belum dibaca"," unread"):""):""}
-    ${it("mQuran","📖","Al-Qur'an",TX("Baca, tandai ayat & terjemahan","Read, bookmark & translation"))}
     ${it("mEdit","⇅",TX("Atur rak","Arrange shelf"),TX("Sematkan & urutkan produk","Pin & reorder products"))}
-    ${EN?"":it("mKosa","🔤","Kosakata Inggris","Hari ini: "+KOSA[kosaIdx(new Date())][0])}
-    ${it("mLook","🎨",TX("Tampilan aplikasi","App appearance"),TX("Warna tema & latar","Theme colour & background"))}
-    ${it("mFb","❤️",TX("Tulis pesan dan kesanmu","Share your thoughts"),TX("Kesan, masukan, ide, atau error","Impressions, feedback, ideas, or bugs"))}
     ${adm?`<a class="sumrow" href="adminwildhard/" style="text-decoration:none;color:inherit"><span class="sumic">🛠️</span><span class="sumtx"><b>Dashboard admin</b><small>Hanya terlihat olehmu</small></span><span class="small">›</span></a>`:""}
     ${pushCard()}
     ${it("mHelp","💬",TX("Bantuan","Help"),TX("DM Instagram @littlesnoor","DM us on Instagram @littlesnoor"))}
     ${adm?it("mOld","↩️","Lihat tampilan lama","Hanya untuk admin, di perangkat ini"):""}
     <button class="btn ghost" id="mOut" style="margin-top:10px">${TX("Keluar","Sign out")}</button></div>`;
     document.body.appendChild(e);bindPushCard();e.onclick=v=>{if(v.target===e)e.remove();};
-    e.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{if(b.dataset.lang===LANG)return;setLang(b.dataset.lang);NAVKIND=null;e.remove();render();});
     const on=(id,f)=>{const b=e.querySelector("#"+id);if(b)b.onclick=()=>{e.remove();f();};};
     on("mSum",openSum);on("mMsg",msgList);on("mQuran",()=>{qrBack="shelf";go("qrlist");});on("mEdit",()=>{shelfEdit=true;shelf();});on("mLook",lookSheet);on("mKosa",()=>go("kosakata"));on("mFb",feedbackSheet);
     on("mHelp",()=>window.open("https://instagram.com/littlesnoor","_blank","noopener"));on("mOut",logout);
@@ -2945,7 +3060,7 @@ async function boot(){
 }
 /* ===== Akun aman (kode OTP) + sinkron antar-perangkat =====
    Tambah aplikasi baru? Daftarkan key localStorage-nya di LNS_KEYS supaya ikut tersimpan di akun pembeli. */
-var LNS_KEYS=["mulailagi.v1","majelis.v1","planner.v1","cukup.v1","catatusaha.v1","saku.fav","littlesnoor.shelf","ln.look","quran.v1"];
+var LNS_KEYS=["mulailagi.v1","majelis.v1","planner.v1","cukup.v1","catatusaha.v1","saku.fav","littlesnoor.shelf","ln.look","quran.v1","dzikir.v1"];
 var LNS=(function(){
 const KEYS=LNS_KEYS, SK="ln.sess", TK="ln.trust", OWN="ln.owner", MT="ln.mt", PEND="ln.otp", IMGQ="cu.imgq", SEEN="cu.imgseen";
 const J=JSON.stringify;
@@ -3399,7 +3514,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=102;
+const APP_VERSION=103;
 (function(){
   let shown=false;
   async function check(){
