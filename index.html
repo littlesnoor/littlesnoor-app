@@ -686,7 +686,7 @@ function render(){
   nav.classList.remove("hidden");
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",(b.dataset.v==="today"&&view==="day")||b.dataset.v===view));
   
-  ({home,day,journey,more,celebrate,free})[view]();
+  ({home,day,journey,more,celebrate,free:()=>free("ml")})[view]();
 }
 function welcome(){
   app.innerHTML=`<div class="wrap welcome"><button class="back" id="toShelf" style="position:absolute;top:calc(16px + env(safe-area-inset-top));left:20px;z-index:5">‹ Rak</button><div class="arch"></div>
@@ -717,14 +717,14 @@ function home(){
   <div class="card today" style="--pd:${p.k}"><div class="k">Hari ${c}</div><h3>${esc(d.t)}</h3>
   <p class="qsmall">"${esc(d.q)}" — ${esc(d.r)}</p>
   <button class="btn" id="cont">${S.done[c]?"Lihat lagi":Object.keys(S.ans["d"+c]||{}).length?"Lanjutkan menulis":"Mulai Hari "+c}</button></div>
-  <div class="card freecard" id="toFree"><div style="font-size:30px">✍️</div><div style="flex:1"><b style="font-size:15px">Tulisan bebas</b><p class="small" style="margin:2px 0 0">${(S.free||[]).length?(S.free||[]).length+" tulisan · ":""}Tulis apa saja, sepanjang apa pun, tanpa pertanyaan.</p></div><span class="fgo">›</span></div>
+  ${freeCard("ml")}
   ${!S.remind&&n<30?`<div class="card" style="display:flex;gap:12px;align-items:center"><div style="font-size:30px">⏰</div><div style="flex:1"><b style="font-size:14px">Mau diingatkan setiap hari?</b><p class="small" style="margin:2px 0 0">Pasang pengingat di kalender HP-mu.</p></div><button class="back" id="toRemind">Atur</button></div>`:""}
   ${doneDays.length?`<div class="card"><b style="font-size:15px">Rekap minggu ini</b><div class="stat3"><div><b>${wk.length}</b><span>hari ditulis</span></div><div><b>${words().toLocaleString("id-ID")}</b><span>kata sejauh ini</span></div><div><b>${fav===null?"–":MOODS[fav][0]}</b><span>${fav===null?"perasaan":"paling sering"}</span></div></div></div>`:""}
   <div class="parts">${PARTS.map((q,i)=>{let k=0;for(let j=q.r[0];j<=q.r[1];j++)if(S.done[j])k++;const tot=q.r[1]-q.r[0]+1;
    return `<div class="part" data-i="${i}" style="background:${q.l};color:${q.k}"><span>Bagian ${i+1}</span><b>${q.n}</b><span>${k}/${tot} hari</span><div class="bar"><i style="width:${k/tot*100}%;background:${q.c}"></i></div></div>`}).join("")}</div>
   </div>`;
   $("#cont").onclick=()=>go("day",c);
-  $("#toFree").onclick=()=>go("free");
+  bindFreeCard("ml");
   $("#toShelf").onclick=()=>go("shelf");
   if($("#cel"))$("#cel").onclick=()=>go("celebrate");
   if($("#toRemind"))$("#toRemind").onclick=()=>{go("more");setTimeout(()=>{const r=$("#remind");if(r)r.scrollIntoView({behavior:"smooth",block:"center"});},50);};
@@ -763,31 +763,52 @@ function writer(o){
   if(o.focus)setTimeout(()=>ta.focus(),80);
   return e;}
 const FSB=i=>`<button type="button" class="fsbtn" data-fs="${i}">⤢ Layar penuh</button>`;
-/* ===== Tulisan bebas (Mulai Lagi) ===== */
-let fT;function fsave(){clearTimeout(fT);fT=setTimeout(save,400);}
-function free(){
-  S.free=S.free||[];const L=S.free.slice().sort((a,b)=>(b.u||"").localeCompare(a.u||""));
+/* ===== Custom Notes (Mulai Lagi, Planner, Catatan Majelis) ===== */
+const FREECFG={
+  ml:{arr:()=>(S.free=S.free||[]),save:()=>save(),view:"free",back:["home","‹ Beranda"],brand:"Mulai Lagi"},
+  pl:{arr:()=>{const M=plLoad();return M.free=M.free||[];},save:()=>plSave(),view:"plfree",back:["plhome","‹ Beranda"],brand:"Planner Muslimah 2027"},
+  mj:{arr:()=>{const M=mjLoad();return M.free=M.free||[];},save:()=>mjSave(),view:"mjfree",back:["mjhome","‹ Beranda"],brand:"Catatan Majelis"}};
+const freeCard=k=>{const n=FREECFG[k].arr().length;return `<div class="card freecard" id="toFree"><div style="font-size:30px">✍️</div><div style="flex:1"><b style="font-size:15px">Custom Notes</b><p class="small" style="margin:2px 0 0">${n?n+" tulisan · ":""}Tulis apa saja, sepanjang apa pun, tanpa pertanyaan.</p></div><span class="fgo">›</span></div>`;};
+const bindFreeCard=k=>{const e=$("#toFree");if(e)e.onclick=()=>go(FREECFG[k].view);};
+let fT;
+function free(k){
+  k=typeof k==="string"?k:"ml";const C=FREECFG[k];
+  const L=C.arr().slice().sort((a,b)=>(b.u||"").localeCompare(a.u||""));
   const wn=s=>((s||"").trim().match(/\S+/g)||[]).length;
-  app.innerHTML=`<div class="wrap"><div class="brand"><button class="back" id="toHome">‹ Beranda</button><span>Mulai Lagi</span></div>
-  <div class="hello">Tulisan bebas ✍️</div>
+  app.innerHTML=`<div class="wrap"><div class="brand"><button class="back" id="toHome">${C.back[1]}</button><span>${C.brand}</span></div>
+  <div class="hello">Custom Notes ✍️</div>
   <div class="sub">Ruang untuk menulis apa saja, sepanjang apa pun. Kamu yang menentukan tema dan alurnya, tanpa pertanyaan dan tanpa aturan 🤍</div>
   <button class="btn" id="fnew" style="margin-top:16px">＋ Mulai menulis</button>
   ${L.length?L.map(f=>{const b=(f.b||"").trim(),first=b.split("\n")[0];
     return `<div class="card fcard" data-id="${esc(f.id)}"><div class="fdate">${fmtDate(new Date(f.c))}</div><b>${esc(f.t||first.slice(0,70)||"Tanpa judul")}</b><p class="fsnip">${esc((f.t?b:b.slice(first.length)).trim().slice(0,180))}</p><span class="fwn">${wn(f.b).toLocaleString("id-ID")} kata</span></div>`;}).join("")
   :`<div class="card" style="text-align:center"><div style="font-size:34px">🕊️</div><p class="small" style="margin:6px 0 0">Belum ada tulisan. Ketuk <b>Mulai menulis</b>, lalu tumpahkan saja isi hatimu, sepanjang yang kamu mau.</p></div>`}
   </div>`;
-  $("#toHome").onclick=()=>go("home");
-  $("#fnew").onclick=()=>{const now=new Date().toISOString(),f={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:"",b:"",c:now,u:now};S.free.push(f);openFree(f,true);};
-  app.querySelectorAll(".fcard").forEach(c=>c.onclick=()=>{const f=S.free.find(x=>String(x.id)===c.dataset.id);if(f)openFree(f);});
+  $("#toHome").onclick=()=>go(C.back[0]);
+  $("#fnew").onclick=()=>{const now=new Date().toISOString(),f={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:"",b:"",c:now,u:now};C.arr().push(f);openFree(f,true,k);};
+  app.querySelectorAll(".fcard").forEach(c=>c.onclick=()=>{const f=C.arr().find(x=>String(x.id)===c.dataset.id);if(f)openFree(f,false,k);});
 }
-function openFree(f,fresh){
-  const id=f.id,cur=()=>(S.free=S.free||[]).find(x=>x.id===id)||(S.free.push(f),f);
+function openFree(f,fresh,k){
+  k=k||"ml";const C=FREECFG[k],id=f.id,cur=()=>{const a=C.arr();return a.find(x=>x.id===id)||(a.push(f),f);};
+  const later=()=>{clearTimeout(fT);fT=setTimeout(C.save,400);};
   writer({title:f.t,value:f.b,focus:fresh,ph:"Mulai dari mana saja... ceritakan harimu, isi hatimu, atau apa pun yang ingin kamu tulis 🤍",
-    onTitle:v=>{const x=cur();x.t=v;x.u=new Date().toISOString();fsave();},
-    onInput:v=>{const x=cur();x.b=v;x.u=new Date().toISOString();fsave();},
-    onDel:()=>{S.free=(S.free||[]).filter(x=>x.id!==id);},
-    onClose:()=>{clearTimeout(fT);S.free=(S.free||[]).filter(x=>x.id!==id||(x.t||"").trim()||(x.b||"").trim());save();if(view==="free")free();}});
+    onTitle:v=>{const x=cur();x.t=v;x.u=new Date().toISOString();later();},
+    onInput:v=>{const x=cur();x.b=v;x.u=new Date().toISOString();later();},
+    onDel:()=>{const a=C.arr();a.splice(0,a.length,...a.filter(x=>x.id!==id));},
+    onClose:()=>{clearTimeout(fT);const a=C.arr();a.splice(0,a.length,...a.filter(x=>x.id!==id||(x.t||"").trim()||(x.b||"").trim()));C.save();if(view===C.view)render();}});
 }
+/* tombol Layar penuh otomatis untuk kolom tulisan Planner & Catatan Majelis */
+function fsScan(){
+  if(typeof view!=="string"||!/^(pl|mj)/.test(view))return;
+  document.querySelectorAll("#app .blk.box").forEach(bx=>{
+    const lab=bx.querySelector(":scope > label"),t=bx.querySelector("textarea");
+    if(!lab||!t||lab.querySelector(".fsbtn")||(+t.getAttribute("rows")||3)<3||t.closest(".fw"))return;
+    lab.classList.add("lfs");lab.innerHTML=`<span>${lab.innerHTML}</span>`;
+    const b=document.createElement("button");b.type="button";b.className="fsbtn";b.textContent="⤢ Layar penuh";lab.appendChild(b);
+    b.onclick=ev=>{ev.preventDefault();let dt;const fire=()=>t.dispatchEvent(new Event("input",{bubbles:true}));
+      writer({label:lab.querySelector("span").textContent,value:t.value,focus:true,
+        onInput:v=>{t.value=v;clearTimeout(dt);dt=setTimeout(fire,300);},
+        onClose:()=>{clearTimeout(dt);fire();auto(t);}});};});}
+new MutationObserver(fsScan).observe(document.getElementById("app"),{childList:true,subtree:true});
 function day(){
   const n=openDay||curDay(), d=DAYS[n-1], p=partOf(n), key="d"+n; S.ans[key]=S.ans[key]||{};
   const A=S.ans[key];
@@ -1306,15 +1327,17 @@ const nStyle=n=>`--np:${n.paper||"#FFFFFF"};--ni:${n.ink||"#3A3238"}`;
 const NLINE=[["garis","Bergaris"],["polos","Polos"],["kotak","Kotak"],["titik","Titik"]];
 const nLine=n=>n.lines||"garis";
 const MJV={
+mjfree(){free("mj");},
 mjhome(){const M=mjLoad(), t=today(), pct=mutPct(t), [sal]=greet();
   const SECT=[["mjnotes","📖 Catatan",M.notes.length+" kajian, rapat & kegiatan","#FDEEF1","#B05A6E"],["mjmut","✅ Mutaba'ah",pct+"% hari ini","#EBF6F9","#3F8196"],["mjhal","🤝 Halaqah",M.hal.length+" pertemuan","#F3EFFB","#6E58A6"],["mjhaf","📗 Hafalan",M.haf.length+" target","#EEF7EE","#4A8A5C"],["mjbaca","📚 Bacaan",M.baca.length+" buku","#FFF5E3","#A0742A"],["mjdoa","🤲 Doa & Dzikir",M.doa.length+" doa","#FFEFE6","#B0613C"],["mjtanya","❓ Pertanyaan",M.tanya.filter(x=>!x.done).length+" belum terjawab","#EBF6F9","#3F8196"]];
   app.innerHTML=`<div class="wrap">${mjHead(sal+(S.name?", "+esc(S.name):"")+" 🤍","Ikat ilmumu dengan tulisan.")}
   <div class="card" style="padding:12px 14px"><input type="text" id="q" placeholder="🔍  Cari catatan... (misal: sabar)" value="${esc(mjQ)}"></div>
   <button class="btn" id="new" style="margin-top:14px">＋ Catatan baru</button>
+  ${freeCard("mj")}
   ${!(M.rem&&(M.rem.mut||M.rem.kajian))?`<div class="card" style="display:flex;gap:12px;align-items:center"><div style="font-size:30px">⏰</div><div style="flex:1"><b style="font-size:14px">Pasang pengingat</b><p class="small" style="margin:2px 0 0">Mutaba'ah harian & jadwal kajian.</p></div><button class="back" id="toRemind">Atur</button></div>`:""}
   <div class="tiles">${SECT.map(([v,t,s,bg,fg])=>`<button class="mtile" data-v="${v}" style="background:${bg};color:${fg}"><b>${t}</b><span>${s}</span></button>`).join("")}</div>
   ${M.notes.length?`<div class="sec"><h3>Catatan terbaru</h3></div>${M.notes.slice(0,3).map(noteCard).join("")}`:`<div class="card"><p class="small" style="margin:0">Belum ada catatan. Ketuk <b>＋ Catatan baru</b> untuk kajian, rapat, atau kegiatan apa pun 🌱</p></div>`}</div>`;
-  mjBind();$("#new").onclick=()=>newNote();if($("#toRemind"))$("#toRemind").onclick=()=>{go("mjmore");setTimeout(()=>{const r=$("#remind");if(r)r.scrollIntoView({behavior:"smooth",block:"center"});},50);};app.querySelectorAll(".mtile").forEach(b=>b.onclick=()=>go(b.dataset.v));bindNoteCards();
+  mjBind();bindFreeCard("mj");$("#new").onclick=()=>newNote();if($("#toRemind"))$("#toRemind").onclick=()=>{go("mjmore");setTimeout(()=>{const r=$("#remind");if(r)r.scrollIntoView({behavior:"smooth",block:"center"});},50);};app.querySelectorAll(".mtile").forEach(b=>b.onclick=()=>go(b.dataset.v));bindNoteCards();
   $("#q").onkeydown=e=>{if(e.key==="Enter"){mjQ=e.target.value;go("mjnotes");}};$("#q").onchange=e=>{mjQ=e.target.value;if(mjQ)go("mjnotes");};},
 mjnotes(){const M=mjLoad();const peme=[...new Set(M.notes.map(n=>(n.pemateri||"").trim()).filter(Boolean))];
   if(mjFolder&&mjFolder!=="_none"&&!mjFolderName(mjFolder))mjFolder="";
@@ -1527,6 +1550,7 @@ async function ramShare(){
 function plBindRamCd(){app.querySelectorAll("[data-ramcd]").forEach(b=>b.onclick=ramShare);}
 const PLMOOD=[["😔","berat"],["😕","kurang"],["😐","biasa"],["🙂","baik"],["😊","senang"]];
 const PLV={
+plfree(){free("pl");},
 plhome(){const M=plLoad(),t=today(),[sal]=greet(),ev=nextEvent(),[sa,sb]=stepsStat(),cm=plCurMon(),hp=habPct(cm),jf=jurFill(t);
   const T=[["plref","🌙 Refleksi 2026","Melihat ke belakang","#FCE4E8","#B4566A"],["plvisi","✨ Visi 2027",M.word?"Kata: "+esc(M.word):"Satu kata & doa utama","#E2F2E7","#3B8456"],
    ["pltgt","🎯 Target",sb?sa+"/"+sb+" langkah selesai":"Dunia & akhirat","#FBF1D2","#94731A"],["plmon","🗓️ Bulanan",BLN[cm-1]+(hp!==null?" · habit "+hp+"%":""),"#DDF0F5","#2C7A90"],
@@ -1535,11 +1559,12 @@ plhome(){const M=plLoad(),t=today(),[sal]=greet(),ev=nextEvent(),[sa,sb]=stepsSt
   app.innerHTML=`<div class="wrap">${plHead(sal+(S.name?", "+esc(S.name):"")+" 🤍",`${fmtD(t)}${hijri(t)?" · "+hijriTxt(t):""}`)}
   <div class="card" style="display:flex;gap:14px;align-items:center"><div style="font-size:34px">📖</div><div style="flex:1"><b style="font-size:15px">Jurnal hari ini</b><div class="pbar" style="margin-top:8px"><i style="width:${jf*20}%"></i></div><p class="small" style="margin:4px 0 0">${jf?jf+" dari 5 bagian terisi":"Belum diisi. Pelan-pelan saja 🌱"}</p></div></div>
   <button class="btn" id="toJur" style="margin-top:12px">${jf?"Lanjutkan jurnal":"＋ Tulis jurnal hari ini"}</button>
+  ${freeCard("pl")}
   ${ramCdCard()}
   ${ev&&!(ramCd()&&ev[1]===ramStart())?`<div class="card" style="display:flex;gap:12px;align-items:center;background:var(--pl)"><div style="font-size:28px">🌙</div><div style="flex:1"><b style="font-size:14px">${esc(ev[0])}</b><p class="small" style="margin:2px 0 0">${fmtD(ev[1])} · ${ev[2]===0?"hari ini":ev[2]+" hari lagi"}</p></div></div>`:""}
   ${!M.rem.jur?`<div class="card" style="display:flex;gap:12px;align-items:center"><div style="font-size:30px">⏰</div><div style="flex:1"><b style="font-size:14px">Pasang pengingat</b><p class="small" style="margin:2px 0 0">Supaya rutin mengisi jurnal.</p></div><button class="back" id="toRemind">Atur</button></div>`:""}
   <div class="tiles">${T.map(([v,a,b,bg,fg])=>`<button class="mtile" data-v="${v}" style="background:${bg};color:${fg}"><b>${a}</b><span>${b}</span></button>`).join("")}</div></div>`;
-  plBind();plBindRamCd();$("#toJur").onclick=()=>{plDate=t;go("pljur");};app.querySelectorAll(".mtile").forEach(b=>b.onclick=()=>go(b.dataset.v));
+  plBind();plBindRamCd();bindFreeCard("pl");$("#toJur").onclick=()=>{plDate=t;go("pljur");};app.querySelectorAll(".mtile").forEach(b=>b.onclick=()=>go(b.dataset.v));
   if($("#toRemind"))$("#toRemind").onclick=()=>{go("plmore");setTimeout(()=>{const r=$("#remind");if(r)r.scrollIntoView({behavior:"smooth",block:"center"});},50);};},
 pljur(){const M=plLoad();plDate=plDate||today();const j=M.jur[plDate]=M.jur[plDate]||{mood:"",syk:["","",""],pri:[],ib:{},ref:""};j.pri=j.pri||[];j.ib=j.ib||{};j.syk=j.syk||["","",""];
   const ev=plEvt(plDate), past=Object.keys(M.jur).filter(k=>k!==plDate&&jurFill(k)).sort().reverse().slice(0,5);
@@ -3125,7 +3150,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=94;
+const APP_VERSION=95;
 (function(){
   let shown=false;
   async function check(){
