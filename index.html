@@ -397,9 +397,11 @@ body.wp-on::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:n
 .fwfoot{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);padding:8px 6px 2px}
 body.fwopen nav{display:none!important}
 .ttiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
-.ttile{border:0;background:#fff;border-radius:20px;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font:inherit;color:var(--ink);box-shadow:0 3px 12px rgba(62,91,74,.07)}
-.tti{width:54px;height:54px;border-radius:17px;display:flex;align-items:center;justify-content:center}
-.ttl{font:600 12px/1.25 Poppins,system-ui;text-align:center}
+.ttile{border:0;background:#fff;border-radius:20px;padding:12px 6px 11px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font:inherit;color:#3A2E2A;box-shadow:0 4px 14px rgba(0,0,0,.08);position:relative;overflow:hidden}
+.ttile::before{content:"";position:absolute;right:-18px;top:-18px;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.28)}
+.tti{width:46px;height:46px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.55);position:relative}
+.tti svg{position:relative;z-index:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.12))}
+.ttl{font:600 12px/1.25 Poppins,system-ui;text-align:center;position:relative}
 .cbot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 .cbtn{border:0;background:#fff;border-radius:18px;padding:14px 10px;display:flex;align-items:center;justify-content:center;gap:8px;font:600 13.5px Poppins,system-ui;color:var(--ink);cursor:pointer;box-shadow:0 3px 12px rgba(62,91,74,.07)}
 .cbtn span{font-size:20px}
@@ -523,6 +525,18 @@ const CLEAN=()=>{try{return localStorage.getItem("ln.clean")!=="0";}catch(e){ret
 const SHORTQ_EN=["Slowly is fine, as long as you keep going.","One page today is enough.","Grow gently, glow slowly.","Today, start with something small.","Allah sees every effort you make 🤍","Rest is part of growing too.","Just write first, tidy up later."];
 const SHORTQ=["Pelan-pelan saja, yang penting jalan.","Satu halaman hari ini sudah cukup.","Tumbuh pelan, bersinar perlahan.","Hari ini, mulai dari yang kecil dulu.","Allah melihat setiap usahamu 🤍","Istirahat juga bagian dari tumbuh.","Tulis saja dulu, rapi belakangan."];
 function greet(){const h=new Date().getHours();if(h<4)return[TX("Masih terjaga","Still awake"),TX("Istirahat juga bagian dari tumbuh 🤍","Rest is part of growing too 🤍")];return[h<11?TX("Selamat pagi","Good morning"):h<15?TX("Selamat siang","Good afternoon"):h<18?TX("Selamat sore","Good afternoon"):TX("Selamat malam","Good evening"),null];}
+/* nama panggilan untuk sapaan: isian user, atau dari email kalau belum pernah diisi */
+function uName(){const n=(typeof S!=="undefined"&&String(S.name||"").trim())||"";if(n)return n;
+  const e=String((acc()||{}).email||"").split("@")[0],w=e.split(/[^A-Za-z]+/).filter(x=>x.length>=3)[0]||"";
+  return w?w[0].toUpperCase()+w.slice(1).toLowerCase():"";}
+function nameSheet(after){const e=document.createElement("div");e.className="modal";
+  e.innerHTML=`<div class="sheet"><h3>✏️ ${TX("Nama panggilan","Your name")}</h3><p class="small">${TX("Nama ini dipakai untuk menyapamu di aplikasi.","This name is used to greet you in the app.")}</p>
+  <input type="text" id="nmx" value="${esc(String(S.name||"").trim()||uName())}" placeholder="${TX("Nama panggilanmu","Your name")}" style="margin-top:8px">
+  <div class="row" style="margin-top:12px"><button class="btn ghost" id="nmc">${TX("Batal","Cancel")}</button><button class="btn" id="nms">${TX("Simpan","Save")}</button></div></div>`;
+  document.body.appendChild(e);const i=e.querySelector("#nmx");setTimeout(()=>{i.focus();i.select();},60);
+  e.querySelector("#nmc").onclick=()=>e.remove();e.onclick=x=>{if(x.target===e)e.remove();};
+  const ok=()=>{S.name=i.value.trim();save();e.remove();toast(TX("Tersimpan ✓","Saved ✓"));if(after)after();};
+  e.querySelector("#nms").onclick=ok;i.onkeydown=x=>{if(x.key==="Enter")ok();};}
 function words(){let n=0;const walk=v=>{if(typeof v==="string")n+=(v.trim().match(/\S+/g)||[]).length;else if(Array.isArray(v))v.forEach(walk);else if(v&&typeof v==="object")Object.values(v).forEach(walk);};walk(S.ans);return n;}
 function stepsDone(){return Object.values(S.step).filter(Boolean).length;}
 function daysAgo(str){if(!str)return 999;const [y,m,d]=str.split("-").map(Number);return Math.round((new Date().setHours(0,0,0,0)-new Date(y,m-1,d))/864e5);}
@@ -1412,7 +1426,7 @@ const nLine=n=>n.lines||"garis";
 const MJV={
 mjhome(){const M=mjLoad(), t=today(), pct=mutPct(t), [sal]=greet();
   const SECT=[["mjnotes","📖 Catatan",M.notes.length+" kajian, rapat & kegiatan","#FDEEF1","#B05A6E"],["mjmut","✅ Mutaba'ah",pct+"% hari ini","#EBF6F9","#3F8196"],["mjhal","🤝 Halaqah",M.hal.length+" pertemuan","#F3EFFB","#6E58A6"],["mjhaf","📗 Hafalan",M.haf.length+" target","#EEF7EE","#4A8A5C"],["mjbaca","📚 Bacaan",M.baca.length+" buku","#FFF5E3","#A0742A"],["mjdoa","🤲 Doa & Dzikir",M.doa.length+" doa","#FFEFE6","#B0613C"],["mjtanya","❓ Pertanyaan",M.tanya.filter(x=>!x.done).length+" belum terjawab","#EBF6F9","#3F8196"]];
-  app.innerHTML=`<div class="wrap">${mjHead(sal+(S.name?", "+esc(S.name):"")+" 🤍","Ikat ilmumu dengan tulisan.")}
+  app.innerHTML=`<div class="wrap">${mjHead(sal+(uName()?", "+esc(uName()):"")+" 🤍","Ikat ilmumu dengan tulisan.")}
   <div class="card" style="padding:12px 14px"><input type="text" id="q" placeholder="🔍  Cari catatan... (misal: sabar)" value="${esc(mjQ)}"></div>
   <button class="btn" id="new" style="margin-top:14px">＋ Catatan baru</button>
   ${!(M.rem&&(M.rem.mut||M.rem.kajian))?`<div class="card" style="display:flex;gap:12px;align-items:center"><div style="font-size:30px">⏰</div><div style="flex:1"><b style="font-size:14px">Pasang pengingat</b><p class="small" style="margin:2px 0 0">Mutaba'ah harian & jadwal kajian.</p></div><button class="back" id="toRemind">Atur</button></div>`:""}
@@ -1675,7 +1689,7 @@ plhome(){const M=plLoad(),t=today(),[sal]=greet(),ev=nextEvent(),[sa,sb]=stepsSt
    ["pltgt",TX("🎯 Target","🎯 Goals"),sb?sa+"/"+sb+TX(" langkah selesai"," steps done"):TX("Dunia & akhirat","This life & the hereafter"),"#FBF1D2","#94731A"],["plmon",TX("🗓️ Bulanan","🗓️ Monthly"),BLN[cm-1]+(hp!==null?" · habit "+hp+"%":""),"#DDF0F5","#2C7A90"],
    ["plram",TX("🌙 Ramadhan 1448 H","🌙 Ramadan 1448 AH"),TX("Persiapan & tracker","Preparation & tracker"),"#EEE8FA","#6A4FA0"],["plhari",TX("📅 Hari Penting","📅 Key Dates"),ev?ev[0]:TX("Kalender hijriah","Hijri calendar"),"#FDEBDC","#B8672E"],
    ["plprompt",TX("💭 30 Pertanyaan","💭 30 Prompts"),TX("Ide menulis jurnal","Journaling ideas"),"#FCE4E8","#B4566A"],["plcat",TX("📝 Catatan","📝 Notes"),M.cat.length+TX(" catatan"," notes"),"#E2F2E7","#3B8456"]];
-  app.innerHTML=`<div class="wrap">${plHead(sal+(S.name?", "+esc(S.name):"")+" 🤍",`${fmtD(t)}${hijri(t)?" · "+hijriTxt(t):""}`)}
+  app.innerHTML=`<div class="wrap">${plHead(sal+(uName()?", "+esc(uName()):"")+" 🤍",`${fmtD(t)}${hijri(t)?" · "+hijriTxt(t):""}`)}
   <div class="card" style="display:flex;gap:14px;align-items:center"><div style="font-size:34px">📖</div><div style="flex:1"><b style="font-size:15px">${TX("Jurnal hari ini","Today's journal")}</b><div class="pbar" style="margin-top:8px"><i style="width:${jf*20}%"></i></div><p class="small" style="margin:4px 0 0">${jf?jf+TX(" dari 5 bagian terisi"," of 5 sections filled"):TX("Belum diisi. Pelan-pelan saja 🌱","Not filled yet. Take it slow 🌱")}</p></div></div>
   <button class="btn" id="toJur" style="margin-top:12px">${jf?TX("Lanjutkan jurnal","Continue journal"):TX("＋ Tulis jurnal hari ini","＋ Write today's journal")}</button>
   ${freeCard("pl")}
@@ -1920,7 +1934,7 @@ ckhome(){const M=ckLoad(),ym=ymNow(),inn=ckSum(ym,"in"),out=ckSum(ym,"out"),[sal
   const dueBills=M.bills.filter(b=>!(M.paid[ym]||{})[b.id]).map(b=>{const d=new Date().getDate();return [b,b.day-d];}).filter(x=>x[1]>=0&&x[1]<=5).sort((a,b)=>a[1]-b[1]);
   const rec=[...M.tx].sort((a,b)=>b.d.localeCompare(a.d)||0).slice(0,5);
   const T=[["ckbud","🎯 Anggaran",Object.keys(M.bud).filter(k=>+M.bud[k]>0).length+" kategori","#FBF1D2","#94731A"],["ckgoal","🌱 Tabungan",M.goals.length+" impian","#E2F2E7","#3B8456"],["ckbill","🧾 Tagihan",M.bills.length+" tagihan rutin","#FDEBDC","#B8672E"],["ckref","🤍 Refleksi","Bulan "+ymLabel(ym).split(" ")[0],"#FCE4E8","#B4566A"]];
-  app.innerHTML=`<div class="wrap">${ckHead(sal+(S.name?", "+esc(S.name):"")+" 🤍","Tahu ke mana uang pergi, supaya hati terasa cukup.")}
+  app.innerHTML=`<div class="wrap">${ckHead(sal+(uName()?", "+esc(uName()):"")+" 🤍","Tahu ke mana uang pergi, supaya hati terasa cukup.")}
   <div class="card ckbal"><small>Total saldo</small><div class="big2">${rp(ckTotal())}</div>
    <div class="row" style="margin-top:12px"><div class="ckio"><small>Pemasukan ${ymLabel(ym).split(" ")[0]}</small><b class="in">+${rpS(inn)}</b></div><div class="ckio"><small>Pengeluaran</small><b class="out">-${rpS(out)}</b></div></div>
    ${inn?`<div class="pbar" style="margin-top:12px;background:rgba(255,255,255,.35)"><i style="width:${Math.min(100,out/inn*100)}%;background:#fff"></i></div><p style="margin:6px 0 0;font-size:12.5px;opacity:.9">${out<=inn?"Sudah terpakai "+Math.round(out/inn*100)+"% dari pemasukan bulan ini":"Pengeluaran melebihi pemasukan bulan ini"}</p>`:""}</div>
@@ -2332,7 +2346,7 @@ cuhome(){const M=cuLoad(),ym=ymNow(),st=cuMonthStats(ym),[sal]=greet(),tdS=M.sal
   const piu=M.sales.reduce((a,s)=>a+cuDue(s),0),nPiu=M.sales.filter(s=>!cuLunas(s)).length,low=M.prod.filter(p=>p.stock!=null&&p.stock<=5);
   const rec=[...M.sales].sort((a,b)=>b.d.localeCompare(a.d)||b.no-a.no).slice(0,5);
   const Tl=[["cuprod","📦 Produk",M.prod.length+" produk","#FBEFE9","#A65A3C"],["cucust","👥 Pelanggan",M.cust.length+" pelanggan","#FBF1D2","#8A6A12"],["cuexp","🧺 Modal & biaya",rpS(st.exp)+" bulan ini","#FCE4E8","#B4566A"],["cupiu","⏳ Belum lunas",nPiu+" nota","#E6F0FB","#2F5E8C"]];
-  app.innerHTML=`<div class="wrap">${cuHead(sal+(S.name?", "+esc(S.name):"")+" 🤍",M.shop.n?esc(M.shop.n)+" · semoga laris manis hari ini":"Catat rapi, usaha makin berkah dan tumbuh.")}
+  app.innerHTML=`<div class="wrap">${cuHead(sal+(uName()?", "+esc(uName()):"")+" 🤍",M.shop.n?esc(M.shop.n)+" · semoga laris manis hari ini":"Catat rapi, usaha makin berkah dan tumbuh.")}
   ${!M.shop.n?`<button class="card cunudge" data-go="cushop"><b>🏪 Atur profil tokomu dulu</b><span>Nama toko & no. WA akan tampil di setiap nota.</span></button>`:""}
   <div class="card cubal"><small>Omzet ${ymLabel(ym)}</small><div class="big2">${rp(st.omzet)}</div>
    <div class="row" style="margin-top:12px"><div class="ckio"><small>Modal & biaya</small><b>${rpS(st.exp)}</b></div><div class="ckio"><small>Laba bersih</small><b>${rpS(st.laba)}</b></div></div>
@@ -2811,8 +2825,9 @@ function dzlist(){qFont();const O=dzLoad(),h=new Date().getHours();dzT=dzT||(h>=
       const tr=app.querySelector(`[data-tr="${x.k}"]`);if(tr)tr.textContent=UIL==="en"?v.en:v.id;}
     catch(e){const ar=app.querySelector(`[data-ar="${x.k}"]`);if(ar)ar.innerHTML=`<span class="small" style="direction:ltr;display:block;text-align:left">${TX("Butuh internet untuk memuat ayat ini pertama kali.","You need internet to load this verse the first time.")}</span>`;}});
 }
-function topTiles(){const EN=UIL==="en";const T=[["qrOpen",QICON,"Al-Qur'an","#FFF4D6"],...(dzOn()?[["dzOpen",'<span style="font-size:28px">📿</span>',TX("Dzikir Pagi Petang","Morning & Evening Adhkar"),"#E5F3EC"]]:[]),...(EN?[]:[["kosaOpen",'<span style="font-size:28px">🔤</span>',"Kosakata","#E8F0FB"]])];
-  return `<div class="ttiles">${T.map(([id,ic,l,bg])=>`<button class="ttile" id="${id}"><span class="tti" style="background:${bg}">${ic}</span><span class="ttl">${l}</span></button>`).join("")}</div>`;}
+const TI_QURAN='<svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true"><defs><linearGradient id="iqW" x1="0" x2="1"><stop offset="0" stop-color="#B9772E"/><stop offset="1" stop-color="#7A4518"/></linearGradient><linearGradient id="iqP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF4"/><stop offset="1" stop-color="#F2E4C2"/></linearGradient><linearGradient id="iqC" x1="0" x2="1"><stop offset="0" stop-color="#1F7A55"/><stop offset="1" stop-color="#0F5A3D"/></linearGradient></defs><ellipse cx="32" cy="58" rx="22" ry="3" fill="#000" opacity=".12"/><path d="M14 56 L40 32 L44 36 L20 58 Z" fill="url(#iqW)"/><path d="M50 56 L24 32 L20 36 L44 58 Z" fill="#9A5A22"/><path d="M5 22 Q18 15 32 20 Q46 15 59 22 L59 44 Q46 37 32 42 Q18 37 5 44 Z" fill="url(#iqC)"/><path d="M7 21 Q19 14 32 19 L32 40 Q19 35 7 41 Z" fill="url(#iqP)"/><path d="M57 21 Q45 14 32 19 L32 40 Q45 35 57 41 Z" fill="url(#iqP)"/><path d="M32 19 L32 40" stroke="#D9C08A" stroke-width="1.2"/><g stroke="#C79A3A" stroke-width="1.6" stroke-linecap="round" opacity=".85"><path d="M11 24 Q19 20 28 23"/><path d="M11 28 Q19 24 28 27"/><path d="M11 32 Q19 28 28 31"/><path d="M36 23 Q45 20 53 24"/><path d="M36 27 Q45 24 53 28"/><path d="M36 31 Q45 28 53 32"/></g><rect x="9.5" y="21.5" width="0" height="0"/><path d="M33.5 40 L33.5 50 L36 47.5 L38.5 50 L38.5 39.2" fill="#C8333B"/><circle cx="32" cy="12" r="4.2" fill="#F2B640"/><circle cx="33.7" cy="10.8" r="3.6" fill="#FFF4D6"/></svg>',TI_TASBIH='<svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true"><defs><radialGradient id="itB" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#7EE0B5"/><stop offset=".55" stop-color="#159A6B"/><stop offset="1" stop-color="#0B5E40"/></radialGradient><radialGradient id="itG" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#FFF0B8"/><stop offset=".6" stop-color="#E0A93A"/><stop offset="1" stop-color="#9A6A12"/></radialGradient></defs><ellipse cx="32" cy="59" rx="16" ry="2.6" fill="#000" opacity=".12"/><ellipse cx="32" cy="25" rx="18" ry="15" fill="none" stroke="#0B5E40" stroke-width=".8" opacity=".5"/><circle cx="35.1" cy="10.2" r="3.7" fill="url(#itB)"/><circle cx="33.9" cy="8.9" r="1.1" fill="#fff" opacity=".75"/><circle cx="41.0" cy="12.0" r="3.7" fill="url(#itB)"/><circle cx="39.8" cy="10.7" r="1.1" fill="#fff" opacity=".75"/><circle cx="45.8" cy="15.4" r="3.7" fill="url(#itB)"/><circle cx="44.6" cy="14.1" r="1.1" fill="#fff" opacity=".75"/><circle cx="48.9" cy="19.9" r="3.7" fill="url(#itB)"/><circle cx="47.7" cy="18.6" r="1.1" fill="#fff" opacity=".75"/><circle cx="50.0" cy="25.0" r="3.7" fill="url(#itB)"/><circle cx="48.8" cy="23.7" r="1.1" fill="#fff" opacity=".75"/><circle cx="48.9" cy="30.1" r="3.7" fill="url(#itB)"/><circle cx="47.7" cy="28.8" r="1.1" fill="#fff" opacity=".75"/><circle cx="45.8" cy="34.6" r="3.7" fill="url(#itB)"/><circle cx="44.6" cy="33.3" r="1.1" fill="#fff" opacity=".75"/><circle cx="41.0" cy="38.0" r="3.7" fill="url(#itB)"/><circle cx="39.8" cy="36.7" r="1.1" fill="#fff" opacity=".75"/><circle cx="23.0" cy="38.0" r="3.7" fill="url(#itB)"/><circle cx="21.8" cy="36.7" r="1.1" fill="#fff" opacity=".75"/><circle cx="18.2" cy="34.6" r="3.7" fill="url(#itB)"/><circle cx="17.0" cy="33.3" r="1.1" fill="#fff" opacity=".75"/><circle cx="15.1" cy="30.1" r="3.7" fill="url(#itB)"/><circle cx="13.9" cy="28.8" r="1.1" fill="#fff" opacity=".75"/><circle cx="14.0" cy="25.0" r="3.7" fill="url(#itB)"/><circle cx="12.8" cy="23.7" r="1.1" fill="#fff" opacity=".75"/><circle cx="15.1" cy="19.9" r="3.7" fill="url(#itB)"/><circle cx="13.9" cy="18.6" r="1.1" fill="#fff" opacity=".75"/><circle cx="18.2" cy="15.4" r="3.7" fill="url(#itB)"/><circle cx="17.0" cy="14.1" r="1.1" fill="#fff" opacity=".75"/><circle cx="23.0" cy="12.0" r="3.7" fill="url(#itB)"/><circle cx="21.8" cy="10.7" r="1.1" fill="#fff" opacity=".75"/><circle cx="28.9" cy="10.2" r="3.7" fill="url(#itB)"/><circle cx="27.7" cy="8.9" r="1.1" fill="#fff" opacity=".75"/><circle cx="32" cy="41.5" r="4.4" fill="url(#itG)"/><circle cx="30.7" cy="40.2" r="1.3" fill="#fff" opacity=".8"/><circle cx="32" cy="48" r="2.8" fill="url(#itB)"/><path d="M32 50.5 L28 58 M32 50.5 L30.5 58.5 M32 50.5 L32 59 M32 50.5 L33.5 58.5 M32 50.5 L36 58" stroke="#D7A23A" stroke-width="1.5" stroke-linecap="round"/><circle cx="32" cy="51" r="1.8" fill="url(#itG)"/></svg>',TI_KAMUS='<svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true"><defs><linearGradient id="ikC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B8DEF"/><stop offset="1" stop-color="#2E4FB8"/></linearGradient><linearGradient id="ikP" x1="0" x2="1"><stop offset="0" stop-color="#FFFDF6"/><stop offset="1" stop-color="#EDE3CC"/></linearGradient></defs><ellipse cx="32" cy="58" rx="20" ry="3" fill="#000" opacity=".12"/><path d="M18 9 L50 9 L54 13 L54 55 L22 55 L18 51 Z" fill="url(#ikP)"/><g stroke="#D8CBAA" stroke-width=".8"><path d="M51 14 L51 54"/><path d="M52.5 13.5 L52.5 54.5"/><path d="M23 52 L51 52"/><path d="M23 53.5 L52 53.5"/></g><rect x="12" y="7" width="38" height="46" rx="4" fill="url(#ikC)"/><rect x="12" y="7" width="6" height="46" rx="3" fill="#24408F"/><rect x="21" y="14" width="24" height="15" rx="3" fill="#FFF6DD"/><text x="33" y="25.5" text-anchor="middle" font-family="Poppins,Arial,sans-serif" font-weight="700" font-size="10" fill="#2E4FB8">A–Z</text><rect x="21" y="34" width="24" height="2.4" rx="1.2" fill="#F2C14E"/><rect x="24" y="39" width="18" height="2" rx="1" fill="#BFD0FF"/><rect x="50" y="16" width="5" height="6" rx="1.5" fill="#F06A6A"/><rect x="50" y="25" width="5" height="6" rx="1.5" fill="#F2C14E"/><rect x="50" y="34" width="5" height="6" rx="1.5" fill="#4CC38A"/><path d="M16 7 L16 53" stroke="#fff" stroke-width=".8" opacity=".35"/></svg>';
+function topTiles(){const EN=UIL==="en";const T=[["qrOpen",TI_QURAN,"Al-Qur'an","linear-gradient(135deg,#FFE9A8,#FFB84D)"],...(dzOn()?[["dzOpen",TI_TASBIH,TX("Dzikir Pagi Petang","Morning & Evening Adhkar"),"linear-gradient(135deg,#C9F5E2,#5FD0B0)"]]:[]),...(EN?[]:[["kosaOpen",TI_KAMUS,"Kosakata","linear-gradient(135deg,#E3DCFF,#8FB4FF)"]])];
+  return `<div class="ttiles">${T.map(([id,ic,l,bg])=>`<button class="ttile" id="${id}" style="background:${bg}"><span class="tti">${ic}</span><span class="ttl">${l}</span></button>`).join("")}</div>`;}
 function bindTopTiles(){const q=$("#qrOpen");if(q)q.onclick=()=>{qrBack="shelf";go("qrlist");};const d=$("#dzOpen");if(d)d.onclick=()=>go("dzlist");const k=$("#kosaOpen");if(k)k.onclick=()=>go("kosakata");}
 /* ===== Pesan dari littlesnoor (dikirim admin, muncul di aplikasi pembeli) ===== */
 let MSGS=(function(){try{return JSON.parse(localStorage.getItem("ln.msgs")||"[]");}catch(e){return [];}})();
@@ -2906,7 +2921,7 @@ function shelf(){if(CLEAN())return shelfClean();
   const saveSO=()=>lsSet("littlesnoor.shelf",JSON.stringify(SO));
   app.innerHTML=`<div class="wrap">
   <div class="brand"><b>littlesnoor</b><span class="row" style="gap:6px;width:auto;flex:none"><button class="back" id="langTop">🌐 ${LANG==="en"?"EN":"ID"}</button><button class="back" id="logoutTop">${TX("Keluar","Sign out")} ⎋</button></span></div>${LNS.badge()}
-  <div class="hello">${sal}${S.name?", "+esc(S.name):""} ${gsub?"🌙":"🤍"}</div>
+  <div class="hello">${sal}${uName()?", "+esc(uName()):""} ${gsub?"🌙":"🤍"}</div>
   <div class="sub">${gsub?gsub+"<br>":""}${TX("Kamu semangat terus ya, jangan menyerah. Biarlah Allah menjadi sebaik-baik saksi atas setiap hal yang kamu usahakan 😊","Keep going and don't give up. Let Allah be the best witness of every effort you make 😊")}</div>
   ${msgCard()}
   ${quranCard()}
@@ -2955,14 +2970,14 @@ function shelfClean(){
   const P=[...P0].sort((a,b)=>rank(a)-rank(b));const saveSO=()=>lsSet("littlesnoor.shelf",JSON.stringify(SO));
   const sum=summaryCard(owned,P0);const T=window.LN_ST||{st:0,today:false};
   const unread=MSGS.filter(m=>!m.read).length,needSync=!(window.LNS&&LNS.has());
-  const ini=((S.name||A.email||"?").trim()[0]||"?").toUpperCase();
+  const ini=((uName()||A.email||"?").trim()[0]||"?").toUpperCase();
   const d=new Date(),QS=EN?SHORTQ_EN:SHORTQ,q=QS[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%QS.length];
   const pills=[sum?`<button class="cpill" id="cSum">${T.st>=1?`🔥 ${T.st} ${TX("hari","days")}`:"📊 "+TX("Ringkasanku","My summary")}</button>`:"",
     sum?`<span class="cpill soft" style="cursor:default">${T.today?TX("✅ Hari ini sudah mengisi","✅ Written today"):TX("✍️ Belum mengisi hari ini","✍️ Not written today")}</span>`:"",
     unread?`<button class="cpill hot" id="cMsg">💌 ${unread} ${TX("pesan baru","new messages")}</button>`:""].join("");
   app.innerHTML=`<div class="wrap cwrap">
   <div class="ctop"><b class="clogo">littlesnoor</b><span style="display:flex;gap:8px;align-items:center"><button class="cpill" id="cLang" aria-label="Language">🌐 ${LANG==="en"?"EN":"ID"}</button><button class="cav" id="cMenu" aria-label="Menu">${esc(ini)}${needSync||unread?"<i></i>":""}</button></span></div>
-  <p class="chi">${sal},</p><h1 class="cname">${S.name?esc(S.name):TX("Sahabat","Friend")} ${gsub?"🌙":"🤍"}</h1>
+  <p class="chi">${sal},</p><h1 class="cname" id="cName">${uName()?esc(uName()):TX("Sahabat","Friend")} ${gsub?"🌙":"🤍"}</h1>
   <p class="cq">${q}</p>
   ${pills.trim()?`<div class="cpills">${pills}</div>`:""}
   ${topTiles()}
@@ -2975,7 +2990,7 @@ function shelfClean(){
     <img src="covers/${p.id}.jpg" alt=""><b>${esc(pName(p))}</b><span>${esc(!live?pTag(p):(own?pTag(p):TX("Dapatkan di lynk.id/littlesnoor","Get it at littlesnoor.com")))}</span></button>`;}).join("")}</div>
   <div class="cbot"><button class="cbtn" id="cFb"><span>💌</span>${TX("Pesan & kesan","Send a message")}</button><button class="cbtn" id="cLook"><span>🎨</span>${TX("Warna tampilan","Colours")}</button></div>
 </div>`;
-  bindTopTiles();$("#cFb").onclick=feedbackSheet;$("#cLook").onclick=lookSheet;
+  bindTopTiles();$("#cName").onclick=()=>nameSheet(shelf);$("#cFb").onclick=feedbackSheet;$("#cLook").onclick=lookSheet;
   $("#cLang").onclick=()=>{setLang(LANG==="en"?"id":"en");NAVKIND=null;render();toast(LANG==="en"?"Language: English":"Bahasa: Indonesia");};
   const openSum=()=>{const e=document.createElement("div");e.className="modal";const keep=sumOpen;sumOpen=true;const h=summaryCard(owned,P0);sumOpen=keep;
     e.innerHTML=`<div class="sheet">${h}<button class="btn ghost" id="sx" style="margin-top:10px">${TX("Tutup","Close")}</button></div>`;document.body.appendChild(e);
@@ -2985,9 +3000,10 @@ function shelfClean(){
   if($("#editShelf"))$("#editShelf").onclick=()=>{shelfEdit=false;shelf();};
   $("#cMenu").onclick=()=>{const e=document.createElement("div");e.className="modal";
     const it=(id,ic,t,s)=>`<button class="sumrow" id="${id}"><span class="sumic">${ic}</span><span class="sumtx"><b>${t}</b>${s?`<small>${s}</small>`:""}</span><span class="small">›</span></button>`;
-    e.innerHTML=`<div class="sheet" style="max-height:88vh;overflow:auto"><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><span class="cav big">${esc(ini)}</span><div style="min-width:0"><b>${S.name?esc(S.name):TX("Akunku","My account")}</b><p class="small" style="margin:0;overflow:hidden;text-overflow:ellipsis">${esc(A.email||"")}</p></div></div>
+    e.innerHTML=`<div class="sheet" style="max-height:88vh;overflow:auto"><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><span class="cav big">${esc(ini)}</span><div style="min-width:0"><b>${uName()?esc(uName()):TX("Akunku","My account")}</b><p class="small" style="margin:0;overflow:hidden;text-overflow:ellipsis">${esc(A.email||"")}</p></div></div>
     ${LNS.badge()}
     ${MSGS.length?it("mMsg","💌",TX("Pesan dari littlesnoor","Messages from littlesnoor"),unread?unread+TX(" belum dibaca"," unread"):""):""}
+    ${it("mName","✏️",TX("Nama panggilan","Your name"),uName()?esc(uName()):TX("Belum diisi","Not set"))}
     ${it("mEdit","⇅",TX("Atur rak","Arrange shelf"),TX("Sematkan & urutkan produk","Pin & reorder products"))}
     ${adm?`<a class="sumrow" href="adminwildhard/" style="text-decoration:none;color:inherit"><span class="sumic">🛠️</span><span class="sumtx"><b>Dashboard admin</b><small>Hanya terlihat olehmu</small></span><span class="small">›</span></a>`:""}
     ${pushCard()}
@@ -2996,7 +3012,7 @@ function shelfClean(){
     <button class="btn ghost" id="mOut" style="margin-top:10px">${TX("Keluar","Sign out")}</button></div>`;
     document.body.appendChild(e);bindPushCard();e.onclick=v=>{if(v.target===e)e.remove();};
     const on=(id,f)=>{const b=e.querySelector("#"+id);if(b)b.onclick=()=>{e.remove();f();};};
-    on("mSum",openSum);on("mMsg",msgList);on("mQuran",()=>{qrBack="shelf";go("qrlist");});on("mEdit",()=>{shelfEdit=true;shelf();});on("mLook",lookSheet);on("mKosa",()=>go("kosakata"));on("mFb",feedbackSheet);
+    on("mSum",openSum);on("mMsg",msgList);on("mName",()=>nameSheet(shelf));on("mQuran",()=>{qrBack="shelf";go("qrlist");});on("mEdit",()=>{shelfEdit=true;shelf();});on("mLook",lookSheet);on("mKosa",()=>go("kosakata"));on("mFb",feedbackSheet);
     on("mHelp",()=>window.open("https://instagram.com/littlesnoor","_blank","noopener"));on("mOut",logout);
     on("mOld",()=>{try{localStorage.setItem("ln.clean","0");}catch(x){}shelf();});};
   app.querySelectorAll(".prod").forEach(el=>el.onclick=e=>{
@@ -3541,7 +3557,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=105;
+const APP_VERSION=106;
 (function(){
   let shown=false;
   async function check(){
