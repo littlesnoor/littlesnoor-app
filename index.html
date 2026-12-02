@@ -469,10 +469,10 @@ let NAVKIND=null;
 function setNav(kind){if(NAVKIND===kind)return;NAVKIND=kind;
   const items=kind==="cu"?[["cuhome","home","Beranda"],["cusales","doc","Nota"],["curep","grid","Laporan"],["cumore","dots","Lainnya"]]:kind==="ck"?[["ckhome","home","Beranda"],["cktx","doc","Riwayat"],["ckstat","grid","Laporan"],["ckmore","dots","Lainnya"]]:kind==="pl"?[["plhome","home","Beranda"],["pljur","doc","Jurnal"],["plmon","grid","Bulanan"],["plmore","dots","Lainnya"]]:kind==="mj"?[["mjhome","home","Beranda"],["mjnotes","doc","Catatan"],["mjmut","check","Mutaba'ah"],["mjmore","dots","Lainnya"]]:[["home","home","Beranda"],["today","doc","Hari ini"],["journey","grid","Perjalanan"],["more","user","Aku"]];
   $("#nav").innerHTML=items.map(([v,i,l])=>`<button data-v="${v}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${NAVICON[i]}</svg>${l}</button>`).join("");}
-/* huruf pertama setelah titik / tanda tanya / tanda seru otomatis jadi huruf besar, di semua kolom isian */
+/* huruf pertama di awal tulisan, awal baris, dan setelah titik / tanda tanya / tanda seru otomatis jadi huruf besar, di semua kolom isian */
 function capOk(t){return t&&(t.tagName==="TEXTAREA"||(t.tagName==="INPUT"&&(!t.getAttribute("type")||t.type==="text")))&&!t.dataset.nocap&&!/^(email|url|numeric|decimal|tel)$/.test(t.getAttribute("inputmode")||"")&&!/^(bk|rc)$/.test(t.id||"");}
 function capFix(t){const pos=t.selectionStart;if(pos==null||pos!==t.selectionEnd)return;
-  const m=t.value.slice(0,pos).match(/[.!?]\s+(\S+)$/);if(!m)return;const i=pos-m[1].length,c=t.value.charAt(i),u=c.toLocaleUpperCase("id-ID");
+  const m=t.value.slice(0,pos).match(/(?:^\s*|[.!?]\s+|\n[ \t]*(?:[•*-][ \t]+)?)(\S+)$/);if(!m)return;const i=pos-m[1].length,c=t.value.charAt(i),u=c.toLocaleUpperCase("id-ID");
   if(c===u||u.length!==1)return;t.setRangeText(u,i,i+1,"end");t.setSelectionRange(pos,pos);}
 document.addEventListener("input",e=>{const t=e.target;if(!capOk(t)||e.isComposing||!e.inputType||!/^insert(Text|CompositionText|ReplacementText)$/.test(e.inputType))return;capFix(t);},true);
 document.addEventListener("compositionend",e=>{const t=e.target;if(!capOk(t))return;const v=t.value;capFix(t);if(t.value!==v)t.dispatchEvent(new Event("input",{bubbles:true}));},true);
@@ -3156,7 +3156,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=96;
+const APP_VERSION=97;
 (function(){
   let shown=false;
   async function check(){
