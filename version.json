@@ -1,13 +1,13 @@
 {
- "v": 101,
+ "v": 102,
  "notes": [
-  "📖 Al-Qur'an mode Halaman: tampil satu halaman penuh seperti mushaf (604 halaman), bisa digeser",
-  "Ketuk ayat di mode Halaman untuk terjemahan, putar murattal, tandai, atau salin",
-  "Pilih mode Per ayat atau Halaman kapan saja, pilihanmu diingat"
+  "✨ Tampilan rak baru yang lebih bersih: lebih sedikit tulisan, produk lebih menonjol",
+  "Menu (atur rak, tampilan, pesan, bantuan, keluar) pindah ke ikon profil di kanan atas",
+  "Tombol 🌐 di atas untuk ganti bahasa Indonesia/English"
  ],
  "notes_en": [
-  "📖 Qur'an Page mode: read a full mushaf page (604 pages), swipe to turn pages",
-  "Tap a verse in Page mode for translation, recitation, bookmark, or copy",
-  "Switch between By verse and Page anytime, your choice is remembered"
+  "✨ A cleaner shelf: less text, your products front and centre",
+  "The menu (arrange shelf, appearance, messages, help, sign out) is now under your profile icon at the top right",
+  "Tap 🌐 at the top to switch between English and Indonesian"
  ]
 }
