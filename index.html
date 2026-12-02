@@ -2294,6 +2294,8 @@ function cuScanText(onProd,opts){opts=opts||{};const learn=!!opts.learn;const e=
 /* ---- nota image / pdf ---- */
 let CULOGO={src:null,img:null};function cuLogoImg(){const L=cuLoad().shop.logo;if(!L)return null;if(CULOGO.src!==L){CULOGO.src=L;CULOGO.img=new Image();CULOGO.img.src=L;}return CULOGO.img.complete&&CULOGO.img.naturalWidth?CULOGO.img:null;}
 function cuNotaReady(cb){const L=cuLoad().shop.logo;if(!L)return cb();cuLogoImg();const im=CULOGO.img;if(im.complete&&im.naturalWidth)return cb();im.onload=()=>cb();im.onerror=()=>cb();}
+function cuBankForm(){return {bank:$("#sbk").value.trim(),rek:$("#srk").value.trim(),an:$("#san").value.trim()};}
+function cuBankLine(sh){if(!sh||!sh.rek)return "";return [sh.bank,sh.rek].filter(Boolean).join(" ")+(sh.an?" a.n. "+sh.an:"");}
 function cuNotaCanvas(s,fmt){const M=cuLoad(),sh=M.shop,c=cuCust(s.cust),th=fmt==="58";
   const W=th?384:1240,pad=th?14:90,FF="Poppins,system-ui,sans-serif",PL="#8E4A30",MU="#80706A",INK="#2E2833";
   const z=th?1:2.6;const lines=[];
@@ -2327,6 +2329,10 @@ function cuNotaCanvas(s,fmt){const M=cuLoad(),sh=M.shop,c=cuCust(s.cust),th=fmt=
   const L=cuLunas(s),txt=L?"LUNAS":"BELUM LUNAS",col=th?"#000":(L?"#2EAA64":"#D0583F");
   if(th){y+=10;x.strokeStyle="#000";x.lineWidth=2;x.font=`700 16px ${FF}`;const tw=x.measureText(txt).width+28;x.strokeRect(W/2-tw/2,y-4,tw,32);x.fillStyle="#000";x.textAlign="center";x.fillText(txt,W/2,y+19);y+=50;}
   else{x.save();x.translate(W-pad-230,Math.min(y+90,1500));x.rotate(-0.12);x.strokeStyle=col;x.lineWidth=8;x.font=`700 ${L?64:46}px ${FF}`;const tw=x.measureText(txt).width+60;x.strokeRect(-tw/2,-58,tw,104);x.fillStyle=col;x.textAlign="center";x.fillText(txt,0,16);x.restore();}
+  const bk=cuBankLine(sh);
+  if(bk&&th){y+=2;T("Transfer ke:",11,700,INK,"center");y+=16;wrap(bk,11,400,W-pad*2).forEach(l=>{T(l,11,400,INK,"center");y+=15;});y+=8;}
+  if(bk&&!th){y=Math.max(y+30,1748-330);x.fillStyle="#FBEFE9";const bh=118,bw=Math.min(W-pad*2-480,760);x.beginPath();x.roundRect?x.roundRect(pad,y,bw,bh,18):x.rect(pad,y,bw,bh);x.fill();
+    const yy=y;y+=46;T("Transfer ke",11.5,700,PL,"left",pad+30);y+=46;let fz=14;x.font=`600 ${fz*z}px ${FF}`;while(fz>9&&x.measureText(bk).width>bw-60){fz-=.5;x.font=`600 ${fz*z}px ${FF}`;}T(bk,fz,600,INK,"left",pad+30);y=yy+bh;}
   const ft=sh.foot||"Terima kasih 🤍";if(th){y+=4;wrap(ft,11,400,W-pad*2).forEach(l=>{T(l,11,400,MU,"center");y+=15;});y+=10;T("dibuat dengan Catat Usaha · littlesnoor",9,400,MU,"center");y+=30;}
   else{y=1748-150;hr();y+=70;T(ft,13,500,PL,"center");y+=46;T("dibuat dengan Catat Usaha · littlesnoor",10,400,MU,"center");}
   if(th){const o=document.createElement("canvas");o.width=W;o.height=Math.ceil(y);o.getContext("2d").drawImage(cv,0,0);return o;}
@@ -2345,7 +2351,7 @@ function cuPDF(cv,wPt){const hPt=wPt*cv.height/cv.width;
 async function cuShareFile(blob,fn,text){const f=new File([blob],fn,{type:blob.type});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share(text?{files:[f],text}:{files:[f]});}catch(e){}return;}
   const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast("File tersimpan ✓");}
-function cuNotaText(s){const M=cuLoad(),c=cuCust(s.cust);return `*${M.shop.n||"Nota"}* · Nota ${cuNo(s)}\n${fmtD(s.d)}${c?"\nKepada: "+c.n:""}\n\n`+s.items.map(i=>`${i.n} (${i.q} x ${rp(i.price)}) = ${rp(i.q*i.price)}`).join("\n")+(+s.disc?`\nDiskon: -${rp(+s.disc)}`:"")+`\n\n*TOTAL: ${rp(cuTot(s))}*\nStatus: ${cuLunas(s)?"LUNAS ✅":"BELUM LUNAS (sisa "+rp(cuDue(s))+")"}\n\n${M.shop.foot||"Terima kasih 🤍"}`;}
+function cuNotaText(s){const M=cuLoad(),c=cuCust(s.cust);return `*${M.shop.n||"Nota"}* · Nota ${cuNo(s)}\n${fmtD(s.d)}${c?"\nKepada: "+c.n:""}\n\n`+s.items.map(i=>`${i.n} (${i.q} x ${rp(i.price)}) = ${rp(i.q*i.price)}`).join("\n")+(+s.disc?`\nDiskon: -${rp(+s.disc)}`:"")+`\n\n*TOTAL: ${rp(cuTot(s))}*\nStatus: ${cuLunas(s)?"LUNAS ✅":"BELUM LUNAS (sisa "+rp(cuDue(s))+")"}${cuBankLine(M.shop)?"\n\nTransfer ke: "+cuBankLine(M.shop):""}\n\n${M.shop.foot||"Terima kasih 🤍"}`;}
 /* ---- nota builder ---- */
 function cuNewDraft(){return {cust:"",items:[],disc:0,pay:"lunas",paid:0,d:today(),note:""};}
 const CUV={
@@ -2498,13 +2504,17 @@ cushop(){const M=cuLoad(),s=M.shop;
   <label class="kl">Nama toko / usaha</label><input type="text" id="sn" value="${esc(s.n)}" placeholder="misal: Dapur Bunda Aisyah">
   <label class="kl">Alamat</label><input type="text" id="sa" value="${esc(s.addr)}" placeholder="Jl. ... (opsional)">
   <label class="kl">No. WhatsApp toko</label><input type="text" inputmode="tel" id="sw" value="${esc(s.wa)}" placeholder="08xxxxxxxxxx">
+  <label class="kl">Rekening untuk transfer <small>(opsional)</small></label><input type="text" id="sbk" value="${esc(s.bank||"")}" placeholder="Nama bank / e-wallet, misal: BSI">
+  <input type="text" inputmode="numeric" id="srk" value="${esc(s.rek||"")}" placeholder="No. rekening" style="margin-top:8px">
+  <input type="text" id="san" value="${esc(s.an||"")}" placeholder="Atas nama" style="margin-top:8px">
+  <p class="small" style="margin:6px 0 0">Tampil di nota, supaya pelanggan tahu ke mana transfer.</p>
   <label class="kl">Pesan di bawah nota</label><input type="text" id="sf" value="${esc(s.foot)}" placeholder="Terima kasih sudah berbelanja 🤍"></div>
   <button class="btn" id="sSave" style="margin-top:16px">✓ Simpan profil</button></div>`;
   cuBind(["cumore","Lainnya"]);
   $("#slF").onchange=ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const m=320,k=Math.min(1,m/Math.max(im.width,im.height));const cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);
-    s.logo=cv.toDataURL("image/jpeg",0.88);s.n=$("#sn").value.trim()||s.n;s.addr=$("#sa").value.trim();s.wa=$("#sw").value.trim();s.foot=$("#sf").value.trim();cuSave();toast("Logo tersimpan ✓");CUV.cushop();};im.src=rd.result;};rd.readAsDataURL(f);};
+    s.logo=cv.toDataURL("image/jpeg",0.88);s.n=$("#sn").value.trim()||s.n;s.addr=$("#sa").value.trim();s.wa=$("#sw").value.trim();s.foot=$("#sf").value.trim();Object.assign(s,cuBankForm());cuSave();toast("Logo tersimpan ✓");CUV.cushop();};im.src=rd.result;};rd.readAsDataURL(f);};
   if($("#slX"))$("#slX").onclick=()=>{delete s.logo;cuSave();CUV.cushop();};
-  $("#sSave").onclick=()=>{Object.assign(s,{n:$("#sn").value.trim(),addr:$("#sa").value.trim(),wa:$("#sw").value.trim(),foot:$("#sf").value.trim()});cuSave();toast("Profil toko tersimpan ✓");go("cuhome");};},
+  $("#sSave").onclick=()=>{Object.assign(s,{n:$("#sn").value.trim(),addr:$("#sa").value.trim(),wa:$("#sw").value.trim(),foot:$("#sf").value.trim()},cuBankForm());cuSave();toast("Profil toko tersimpan ✓");go("cuhome");};},
 cumore(){const M=cuLoad();
   const L=[["cuprod","📦","Produk",M.prod.length+" produk"],["cucust","👥","Pelanggan",M.cust.length+" pelanggan"],["cuexp","🧺","Modal & biaya","catat pengeluaran usaha"],["cupiu","⏳","Belum lunas","piutang pelanggan"],["cushop","🏪","Profil toko","nama, alamat & WA di nota"]];
   app.innerHTML=`<div class="wrap">${cuHead("Lainnya","")}
@@ -3564,7 +3574,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=108;
+const APP_VERSION=109;
 (function(){
   let shown=false;
   async function check(){
