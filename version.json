@@ -1,13 +1,13 @@
 {
- "v": 100,
+ "v": 101,
  "notes": [
-  "📖 Al-Qur'an digital gratis di rak: 114 surah, terjemahan Indonesia & English, murattal per ayat",
-  "Tandai ayat 🔖, lanjutkan bacaan terakhir, cari surah, dan atur ukuran huruf",
-  "Surah yang pernah dibuka bisa dibaca tanpa internet"
+  "📖 Al-Qur'an mode Halaman: tampil satu halaman penuh seperti mushaf (604 halaman), bisa digeser",
+  "Ketuk ayat di mode Halaman untuk terjemahan, putar murattal, tandai, atau salin",
+  "Pilih mode Per ayat atau Halaman kapan saja, pilihanmu diingat"
  ],
  "notes_en": [
-  "📖 Free digital Qur'an on your shelf: 114 surahs, English & Indonesian translation, verse-by-verse recitation",
-  "Bookmark verses 🔖, continue where you left off, search surahs, and adjust the font size",
-  "Surahs you've opened can be read offline"
+  "📖 Qur'an Page mode: read a full mushaf page (604 pages), swipe to turn pages",
+  "Tap a verse in Page mode for translation, recitation, bookmark, or copy",
+  "Switch between By verse and Page anytime, your choice is remembered"
  ]
 }
