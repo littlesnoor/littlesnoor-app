@@ -382,6 +382,29 @@ body.wp-on::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:n
 .chat{flex:1;overflow:auto;margin-top:12px;padding:4px 2px;display:flex;flex-direction:column;gap:10px;min-height:120px}
 .cb{max-width:85%;align-self:flex-start;background:#FFF3EC;border-radius:18px 18px 18px 6px;padding:10px 14px}.cb div{white-space:pre-wrap;line-height:1.55;font-size:14.5px}
 .cb small{display:block;margin-top:4px;font-size:11px;color:var(--muted)}.cb.me{align-self:flex-end;background:#E9F3EC;border-radius:18px 18px 6px 18px}
+/* layar menulis penuh & tulisan bebas */
+.fw{position:fixed;left:0;right:0;top:0;height:100dvh;z-index:7;display:flex;flex-direction:column;background:var(--bg,#FFF9F3);font-family:Poppins,system-ui}
+.fwin{flex:1;min-height:0;width:100%;max-width:720px;margin:0 auto;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 14px 8px;box-sizing:border-box}
+.fwbar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.fwst{flex:1;text-align:center;font-size:12px;color:var(--muted)}
+.fwbar .icon{width:36px;height:36px;font-size:16px}
+.fw input.fwtitle{font:700 19px Poppins,system-ui;border:0;border-bottom:1.5px dashed var(--line);border-radius:0;background:transparent;padding:4px 2px 8px;margin-bottom:10px}
+.fwlab{font-weight:600;font-size:14px;line-height:1.45;margin:0 2px 10px;color:var(--pd,var(--ink))}
+.fwbody{flex:1;min-height:0;display:flex;flex-direction:column}
+.fwbody .penwrap,.fwbody .micwrap{flex:1;min-height:0;display:flex;flex-direction:column}
+.fwbody textarea{flex:1;min-height:0;height:auto;overflow-y:auto;font-size:16.5px;line-height:1.75;padding:16px 16px 58px;border-radius:20px;background:#fff}
+.fwbody .inkrow{max-height:30%;overflow:auto}
+.fwfoot{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);padding:8px 6px 2px}
+body.fwopen nav{display:none!important}
+label.lfs{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.fsbtn{flex:none;border:0;background:var(--sagel);color:var(--sage);border-radius:99px;padding:5px 10px;font:600 11.5px Poppins,system-ui;cursor:pointer;white-space:nowrap}
+.freecard{display:flex;gap:12px;align-items:center;cursor:pointer}
+.fgo{font-size:24px;color:var(--sage)}
+.fcard{cursor:pointer}
+.fdate{font-size:11.5px;color:var(--muted);margin-bottom:4px}
+.fcard b{font-size:15.5px;display:block;overflow-wrap:anywhere}
+.fsnip{font-size:13px;color:var(--muted);margin:6px 0 8px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.fwn{font-size:11px;font-weight:600;color:var(--sage);background:var(--sagel);border-radius:99px;padding:3px 9px}
 </style>
 </head>
 <body>
@@ -663,7 +686,7 @@ function render(){
   nav.classList.remove("hidden");
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",(b.dataset.v==="today"&&view==="day")||b.dataset.v===view));
   
-  ({home,day,journey,more,celebrate})[view]();
+  ({home,day,journey,more,celebrate,free})[view]();
 }
 function welcome(){
   app.innerHTML=`<div class="wrap welcome"><button class="back" id="toShelf" style="position:absolute;top:calc(16px + env(safe-area-inset-top));left:20px;z-index:5">‹ Rak</button><div class="arch"></div>
@@ -694,12 +717,14 @@ function home(){
   <div class="card today" style="--pd:${p.k}"><div class="k">Hari ${c}</div><h3>${esc(d.t)}</h3>
   <p class="qsmall">"${esc(d.q)}" — ${esc(d.r)}</p>
   <button class="btn" id="cont">${S.done[c]?"Lihat lagi":Object.keys(S.ans["d"+c]||{}).length?"Lanjutkan menulis":"Mulai Hari "+c}</button></div>
+  <div class="card freecard" id="toFree"><div style="font-size:30px">✍️</div><div style="flex:1"><b style="font-size:15px">Tulisan bebas</b><p class="small" style="margin:2px 0 0">${(S.free||[]).length?(S.free||[]).length+" tulisan · ":""}Tulis apa saja, sepanjang apa pun, tanpa pertanyaan.</p></div><span class="fgo">›</span></div>
   ${!S.remind&&n<30?`<div class="card" style="display:flex;gap:12px;align-items:center"><div style="font-size:30px">⏰</div><div style="flex:1"><b style="font-size:14px">Mau diingatkan setiap hari?</b><p class="small" style="margin:2px 0 0">Pasang pengingat di kalender HP-mu.</p></div><button class="back" id="toRemind">Atur</button></div>`:""}
   ${doneDays.length?`<div class="card"><b style="font-size:15px">Rekap minggu ini</b><div class="stat3"><div><b>${wk.length}</b><span>hari ditulis</span></div><div><b>${words().toLocaleString("id-ID")}</b><span>kata sejauh ini</span></div><div><b>${fav===null?"–":MOODS[fav][0]}</b><span>${fav===null?"perasaan":"paling sering"}</span></div></div></div>`:""}
   <div class="parts">${PARTS.map((q,i)=>{let k=0;for(let j=q.r[0];j<=q.r[1];j++)if(S.done[j])k++;const tot=q.r[1]-q.r[0]+1;
    return `<div class="part" data-i="${i}" style="background:${q.l};color:${q.k}"><span>Bagian ${i+1}</span><b>${q.n}</b><span>${k}/${tot} hari</span><div class="bar"><i style="width:${k/tot*100}%;background:${q.c}"></i></div></div>`}).join("")}</div>
   </div>`;
   $("#cont").onclick=()=>go("day",c);
+  $("#toFree").onclick=()=>go("free");
   $("#toShelf").onclick=()=>go("shelf");
   if($("#cel"))$("#cel").onclick=()=>go("celebrate");
   if($("#toRemind"))$("#toRemind").onclick=()=>{go("more");setTimeout(()=>{const r=$("#remind");if(r)r.scrollIntoView({behavior:"smooth",block:"center"});},50);};
@@ -707,18 +732,73 @@ function home(){
 }
 let saveT;
 function flash(){const e=$("#sv");if(!e)return;e.textContent="Menyimpan...";clearTimeout(saveT);saveT=setTimeout(()=>{save();e.textContent="Tersimpan otomatis ✓";},400);}
-function auto(t){t.style.height="auto";t.style.height=Math.max(t.scrollHeight,t.classList.contains("letter")?260:90)+"px";}
+/* kolom tumbuh mengikuti isi tanpa membuat halaman melompat, dan kursor tetap terlihat di atas keyboard */
+function auto(t){
+  if(t.closest&&t.closest(".fw"))return;
+  const sc=document.getElementById("app"),top=sc?sc.scrollTop:0;
+  t.style.height="auto";t.style.height=Math.max(t.scrollHeight,t.classList.contains("letter")?260:90)+"px";
+  if(sc&&sc.scrollTop!==top)sc.scrollTop=top;
+  if(sc&&document.activeElement===t&&t.selectionEnd>=t.value.length-2){
+    const vv=window.visualViewport,bot=vv?vv.height+vv.offsetTop:innerHeight,over=t.getBoundingClientRect().bottom-(bot-16);
+    if(over>0)sc.scrollTop+=over;}
+}
+/* layar menulis penuh: kolom besar yang menggulir sendiri, ringan untuk tulisan panjang */
+function writer(o){
+  const e=document.createElement("div");e.className="fw";
+  e.innerHTML=`<div class="fwin"><div class="fwbar"><button class="back" id="fwx">‹ Selesai</button><span class="fwst" id="fwst"></span>${o.onDel?'<button class="icon" id="fwdel" title="Hapus tulisan">🗑</button>':'<span style="width:36px"></span>'}</div>
+  ${o.onTitle?`<input type="text" class="fwtitle" id="fwt" placeholder="Judul atau tema (boleh kosong)" value="${esc(o.title||"")}">`:`<div class="fwlab">${esc(o.label||"")}</div>`}
+  <div class="fwbody"><textarea id="fwta" placeholder="${esc(o.ph||"Tulis apa saja, sepanjang apa pun... 🤍")}"></textarea></div>
+  <div class="fwfoot"><span id="fwwc"></span><span>Tersimpan otomatis</span></div></div>`;
+  const ta=e.querySelector("#fwta");ta.value=o.value||"";
+  const wc=()=>{e.querySelector("#fwwc").textContent=(ta.value.trim().match(/\S+/g)||[]).length.toLocaleString("id-ID")+" kata";};
+  let st,wt;const mark=()=>{const s=e.querySelector("#fwst");s.textContent="Menyimpan...";clearTimeout(st);st=setTimeout(()=>s.textContent="Tersimpan ✓",600);};
+  ta.addEventListener("input",()=>{o.onInput(ta.value);mark();clearTimeout(wt);wt=setTimeout(wc,250);});
+  if(o.onTitle)e.querySelector("#fwt").oninput=ev=>{o.onTitle(ev.target.value);mark();};
+  const vv=window.visualViewport,fit=()=>{e.style.height=(vv?vv.height:innerHeight)+"px";e.style.top=(vv?vv.offsetTop:0)+"px";};
+  fit();if(vv){vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit);}
+  const close=()=>{if(vv){vv.removeEventListener("resize",fit);vv.removeEventListener("scroll",fit);}document.body.classList.remove("fwopen");e.remove();if(o.onClose)o.onClose();};
+  e.querySelector("#fwx").onclick=close;
+  if(o.onDel)e.querySelector("#fwdel").onclick=()=>confirmBox("Hapus tulisan ini?","Tulisan ini akan dihapus dan tidak bisa dikembalikan.",()=>{o.onDel();close();});
+  document.body.classList.add("fwopen");document.body.appendChild(e);wc();
+  if(o.focus)setTimeout(()=>ta.focus(),80);
+  return e;}
+const FSB=i=>`<button type="button" class="fsbtn" data-fs="${i}">⤢ Layar penuh</button>`;
+/* ===== Tulisan bebas (Mulai Lagi) ===== */
+let fT;function fsave(){clearTimeout(fT);fT=setTimeout(save,400);}
+function free(){
+  S.free=S.free||[];const L=S.free.slice().sort((a,b)=>(b.u||"").localeCompare(a.u||""));
+  const wn=s=>((s||"").trim().match(/\S+/g)||[]).length;
+  app.innerHTML=`<div class="wrap"><div class="brand"><button class="back" id="toHome">‹ Beranda</button><span>Mulai Lagi</span></div>
+  <div class="hello">Tulisan bebas ✍️</div>
+  <div class="sub">Ruang untuk menulis apa saja, sepanjang apa pun. Kamu yang menentukan tema dan alurnya, tanpa pertanyaan dan tanpa aturan 🤍</div>
+  <button class="btn" id="fnew" style="margin-top:16px">＋ Mulai menulis</button>
+  ${L.length?L.map(f=>{const b=(f.b||"").trim(),first=b.split("\n")[0];
+    return `<div class="card fcard" data-id="${esc(f.id)}"><div class="fdate">${fmtDate(new Date(f.c))}</div><b>${esc(f.t||first.slice(0,70)||"Tanpa judul")}</b><p class="fsnip">${esc((f.t?b:b.slice(first.length)).trim().slice(0,180))}</p><span class="fwn">${wn(f.b).toLocaleString("id-ID")} kata</span></div>`;}).join("")
+  :`<div class="card" style="text-align:center"><div style="font-size:34px">🕊️</div><p class="small" style="margin:6px 0 0">Belum ada tulisan. Ketuk <b>Mulai menulis</b>, lalu tumpahkan saja isi hatimu, sepanjang yang kamu mau.</p></div>`}
+  </div>`;
+  $("#toHome").onclick=()=>go("home");
+  $("#fnew").onclick=()=>{const now=new Date().toISOString(),f={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:"",b:"",c:now,u:now};S.free.push(f);openFree(f,true);};
+  app.querySelectorAll(".fcard").forEach(c=>c.onclick=()=>{const f=S.free.find(x=>String(x.id)===c.dataset.id);if(f)openFree(f);});
+}
+function openFree(f,fresh){
+  const id=f.id,cur=()=>(S.free=S.free||[]).find(x=>x.id===id)||(S.free.push(f),f);
+  writer({title:f.t,value:f.b,focus:fresh,ph:"Mulai dari mana saja... ceritakan harimu, isi hatimu, atau apa pun yang ingin kamu tulis 🤍",
+    onTitle:v=>{const x=cur();x.t=v;x.u=new Date().toISOString();fsave();},
+    onInput:v=>{const x=cur();x.b=v;x.u=new Date().toISOString();fsave();},
+    onDel:()=>{S.free=(S.free||[]).filter(x=>x.id!==id);},
+    onClose:()=>{clearTimeout(fT);S.free=(S.free||[]).filter(x=>x.id!==id||(x.t||"").trim()||(x.b||"").trim());save();if(view==="free")free();}});
+}
 function day(){
   const n=openDay||curDay(), d=DAYS[n-1], p=partOf(n), key="d"+n; S.ans[key]=S.ans[key]||{};
   const A=S.ans[key];
   document.documentElement.style.setProperty("--pc",p.c);document.documentElement.style.setProperty("--pl",p.l);document.documentElement.style.setProperty("--pd",p.k);
   const blocks=d.b.map((b,i)=>{
     const v=A["b"+i];
-    if(b[0]==="q") return `<div class="blk box"><label>${esc(b[1])}</label>${TB}<textarea data-b="${i}" rows="3" placeholder="Tulis di sini...">${esc(v||"")}</textarea></div>`;
+    if(b[0]==="q") return `<div class="blk box"><label class="lfs"><span>${esc(b[1])}</span>${FSB(i)}</label>${TB}<textarea data-b="${i}" rows="3" placeholder="Tulis di sini...">${esc(v||"")}</textarea></div>`;
     if(b[0]==="letter"&&n===30&&S.capsule){const u=unlockDate(),left=Math.ceil((u-new Date())/864e5);
       if(left>0) return `<div class="blk"><div class="lockcard">🔒<b>Suratmu sudah tersegel</b><p class="small">Kapsul waktu ini bisa dibuka pada<br><b style="font-size:14px;display:inline">${fmtDate(u)}</b> · ${left} hari lagi</p></div></div>`;
       return `<div class="blk box"><label>💌 Dibuka setahun kemudian. Ini suratmu untuk dirimu:</label><div class="then" style="white-space:pre-wrap">${esc(v||"(kosong)")}</div></div>`;}
-    if(b[0]==="letter") return `<div class="blk box"><label>${esc(b[1])}</label>${n===30?'<p class="small" style="margin:-4px 0 8px">Setelah Hari 30 selesai, surat ini akan disegel dan baru bisa dibuka setahun lagi 🔒</p>':""}<textarea class="letter" data-b="${i}" placeholder="Tulis dengan pelan...">${esc(v||"")}</textarea></div>`;
+    if(b[0]==="letter") return `<div class="blk box"><label class="lfs"><span>${esc(b[1])}</span>${FSB(i)}</label>${n===30?'<p class="small" style="margin:-4px 0 8px">Setelah Hari 30 selesai, surat ini akan disegel dan baru bisa dibuka setahun lagi 🔒</p>':""}<textarea class="letter" data-b="${i}" placeholder="Tulis dengan pelan...">${esc(v||"")}</textarea></div>`;
     if(b[0]==="list"){const arr=v||[];let h="";for(let k=0;k<b[2];k++)h+=`<div class="li"><em>${k+1}</em><input type="text" data-b="${i}" data-k="${k}" value="${esc(arr[k]||"")}"></div>`;return `<div class="blk box"><label>${esc(b[1])}</label>${h}</div>`;}
     if(b[0]==="dots"){const arr=S.dots[key]||[];let h="";for(let k=0;k<7;k++)h+=`<button class="dot ${arr[k]?"on":""}" data-k="${k}">${arr[k]?"✓":k+1}</button>`;return `<div class="blk box"><label>${esc(b[1])}</label><div class="dots">${h}</div></div>`;}
     return "";}).join("");
@@ -733,6 +813,8 @@ function day(){
    <div class="blk" style="margin-top:10px"><button class="btn" id="fin">${S.done[n]?"Hari "+n+" sudah selesai ✓":"Selesai untuk hari ini"}</button></div>
    <div class="saved" id="sv"></div></div>`;
   app.querySelectorAll("textarea").forEach(t=>{auto(t);t.oninput=()=>{A["b"+t.dataset.b]=t.value;auto(t);flash();};});
+  app.querySelectorAll(".fsbtn").forEach(b=>b.onclick=ev=>{ev.preventDefault();const i=b.dataset.fs,t=app.querySelector(`textarea[data-b="${i}"]`);if(!t)return;
+    writer({label:d.b[i][1],value:t.value,focus:true,onInput:v=>{A["b"+i]=v;t.value=v;flash();},onClose:()=>{t.dispatchEvent(new Event("input"));clearTimeout(saveT);save();}});});
   bindFmt(app);
   app.querySelectorAll("input[data-k]").forEach(t=>t.oninput=()=>{const b="b"+t.dataset.b;A[b]=A[b]||[];A[b][+t.dataset.k]=t.value;flash();});
   app.querySelectorAll(".dot").forEach(t=>t.onclick=()=>{S.dots[key]=S.dots[key]||[];S.dots[key][+t.dataset.k]=!S.dots[key][+t.dataset.k];save();day();});
@@ -2703,7 +2785,7 @@ function memLoaded(k){
 function reloadMem(k){
   if(k==="mulailagi.v1"){S={name:"",ans:{},done:{},step:{},dots:{},mood:{},doneAt:{}};load();}
   try{if(k==="majelis.v1"&&MJ){MJ=null;mjLoad();}if(k==="planner.v1"&&PL){PL=null;plLoad();}if(k==="cukup.v1"&&CK){CK=null;ckLoad();}if(k==="catatusaha.v1"&&CU){CU=null;cuLoad();}}catch(e){}}
-function busy(){const a=document.activeElement;return !!(document.querySelector(".modal")||(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)));}
+function busy(){const a=document.activeElement;return !!(document.querySelector(".modal,.fw,.inked")||(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)));}
 function writeLocal(k,str){applying=true;try{lsSet(k,str);}finally{applying=false;}reloadMem(k);}
 
 /* ---- sinkron ---- */
@@ -3043,7 +3125,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=93;
+const APP_VERSION=94;
 (function(){
   let shown=false;
   async function check(){
