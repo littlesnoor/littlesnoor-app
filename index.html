@@ -3194,7 +3194,7 @@ function deep(){return location.hostname.startsWith("mulailagi.")||location.hash
 function start(){
   const A=acc();
   go("shelf");
-  try{qnMount();}catch(e){}
+  try{qnMount();if(new URLSearchParams(location.search).has("qn")&&qnOn()){history.replaceState(null,"",location.pathname);qnBoard();}}catch(e){}
 }
 async function refreshContent(owned){
   const A=acc()||{};
@@ -3214,7 +3214,7 @@ async function boot(){
 /* ===== Catatan Cepat (sticky note mengambang) =====
    Tombol 📝 melayang di semua layar. Note bisa diatur urutannya (tahan lalu geser), disematkan (📌) supaya mengambang di layar.
    Data di "quicknote.v1" (ikut sinkron ke akun). */
-var QN_LIVE=false; /* false = hanya admin (pratinjau) */
+var QN_LIVE=true; /* false = hanya admin (pratinjau) */
 var QNKEY="quicknote.v1",QN_COL=[["#FFF1A8","#7A6410"],["#FFD6E0","#8A3550"],["#CFEFDC","#2F6E4A"],["#D4ECF7","#245E78"],["#E6DDF7","#5B4390"],["#FFE0C7","#8A4B1E"]];
 var qnOpenId=null,qnSaveT=null;
 function qnOn(){return !!acc()&&(QN_LIVE||["littlesnoor@gmail.com"].includes(((acc()||{}).email||"").toLowerCase()));}
@@ -3779,7 +3779,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=119;
+const APP_VERSION=120;
 (function(){
   let shown=false;
   async function check(){
