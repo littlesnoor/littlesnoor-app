@@ -428,6 +428,17 @@ body.fwopen nav{display:none!important}
 .bcrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.06)}.bcrow:last-child{border-bottom:0}.bcrow .txm small{word-break:break-all}
 .bcq{display:flex;align-items:center;gap:8px}.bcq button{width:32px;height:32px;border-radius:50%;border:0;background:var(--pl,#F3E4DC);font:700 16px system-ui;cursor:pointer}.bcq b{min-width:22px;text-align:center}
 .bcprev{background:#fff;border-radius:12px;padding:10px;border:1px solid rgba(0,0,0,.08)}
+.ssbtn{width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:var(--ink,#3a3238);display:grid;place-items:center;cursor:pointer;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:0}.ssbtn.sm{width:34px;height:34px}.ssbtn.sm svg{width:16px;height:16px}
+.ssbr{display:inline-flex;align-items:center;gap:10px}
+#ssBox{position:fixed;inset:0;z-index:71;background:#FAFCF8;display:flex;flex-direction:column;font-family:Poppins,system-ui;padding-top:env(safe-area-inset-top)}
+.sshd{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid rgba(0,0,0,.06);background:#fff}
+.ssin{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:#F3F1EE;border-radius:14px;padding:0 12px;color:#8a8590}.ssin input{flex:1;width:100%;border:0;background:transparent;font:500 16px Poppins,system-ui;padding:11px 0;outline:none;color:#2f2a33;min-width:0}
+.sshd>button{border:0;background:none;font:600 14px Poppins,system-ui;color:var(--pd,#1F5E70);cursor:pointer;padding:6px}
+#ssR{flex:1;overflow-y:auto;padding:8px 14px calc(30px + env(safe-area-inset-bottom))}
+.ssg{margin-top:12px}.ssg>b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#8a8590;margin:0 2px 6px}.ssg>small{display:block;color:#8a8590;font-size:12px;margin:4px 4px 0}
+.ssit{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;background:#fff;border-radius:14px;padding:11px 12px;margin-bottom:6px;font:400 13.5px/1.45 Poppins,system-ui;color:#3a3238;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.ssit>span:first-child{font-size:18px;line-height:1.2;flex:none}.ssit small{color:#8a8590}.ssit mark{background:#FFF1A8;color:inherit;border-radius:3px;padding:0 1px}
+.sshint{color:#8a8590;font-size:13.5px;margin:14px 4px}.ssqs{display:flex;flex-wrap:wrap;gap:8px}.ssqs button{border:0;background:#fff;border-radius:99px;padding:9px 13px;font:500 13px Poppins,system-ui;color:#3a3238;box-shadow:0 1px 4px rgba(0,0,0,.06);cursor:pointer}
 #qnPins{position:fixed;inset:0;z-index:9;pointer-events:none}
 .qnpin{position:absolute;pointer-events:auto;width:min(170px,44vw);max-height:170px;overflow:hidden;padding:20px 12px 12px;border-radius:4px 4px 16px 4px;box-shadow:0 8px 20px rgba(0,0,0,.18);font:500 13px/1.45 Poppins,system-ui;touch-action:none;transform:rotate(-1.5deg);cursor:grab}.qnpin.qnnew2{animation:qnpop .6s ease-out}@keyframes qnpop{0%{transform:scale(.6) rotate(-8deg);opacity:0}60%{transform:scale(1.08) rotate(1deg);opacity:1}}.qnpin.qnmv{transform:rotate(1deg) scale(1.05);cursor:grabbing}
 .qnpin:before{content:"";position:absolute;top:-6px;left:50%;width:46px;height:16px;margin-left:-23px;background:rgba(255,255,255,.55);transform:rotate(-3deg)}
@@ -3428,6 +3439,68 @@ function qnBind(B){const G=B.querySelector("#qnGrid");
     el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
     el.addEventListener("contextmenu",e=>e.preventDefault());});}
 addEventListener("resize",()=>{try{if(typeof acc==="function"&&document.getElementById("qnFab"))qnMount();}catch(e){}});
+/* ===== Pencarian 🔍 (cari fitur & isi catatan sendiri) ===== */
+var SS_LIVE=false; /* false = hanya admin (pratinjau) */
+var ssQ="";
+function ssOn(){const A=acc();return !!A&&(SS_LIVE||["littlesnoor@gmail.com"].includes((A.email||"").toLowerCase()));}
+var SS_ICON='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>';
+function ssNorm(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/['’`-]/g,"");}
+function ssOwn(id){const o=((acc()||{}).owned)||[];return id===PLID?(o.includes(PLID)||o.includes(PLID_EN)):o.includes(id);}
+async function ssApp(id,fn){try{await openProduct(id);}catch(e){}setTimeout(()=>{try{fn&&fn();}catch(e){}},30);}
+/* daftar fitur: [ikon, judul, kata kunci, syarat produk (null = semua), buka] */
+function ssFeatures(){return [
+  ["📝",TX("Catatan Cepat","Quick Notes"),"catatan cepat sticky note memo quick notes tulis",null,()=>qnBoard()],
+  ["📖","Al-Qur'an","quran alquran mushaf baca ayat surah murattal tilawah",null,()=>{qrBack="shelf";go("qrlist");}],
+  ["📿",TX("Dzikir Pagi & Petang","Morning & Evening Adhkar"),"dzikir zikir pagi petang sore adzkar al-matsurat suara putar otomatis",null,()=>go("dzlist")],
+  ["🔤",TX("Kosakata Inggris","English Vocabulary"),"kosakata inggris english vocabulary kata belajar",null,()=>go("kosakata")],
+  ["📓",TX("Jurnal hari ini","Today's journal"),"jurnal harian hari ini planner syukur prioritas refleksi mood ibadah",PLID,()=>ssApp(PLID,()=>{plDate=today();go("pljur");})],
+  ["🗓️",TX("Bulanan & habit tracker","Monthly & habit tracker"),"bulanan kalender habit kebiasaan tracker planner puasa",PLID,()=>ssApp(PLID,()=>go("plmon"))],
+  ["🌙","Ramadhan","ramadhan ramadan puasa tilawah juz 10 malam idul fitri syawal tracker",PLID,()=>ssApp(PLID,()=>go("plram"))],
+  ["🎯",TX("Target & visi","Goals & vision"),"target visi tujuan goals resolusi planner",PLID,()=>ssApp(PLID,()=>go("pltgt"))],
+  ["💬",TX("30 Pertanyaan jurnal","30 Journal prompts"),"pertanyaan jurnal prompt ide menulis",PLID,()=>ssApp(PLID,()=>go("plprompt"))],
+  ["🕌",TX("Catatan Majelis","Catatan Majelis"),"catatan majelis kajian taklim ustadz pengajian",MJID,()=>ssApp(MJID,()=>go("mjhome"))],
+  ["✍️",TX("Catatan kajian baru","New study note"),"catatan baru kajian tulis majelis",MJID,()=>ssApp(MJID,()=>newNote())],
+  ["📚",TX("Semua catatan majelis","All study notes"),"semua catatan folder majelis kajian",MJID,()=>ssApp(MJID,()=>go("mjnotes"))],
+  ["🌿","Cukup","cukup keuangan uang pengeluaran pemasukan dompet anggaran budget tagihan",CKID,()=>ssApp(CKID,()=>go("ckhome"))],
+  ["🧾",TX("Buat nota baru","New receipt"),"nota baru kasir jual penjualan struk catat usaha",CUID,()=>ssApp(CUID,()=>go("cunew"))],
+  ["📦",TX("Produk & stok","Products & stock"),"produk stok barang harga catat usaha barcode",CUID,()=>ssApp(CUID,()=>go("cuprod"))],
+  ["🏷️",TX("Cetak label barcode","Print barcode labels"),"barcode label cetak stiker kode catat usaha",CUID,()=>ssApp(CUID,()=>{go("cuprod");setTimeout(()=>{try{cuBcSheet();}catch(e){}},60);})],
+  ["👥",TX("Pelanggan","Customers"),"pelanggan customer pembeli catat usaha",CUID,()=>ssApp(CUID,()=>go("cucust"))],
+  ["📈",TX("Penjualan & nota belum lunas","Sales & unpaid receipts"),"penjualan nota belum lunas utang piutang dp laporan catat usaha",CUID,()=>ssApp(CUID,()=>go("cusales"))],
+  ["🌱","Mulai Lagi","mulai lagi workbook 30 hari bangkit",ML,()=>ssApp(ML,()=>go("home"))]
+].filter(f=>!f[3]||ssOwn(f[3]));}
+function ssHit(text,q){const t=ssNorm(text),t2=t.replace(/\s+/g,"");return q.split(/\s+/).filter(Boolean).every(w=>t.includes(w)||t2.includes(w)||(w.length>4&&t.includes(w.slice(0,-1))));}
+function ssSnip(text,q){const raw=String(text||"").replace(/\s+/g," ").trim(),t=ssNorm(raw),w=q.split(/\s+/).filter(Boolean)[0]||"";let i=w?t.indexOf(w):-1;
+  const st=Math.max(0,i-30),part=raw.slice(st,st+110);let h=esc((st>0?"…":"")+part+(raw.length>st+110?"…":""));
+  q.split(/\s+/).filter(w=>w.length>1).forEach(w=>{h=h.replace(new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig"),"<mark>$1</mark>");});return h;}
+function ssResults(q){const G=[],add=(title,items)=>{if(items.length)G.push([title,items]);};
+  add(TX("Fitur","Features"),ssFeatures().filter(f=>ssHit(f[1]+" "+f[2],q)).map(f=>({ic:f[0],t:esc(f[1]),go:f[4]})));
+  try{if(typeof qnUnlocked==="function"&&qnUnlocked())add(TX("Catatan Cepat","Quick Notes"),qnLoad().n.filter(n=>ssHit(n.t,q)).map(n=>({ic:"📝",t:ssSnip(n.t,q),go:()=>{qnOpenId=n.id;qnBoard();}})));}catch(e){}
+  try{if(ssOwn(PLID)){const J=plLoad().jur||{};add(TX("Jurnal Planner","Planner journal"),Object.keys(J).sort().reverse().map(k=>{const j=J[k]||{},tx=[j.mood,...(j.syk||[]),...(j.pri||[]).map(p=>p.t),j.ref].filter(Boolean).join(" · ");return ssHit(tx,q)?{ic:"📓",t:"<b>"+esc(pDate(k).toLocaleDateString(LOC(),{day:"numeric",month:"short",year:"numeric"}))+"</b> "+ssSnip(tx,q),go:()=>ssApp(PLID,()=>{plDate=k;go("pljur");})}:null;}).filter(Boolean));}}catch(e){}
+  try{if(ssOwn(MJID))add(TX("Catatan Majelis","Study notes"),mjLoad().notes.filter(n=>ssHit(noteText(n),q)).map(n=>({ic:"🕌",t:"<b>"+esc(n.tema||TX("Tanpa judul","Untitled"))+"</b>"+(n.pemateri?" · "+esc(n.pemateri):"")+"<br>"+ssSnip([n.poin,n.pelajaran,n.ayat,n.extra].filter(Boolean).join(" "),q),go:()=>ssApp(MJID,()=>{mjOpen=n.id;go("mjnote");})})));}catch(e){}
+  try{if(ssOwn(CKID)){const M=ckLoad();add("Cukup",[...M.tx].sort((a,b)=>b.d.localeCompare(a.d)).filter(x=>{let c=["","",""];try{c=ckCatOf(x.t,x.cat);}catch(e){}return ssHit((x.note||"")+" "+c[2],q);}).map(x=>{let c=["","✨",""];try{c=ckCatOf(x.t,x.cat);}catch(e){}return {ic:c[1]||"🌿",t:"<b>"+(x.t==="out"?"-":"+")+esc(rp(x.amt))+"</b> · "+esc(c[2]||"")+(x.note?" · "+ssSnip(x.note,q):"")+" <small>"+esc(x.d)+"</small>",go:()=>ssApp(CKID,()=>go("ckhome"))};}));}}catch(e){}
+  try{if(ssOwn(CUID)){const M=cuLoad();
+    add(TX("Produk","Products"),M.prod.filter(p=>ssHit(p.n+" "+(p.code||"")+" "+(p.cat||""),q)).map(p=>({ic:"📦",t:"<b>"+ssSnip(p.n,q)+"</b> · "+esc(rp(p.price||0))+(p.stock!=null?" · stok "+p.stock:""),go:()=>ssApp(CUID,()=>{go("cuprod");setTimeout(()=>{try{cuProdSheet(p);}catch(e){}},60);})})));
+    add(TX("Pelanggan","Customers"),M.cust.filter(c=>ssHit([c.n,c.wa,c.addr,c.note].filter(Boolean).join(" "),q)).map(c=>({ic:"👤",t:"<b>"+ssSnip(c.n,q)+"</b>"+(c.wa?" · "+esc(c.wa):""),go:()=>ssApp(CUID,()=>{cuCustOpen=c.id;go("cucust");})})));
+    add(TX("Nota","Receipts"),[...M.sales].reverse().filter(x=>{const c=M.cust.find(y=>y.id===x.cust);return ssHit([x.no,x.note,c&&c.n,...(x.items||[]).map(i=>i.n||((M.prod.find(p=>p.id===i.p)||{}).n))].filter(Boolean).join(" "),q);}).slice(0,20).map(x=>{const c=M.cust.find(y=>y.id===x.cust);return {ic:"🧾",t:"<b>"+esc(x.no||TX("Nota","Receipt"))+"</b>"+(c?" · "+esc(c.n):"")+" <small>"+esc(x.d||"")+"</small>",go:()=>ssApp(CUID,()=>{cuOpen=x.id;go("cunota");})};}));}}catch(e){}
+  try{const L=(typeof QN_ID!=="undefined"?QN_ID:[]).map((n,i)=>[i+1,n]).filter(([i,n])=>ssHit(n+" "+i+" "+(typeof QM_ID!=="undefined"?QM_ID[i-1]:""),q)).slice(0,6);add("Al-Qur'an",L.map(([i,n])=>({ic:"📖",t:"<b>"+i+". "+esc(n)+"</b>"+(typeof QM_ID!=="undefined"?" · "+esc(QM_ID[i-1]):""),go:()=>{qrBack="shelf";qOpen(i);}})));}catch(e){}
+  try{add(TX("Dzikir","Adhkar"),DZ.filter(x=>ssHit(x.t[0]+" "+x.t[1]+" "+(x.l||"")+" "+(x.m||""),q)).slice(0,6).map(x=>({ic:"📿",t:"<b>"+esc(TX(x.t[0],x.t[1]))+"</b> · "+x.n+"×",go:()=>{if(x.only)dzT=x.only;go("dzlist");setTimeout(()=>{const e=document.getElementById("dz_"+x.k);if(e)e.scrollIntoView({behavior:"smooth",block:"start"});},120);}})));}catch(e){}
+  try{add(TX("Kosakata","Vocabulary"),KOSA.filter(w=>ssHit(w[0]+" "+w[3],q)).slice(0,6).map(w=>({ic:"🔤",t:"<b>"+esc(w[0])+"</b> · "+esc(w[3]),go:()=>go("kosakata")})));}catch(e){}
+  return G;}
+function ssOpen(){if(!ssOn())return;let e=document.getElementById("ssBox");if(e)e.remove();e=document.createElement("div");e.id="ssBox";
+  e.innerHTML=`<div class="sshd"><span class="ssin">${SS_ICON}<input id="ssI" type="search" enterkeyhint="search" placeholder="${TX("Cari fitur, catatan, produk, surah…","Search features, notes, products, surahs…")}" value="${esc(ssQ)}" autocomplete="off"></span><button id="ssX">${TX("Batal","Cancel")}</button></div><div id="ssR"></div>`;
+  document.body.appendChild(e);const I=e.querySelector("#ssI"),R=e.querySelector("#ssR");let ACT=[];
+  const run=()=>{ssQ=I.value;const q=ssNorm(I.value.trim());ACT=[];
+    if(q.length<2){R.innerHTML=`<p class="sshint">${TX("Ketik minimal 2 huruf. Contoh: <b>nota</b>, <b>barcode</b>, <b>dzikir</b>, <b>Al-Kahfi</b>, atau kata di catatanmu.","Type at least 2 letters. e.g. <b>receipt</b>, <b>dzikir</b>, <b>Al-Kahfi</b>, or a word from your notes.")}</p><div class="ssqs">${ssFeatures().slice(0,8).map((f,i)=>{ACT.push(f[4]);return `<button data-ss="${i}">${f[0]} ${esc(f[1])}</button>`;}).join("")}</div>`;}
+    else{const G=ssResults(q);R.innerHTML=G.length?G.map(([h,items])=>`<div class="ssg"><b>${esc(h)}</b>${items.slice(0,8).map(it=>{ACT.push(it.go);return `<button class="ssit" data-ss="${ACT.length-1}"><span>${it.ic}</span><span>${it.t}</span></button>`;}).join("")}${items.length>8?`<small>+${items.length-8} ${TX("lainnya, ketik lebih spesifik","more, type more specifically")}</small>`:""}</div>`).join(""):`<p class="sshint">${TX("Tidak ada yang cocok dengan","Nothing matches")} “${esc(I.value.trim())}”.</p>`;}
+    R.querySelectorAll("[data-ss]").forEach(b=>b.onclick=()=>{const f=ACT[+b.dataset.ss];e.remove();try{f&&f();}catch(x){}});};
+  I.oninput=run;I.onkeydown=k=>{if(k.key==="Enter"){const f=R.querySelector(".ssit");if(f)f.click();}};e.querySelector("#ssX").onclick=()=>e.remove();run();setTimeout(()=>{I.focus();I.select();},60);}
+/* tombol 🔍 bulat di pojok kanan atas */
+function ssInject(){if(!ssOn())return;const app=document.getElementById("app");if(!app||app.querySelector(".ssbtn"))return;
+  const top=app.querySelector(".ctop>span");if(top){const b=document.createElement("button");b.className="ssbtn";b.setAttribute("aria-label",TX("Cari","Search"));b.innerHTML=SS_ICON;b.onclick=ssOpen;top.insertBefore(b,top.firstChild);return;}
+  const br=app.querySelector(".brand");if(br){const b=document.createElement("button");b.className="ssbtn sm";b.setAttribute("aria-label",TX("Cari","Search"));b.innerHTML=SS_ICON;b.onclick=ssOpen;
+    const last=br.lastElementChild;if(last&&last.tagName==="SPAN"&&br.children.length>1){const w=document.createElement("span");w.className="ssbr";br.insertBefore(w,last);w.appendChild(last);w.appendChild(b);}else br.appendChild(b);}}
+(function(){try{const a=document.getElementById("app");if(a&&window.MutationObserver)new MutationObserver(()=>{try{ssInject();}catch(e){}}).observe(a,{childList:true});}catch(e){}})();
 /* ===== Akun aman (kode OTP) + sinkron antar-perangkat =====
    Tambah aplikasi baru? Daftarkan key localStorage-nya di LNS_KEYS supaya ikut tersimpan di akun pembeli. */
 var LNS_KEYS=["mulailagi.v1","majelis.v1","planner.v1","cukup.v1","catatusaha.v1","saku.fav","littlesnoor.shelf","ln.look","quran.v1","dzikir.v1","quicknote.v1"];
@@ -3884,7 +3957,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=127;
+const APP_VERSION=128;
 (function(){
   let shown=false;
   async function check(){
