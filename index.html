@@ -3207,7 +3207,7 @@ async function boot(){
   start();
   if(navigator.onLine===false)return;
   try{const res=LNS.has()?await rpc("me",{p_device:deviceId()},true):await login(A.email);
-    if(res&&res.ok){lsSet(AKEY,JSON.stringify(Object.assign(A,{owned:res.owned||[],products:res.products||[],at:Date.now()})));if(view==="shelf")shelf();
+    if(res&&res.ok){lsSet(AKEY,JSON.stringify(Object.assign(A,{owned:res.owned||[],products:res.products||[],at:Date.now()})));if(view==="shelf")shelf();try{qnMount();}catch(e){}
       refreshContent(res.owned||[]);if(LNS.has()){LNS.run();loadMsgs();}}
     else if(res&&!res.ok&&res.reason!=="auth"){lsDel(AKEY);lsDel(CKEY);lockScreen(res.reason==="device_limit"?TX("Perangkat ini sudah tidak terdaftar. Hubungi ","This device is no longer registered. Contact ")+"<a href='https://instagram.com/littlesnoor' target='_blank' rel='noopener' style='color:var(--sage);font-weight:700'>@littlesnoor</a>.":TX("Akses untuk email ini sudah tidak aktif.","Access for this email is no longer active."));}}catch(e){}
 }
@@ -3217,7 +3217,9 @@ async function boot(){
 var QN_LIVE=true; /* false = hanya admin (pratinjau) */
 var QNKEY="quicknote.v1",QN_COL=[["#FFF1A8","#7A6410"],["#FFD6E0","#8A3550"],["#CFEFDC","#2F6E4A"],["#D4ECF7","#245E78"],["#E6DDF7","#5B4390"],["#FFE0C7","#8A4B1E"]];
 var qnOpenId=null,qnSaveT=null;
-function qnOn(){return !!acc()&&(QN_LIVE||["littlesnoor@gmail.com"].includes(((acc()||{}).email||"").toLowerCase()));}
+/* Catatan Cepat hanya untuk user yang punya minimal 2 produk (Planner ID/EN dihitung satu) */
+function qnOwnedCount(){const o=((acc()||{}).owned)||[];return [["mulai-lagi-id"],["catatan-majelis-id"],["planner-2027-id","planner-2027-en"],["cukup-id"],["catat-usaha-id"]].filter(g=>g.some(id=>o.includes(id))).length;}
+function qnOn(){const A=acc();if(!A)return false;if(["littlesnoor@gmail.com"].includes((A.email||"").toLowerCase()))return true;return QN_LIVE&&qnOwnedCount()>=2;}
 function qnLoad(){let o=null;try{o=JSON.parse(lsGet(QNKEY)||"null");}catch(e){}o=Object.assign({n:[]},o||{});if(!Array.isArray(o.n))o.n=[];return o;}
 function qnSave(o){lsSet(QNKEY,JSON.stringify(o));}
 function qnClamp(v,a,b){return Math.max(a,Math.min(b,v));}
@@ -3779,7 +3781,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=120;
+const APP_VERSION=121;
 (function(){
   let shown=false;
   async function check(){
