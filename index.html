@@ -414,7 +414,8 @@ body.fwopen nav{display:none!important}
 .cbtn span{font-size:20px}
 .dzc{background:#fff;border-radius:20px;padding:12px 14px 14px;margin-top:10px;box-shadow:0 3px 12px rgba(62,91,74,.06);scroll-margin-top:16px}
 .dzc.ok{background:#F1FAF4;box-shadow:0 0 0 1.5px #BFE3CB}
-.dzt{flex:1;font-size:14px}.dzn{font:700 12px Poppins,system-ui;color:var(--pd,#1F5E70);background:var(--pl,#DDF0F5);border-radius:99px;padding:4px 10px}
+.dzt{flex:1;font-size:14px}.dzplay{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:var(--pd,#1F5E70);color:#fff;font:700 13px system-ui;cursor:pointer;display:grid;place-items:center;padding:0 0 0 2px}.dzplay.on{background:#2F7A4A;padding:0}.dzplay.ld{animation:dzpl 1s ease-in-out infinite}@keyframes dzpl{50%{opacity:.45}}
+.dzn{font:700 12px Poppins,system-ui;color:var(--pd,#1F5E70);background:var(--pl,#DDF0F5);border-radius:99px;padding:4px 10px}
 .dzla{font-size:13.5px;font-style:italic;color:#4a5a5e;line-height:1.6;margin:6px 0 0}
 .dzsrc{font-size:11.5px;color:var(--muted);margin:6px 0 0}
 .dzbis{display:block;text-align:center;color:var(--pd,#1F5E70);margin-bottom:4px}
@@ -552,7 +553,7 @@ function fmtDate(d){return d.toLocaleDateString(LOC(),{day:"numeric",month:"long
 function streak(){const days=new Set(Object.values(S.doneAt));let n=0,d=new Date();if(!days.has(ymd(d)))d.setDate(d.getDate()-1);while(days.has(ymd(d))){n++;d.setDate(d.getDate()-1);}return n;}
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.style.opacity=0,1800);setTimeout(()=>e.remove(),2200);}
 let view="home", openDay=null;
-function go(v,d){view=v;if(d)openDay=d;render();document.getElementById("app").scrollTop=0;}
+function go(v,d){if(v!=="dzlist")try{dzStop();}catch(e){}view=v;if(d)openDay=d;render();document.getElementById("app").scrollTop=0;}
 const NAVICON={home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',doc:'<path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6M9 18h3"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',check:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12l3 3 5-6"/>',dots:'<circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>'};
 let NAVKIND=null;
 function setNav(kind){if(NAVKIND===kind+UIL)return;NAVKIND=kind+UIL;
@@ -2815,9 +2816,26 @@ const DZ=[
  {k:"istighfar",n:100,t:["Istighfar","Seeking forgiveness"],src:"HR. Bukhari & Muslim",
   a:{ar:"أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ",la:"Astaghfirullaaha wa atuubu ilaih.",id:"Aku memohon ampun kepada Allah dan bertaubat kepada-Nya.",en:"I seek Allah's forgiveness and turn to Him in repentance."}}
 ];
+/* Suara bacaan: dzikir dari Hisnul Muslim (hisnmuslim.com), surah dari Syaikh Mishary Alafasy (mp3quran.net). */
+const DZ_AUD_LIVE=false; /* false = tombol ▶ hanya untuk admin sampai suaranya dicek */
+const DZ_HM="https://www.hisnmuslim.com/audio/ar/",DZ_AFS="https://server8.mp3quran.net/afs/";
+const DZ_AUD={kursi:DZ_HM+"75.mp3",ikhlas:DZ_AFS+"112.mp3",falaq:DZ_AFS+"113.mp3",nas:DZ_AFS+"114.mp3",mulk:DZ_HM+"77.mp3",bika:DZ_HM+"78.mp3",sayyid:DZ_HM+"79.mp3",afini:DZ_HM+"82.mp3",hasbi:DZ_HM+"83.mp3",bismi:DZ_HM+"86.mp3",radhitu:DZ_HM+"87.mp3",hayyu:DZ_HM+"88.mp3",adada:DZ_HM+"94.mp3",kalimat:DZ_HM+"97.mp3",tahlil:DZ_HM+"92.mp3",subhan:DZ_HM+"91.mp3",istighfar:DZ_HM+"96.mp3"};
+let dzAud=null,dzAudK=null,dzAC=null;
+const dzAudOn=()=>DZ_AUD_LIVE||["littlesnoor@gmail.com"].includes(((acc()||{}).email||"").toLowerCase());
+function dzStop(){if(dzAud){try{dzAud.pause();}catch(e){}}dzAud=null;const b=dzAudK&&document.querySelector(`[data-dzp="${dzAudK}"]`);if(b){b.classList.remove("on","ld");b.textContent="▶";}dzAudK=null;}
+function dzPlay(k,b){if(dzAudK===k){dzStop();return;}dzStop();const a=new Audio(DZ_AUD[k]);dzAud=a;dzAudK=k;b.classList.add("on","ld");b.textContent="⏸";
+  a.addEventListener("playing",()=>b.classList.remove("ld"));
+  a.addEventListener("ended",()=>{if(dzAud===a)dzStop();});
+  a.addEventListener("error",()=>{if(dzAud===a){dzStop();toast(TX("Suara belum bisa diputar. Cek internet ya.","Audio can't play. Please check your internet."));}});
+  a.play().catch(()=>{if(dzAud===a)dzStop();});}
+/* Bunyi ketuk tasbih (dibuat langsung, tanpa file). Bisa dimatikan lewat chip 🔊 */
+function dzTick(done){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;dzAC=dzAC||new C();if(dzAC.state==="suspended")dzAC.resume();const t=dzAC.currentTime;
+  const note=(f,st,dur,vol,type)=>{const o=dzAC.createOscillator(),g=dzAC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t+st);g.gain.setValueAtTime(0.0001,t+st);g.gain.exponentialRampToValueAtTime(vol,t+st+0.006);g.gain.exponentialRampToValueAtTime(0.0001,t+st+dur);o.connect(g);g.connect(dzAC.destination);o.start(t+st);o.stop(t+st+dur+0.02);};
+  if(done){note(660,0,0.35,0.16);note(880,0.12,0.45,0.14);note(1320,0.24,0.6,0.08);}
+  else{note(1900,0,0.05,0.14,"triangle");note(950,0,0.08,0.10);}}catch(e){}}
 let dzT=null,dzLat=null,dzTr=null;
 const dzToday=()=>today();
-function dzLoad(){let o=null;try{o=JSON.parse(lsGet(DZKEY)||"null");}catch(e){}return Object.assign({d:{},lat:true,tr:true},o||{});}
+function dzLoad(){let o=null;try{o=JSON.parse(lsGet(DZKEY)||"null");}catch(e){}return Object.assign({d:{},lat:true,tr:true,snd:true},o||{});}
 function dzSave(o){const ks=Object.keys(o.d).sort();while(ks.length>40)delete o.d[ks.shift()];lsSet(DZKEY,JSON.stringify(o));}
 const dzOn=()=>DZ_LIVE||["littlesnoor@gmail.com"].includes(((acc()||{}).email||"").toLowerCase());
 async function dzQuran(it){
@@ -2826,28 +2844,30 @@ async function dzQuran(it){
   return {ar:j[0].ayahs.map((a,i)=>qClean(it.qs,i+1,a.text)+" ﴿"+qDig(i+1)+"﴾").join(" "),bis:true,id:j[1].ayahs.map((a,i)=>"("+(i+1)+") "+a.text).join(" "),en:j[2].ayahs.map((a,i)=>"("+(i+1)+") "+a.text).join(" ")};}
 function dzlist(){qFont();const O=dzLoad(),h=new Date().getHours();dzT=dzT||(h>=4&&h<15?"p":"m");
   const L=DZ.filter(x=>!x.only||x.only===dzT),day=dzToday(),C=(O.d[day]=O.d[day]||{p:{},m:{}})[dzT];
-  const done=L.filter(x=>(C[x.k]||0)>=x.n).length;
+  const done=L.filter(x=>(C[x.k]||0)>=x.n).length,AUD=dzAudOn();dzStop();
   app.innerHTML=`<div class="wrap qread dzw" style="--qfs:26px"><div class="brand"><button class="back" id="dzB">‹ ${TX("Rak","Shelf")}</button><span>${TX("Dzikir Pagi & Petang","Morning & Evening Adhkar")}</span></div>
   ${DZ_LIVE?"":`<div class="card" style="background:#FFF6E0;margin-top:0"><p class="small" style="margin:0">👀 <b>Pratinjau admin.</b> Belum terlihat oleh user. Cek teks Arab, latin & arti dulu, lalu rilis.</p></div>`}
   <div class="seg" style="margin-top:10px">${[["p",TX("🌅 Pagi","🌅 Morning")],["m",TX("🌙 Petang","🌙 Evening")]].map(([k,l])=>`<button class="${dzT===k?"on":""}" data-dt="${k}">${l}</button>`).join("")}</div>
   <div class="card dzprog"><div class="row" style="justify-content:space-between;align-items:center"><b style="font-size:14.5px">${done===L.length?TX("MasyaAllah, selesai hari ini 🤍","MasyaAllah, all done today 🤍"):TX("Hari ini","Today")}</b><span class="small">${done}/${L.length}</span></div><div class="pbar" style="margin-top:8px"><i style="width:${Math.round(done/L.length*100)}%"></i></div>
   <p class="small" style="margin:8px 0 0">${dzT==="p"?TX("Waktu dzikir pagi: setelah Subuh hingga matahari meninggi.","Morning adhkar: after Fajr until the sun is high."):TX("Waktu dzikir petang: setelah Ashar hingga Maghrib.","Evening adhkar: after Asr until Maghrib.")}</p></div>
-  <div class="chips" style="margin-top:4px"><button class="fchip ${O.lat?"on":""}" id="dzLat">${TX("Latin","Transliteration")}</button><button class="fchip ${O.tr?"on":""}" id="dzTr">${TX("Arti","Meaning")}</button><button class="fchip" id="dzReset">↺ ${TX("Ulang hitungan","Reset count")}</button></div>
+  <div class="chips" style="margin-top:4px"><button class="fchip ${O.lat?"on":""}" id="dzLat">${TX("Latin","Transliteration")}</button><button class="fchip ${O.tr?"on":""}" id="dzTr">${TX("Arti","Meaning")}</button><button class="fchip ${O.snd?"on":""}" id="dzSnd">${O.snd?"🔊":"🔇"} ${TX("Bunyi ketuk","Tap sound")}</button><button class="fchip" id="dzReset">↺ ${TX("Ulang hitungan","Reset count")}</button></div>
   <div id="dzBody">${L.map((x,i)=>{const c=C[x.k]||0,v=x.a||x[dzT]||{},ok=c>=x.n;
-    return `<div class="dzc ${ok?"ok":""}" id="dz_${x.k}"><div class="qbar"><span class="qnum">${i+1}</span><b class="dzt">${esc(TX(x.t[0],x.t[1]))}</b><span class="dzn">${x.n}×</span></div>
+    return `<div class="dzc ${ok?"ok":""}" id="dz_${x.k}"><div class="qbar"><span class="qnum">${i+1}</span><b class="dzt">${esc(TX(x.t[0],x.t[1]))}</b><span class="dzn">${x.n}×</span>${AUD&&DZ_AUD[x.k]?`<button class="dzplay" data-dzp="${x.k}" aria-label="${TX("Dengar bacaan","Listen")}">▶</button>`:""}</div>
     <div class="qar" data-ar="${x.k}">${v.ar?esc(v.ar):`<span class="small" style="direction:ltr">${TX("Memuat…","Loading…")}</span>`}</div>
     ${O.lat&&v.la?`<p class="dzla">${esc(v.la)}</p>`:""}
     ${O.tr?`<p class="qtr" data-tr="${x.k}">${v.id?esc(UIL==="en"?v.en:v.id):""}</p>`:""}
     <p class="dzsrc">${esc(x.src)}</p>
     <button class="dzbtn" data-dz="${x.k}">${ok?"✓ "+TX("Selesai","Done"):`${TX("Ketuk untuk menghitung","Tap to count")} · <b>${c}/${x.n}</b>`}</button></div>`;}).join("")}</div>
-  <p class="small" style="margin-top:14px">${TX("Bacaan dari Al-Qur'an dan Hisnul Muslim. Hitungan direset otomatis setiap hari.","From the Qur'an and Hisn al-Muslim. Counts reset automatically every day.")}</p></div>`;
-  $("#dzB").onclick=()=>go("shelf");
+  <p class="small" style="margin-top:14px">${TX("Bacaan dari Al-Qur'an dan Hisnul Muslim. Hitungan direset otomatis setiap hari.","From the Qur'an and Hisn al-Muslim. Counts reset automatically every day.")}${AUD?TX(" Suara bacaan: Hisnul Muslim (hisnmuslim.com) & Syaikh Mishary Alafasy."," Audio: Hisn al-Muslim (hisnmuslim.com) & Sheikh Mishary Alafasy."):""}</p></div>`;
+  $("#dzB").onclick=()=>{dzStop();go("shelf");};
   app.querySelectorAll("[data-dt]").forEach(b=>b.onclick=()=>{dzT=b.dataset.dt;dzlist();});
+  app.querySelectorAll("[data-dzp]").forEach(b=>b.onclick=()=>dzPlay(b.dataset.dzp,b));
+  $("#dzSnd").onclick=()=>{const o=dzLoad();o.snd=!o.snd;dzSave(o);const b=$("#dzSnd");b.classList.toggle("on",o.snd);b.innerHTML=(o.snd?"🔊":"🔇")+" "+TX("Bunyi ketuk","Tap sound");if(o.snd)dzTick(false);};
   $("#dzLat").onclick=()=>{const o=dzLoad();o.lat=!o.lat;dzSave(o);const y=document.getElementById("app").scrollTop;dzlist();document.getElementById("app").scrollTop=y;};
   $("#dzTr").onclick=()=>{const o=dzLoad();o.tr=!o.tr;dzSave(o);const y=document.getElementById("app").scrollTop;dzlist();document.getElementById("app").scrollTop=y;};
   $("#dzReset").onclick=()=>confirmBox(TX("Ulang hitungan?","Reset the count?"),TX("Hitungan dzikir "+(dzT==="p"?"pagi":"petang")+" hari ini akan dikosongkan.","Today's "+(dzT==="p"?"morning":"evening")+" counts will be cleared."),()=>{const o=dzLoad();(o.d[day]=o.d[day]||{p:{},m:{}})[dzT]={};dzSave(o);dzlist();},TX("Ulang","Reset"));
   app.querySelectorAll("[data-dz]").forEach(b=>b.onclick=()=>{const k=b.dataset.dz,x=DZ.find(y=>y.k===k),o=dzLoad(),D=(o.d[day]=o.d[day]||{p:{},m:{}})[dzT];
-    if((D[k]||0)>=x.n)return;D[k]=(D[k]||0)+1;dzSave(o);try{navigator.vibrate&&navigator.vibrate(D[k]>=x.n?[30,60,30]:15);}catch(e){}
+    if((D[k]||0)>=x.n)return;D[k]=(D[k]||0)+1;dzSave(o);if(o.snd)dzTick(D[k]>=x.n);try{navigator.vibrate&&navigator.vibrate(D[k]>=x.n?[30,60,30]:15);}catch(e){}
     const ok=D[k]>=x.n;b.innerHTML=ok?"✓ "+TX("Selesai","Done"):`${TX("Ketuk untuk menghitung","Tap to count")} · <b>${D[k]}/${x.n}</b>`;
     if(ok){$("#dz_"+k).classList.add("ok");const dn=L.filter(y=>(D[y.k]||0)>=y.n).length;app.querySelector(".dzprog .small").textContent=dn+"/"+L.length;app.querySelector(".dzprog i").style.width=Math.round(dn/L.length*100)+"%";
       if(dn===L.length){app.querySelector(".dzprog b").textContent=TX("MasyaAllah, selesai hari ini 🤍","MasyaAllah, all done today 🤍");toast(TX("MasyaAllah, dzikir "+(dzT==="p"?"pagi":"petang")+" selesai 🤍","MasyaAllah, "+(dzT==="p"?"morning":"evening")+" adhkar complete 🤍"));}
@@ -3588,7 +3608,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=110;
+const APP_VERSION=111;
 (function(){
   let shown=false;
   async function check(){

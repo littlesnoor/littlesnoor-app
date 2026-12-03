@@ -1,9 +1,9 @@
 {
- "v": 110,
+ "v": 111,
  "notes": [
-  "Cukup: catat pengeluaran bisa scan barcode & scan tulisan kemasan. Aplikasi ingat nama, harga & kategori untuk scan berikutnya (juga di Modal & biaya Catat Usaha)"
+  "Dzikir Pagi & Petang: sekarang ada bunyi ketuk lembut seperti tasbih saat menghitung, dan bunyi khusus saat selesai. Bisa dimatikan lewat tombol 🔊 Bunyi ketuk"
  ],
  "notes_en": [
-  "Cukup: scan a barcode or the packaging text when adding an expense; the app remembers name, price and category (also in Catat Usaha costs)"
+  "Morning & Evening Adhkar: a soft tasbih-like tap sound when counting, plus a special sound when done. Turn it off with the 🔊 Tap sound button"
  ]
 }
