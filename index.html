@@ -415,6 +415,25 @@ body.fwopen nav{display:none!important}
 .dzc{background:#fff;border-radius:20px;padding:12px 14px 14px;margin-top:10px;box-shadow:0 3px 12px rgba(62,91,74,.06);scroll-margin-top:16px}
 .dzc.ok{background:#F1FAF4;box-shadow:0 0 0 1.5px #BFE3CB}
 .dzt{flex:1;font-size:14px}.dzplay{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:var(--pd,#1F5E70);color:#fff;font:700 13px system-ui;cursor:pointer;display:grid;place-items:center;padding:0}.dzplay.on{background:#2F7A4A}.dzplay.ld{animation:dzpl 1s ease-in-out infinite}@keyframes dzpl{50%{opacity:.45}}
+#qnFab{position:fixed;right:14px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:55;width:52px;height:52px;border-radius:18px;border:0;background:#fff;color:#7A6410;box-shadow:0 6px 18px rgba(60,50,20,.22);display:grid;place-items:center;cursor:pointer;touch-action:none;transform:rotate(-4deg);transition:transform .15s}#qnFab.qnmv{transform:scale(1.08);transition:none}
+#qnPins{position:fixed;inset:0;z-index:54;pointer-events:none}
+.qnpin{position:absolute;pointer-events:auto;width:min(170px,44vw);max-height:170px;overflow:hidden;padding:20px 12px 12px;border-radius:4px 4px 16px 4px;box-shadow:0 8px 20px rgba(0,0,0,.18);font:500 13px/1.45 Poppins,system-ui;touch-action:none;transform:rotate(-1.5deg);cursor:grab}.qnpin.qnmv{transform:rotate(1deg) scale(1.05);cursor:grabbing}
+.qnpin:before{content:"";position:absolute;top:-6px;left:50%;width:46px;height:16px;margin-left:-23px;background:rgba(255,255,255,.55);transform:rotate(-3deg)}
+.qnpin button{position:absolute;top:2px;right:4px;border:0;background:none;color:inherit;font:700 18px system-ui;opacity:.6;padding:2px 6px;cursor:pointer}.qnpt{word-break:break-word}
+#qnBoard{position:fixed;inset:0;z-index:70;background:rgba(40,34,44,.4);display:flex;align-items:flex-end;justify-content:center}
+.qnsheet{width:min(560px,100%);max-height:88dvh;overflow-y:auto;background:linear-gradient(#0000 23px,rgba(60,80,70,.06) 24px) 0 0/24px 24px,linear-gradient(90deg,#0000 23px,rgba(60,80,70,.06) 24px) 0 0/24px 24px,#FAFCF8;border-radius:26px 26px 0 0;padding:16px 16px calc(22px + env(safe-area-inset-bottom));font-family:Poppins,system-ui;animation:qnup .22s ease-out}@keyframes qnup{from{transform:translateY(40px);opacity:0}}
+.qnhd{display:flex;align-items:center;justify-content:space-between}.qnhd b{font-size:17px;color:#3a3238}.qnclose{border:0;background:#fff;width:36px;height:36px;border-radius:50%;font:600 22px system-ui;color:#555;box-shadow:0 2px 8px rgba(0,0,0,.08);cursor:pointer}
+.qnnew{width:100%;margin-top:12px;border:2px dashed #E0C45A;background:#FFFBEA;color:#7A6410;border-radius:16px;padding:12px;font:600 14px Poppins,system-ui;cursor:pointer}
+.qnhint{font-size:11.5px;color:#8a8590;margin:8px 2px 0;text-align:center}.qnempty{grid-column:1/-1;text-align:center;color:#8a8590;font-size:13.5px;padding:28px 10px}
+.qngrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;align-items:start}
+.qncard{position:relative;min-height:96px;padding:14px 12px 12px;border-radius:4px 4px 18px 4px;box-shadow:0 4px 12px rgba(0,0,0,.08);font:500 13.5px/1.5 Poppins,system-ui;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;transition:box-shadow .15s}
+.qncard:nth-child(odd){transform:rotate(-.6deg)}.qncard:nth-child(even){transform:rotate(.6deg)}
+.qncard .qnt{max-height:150px;overflow:hidden;word-break:break-word}.qnpinmark{position:absolute;top:-8px;right:6px;font-size:16px}
+.qncard.qndrag{z-index:5;box-shadow:0 14px 30px rgba(0,0,0,.22);transition:none;opacity:.95}
+.qncard.ed{grid-column:1/-1;transform:none;cursor:default;user-select:text;-webkit-user-select:text}
+.qncard textarea{width:100%;min-height:110px;border:0;background:transparent;color:inherit;font:500 15px/1.55 Poppins,system-ui;resize:none;outline:none}
+.qntools{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}.qndot{width:24px;height:24px;border-radius:50%;border:2px solid rgba(0,0,0,.12);cursor:pointer}.qndot.on{border-color:currentColor}
+.qnic{border:0;background:rgba(255,255,255,.6);border-radius:12px;padding:7px 10px;font:600 13px Poppins,system-ui;color:inherit;cursor:pointer}.qnic.on{background:#fff;box-shadow:inset 0 0 0 2px currentColor}.qnok{background:rgba(40,34,44,.78);color:#fff}.qnic.warn{background:#C2453A;color:#fff}
 .dzw{padding-bottom:96px}.dzauto small{display:block;font:400 12px Poppins,system-ui;opacity:.85;margin-top:2px}
 .dzauto{width:100%;margin-top:10px;border:0;border-radius:16px;padding:14px;background:var(--pd,#1F5E70);color:#fff;font:600 14.5px Poppins,system-ui;cursor:pointer;box-shadow:0 4px 14px rgba(31,94,112,.18)}
 #dzmp{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:8px;background:#1F5E70;color:#fff;border-radius:20px;padding:10px 10px 10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.22);max-width:520px;margin:0 auto}
@@ -3155,7 +3174,7 @@ async function openProduct(id){
 }
 function sheet(t,m){const e=document.createElement("div");e.className="modal";e.innerHTML=`<div class="sheet"><h3>${esc(t)}</h3><p class="small" style="font-size:14px">${m}</p><button class="btn" id="ok" style="margin-top:12px">Oke</button></div>`;
  document.body.appendChild(e);e.querySelector("#ok").onclick=()=>e.remove();e.onclick=x=>{if(x.target===e)e.remove();};}
-function lockScreen(msg){
+function lockScreen(msg){try{qnMount();}catch(e){}
   theme("hub");UIL=LANG;applyLang();
   $("#nav").classList.add("hidden");
   app.innerHTML=`<div class="wrap welcome">${langPick()}<div class="arch"></div>
@@ -3171,6 +3190,7 @@ function deep(){return location.hostname.startsWith("mulailagi.")||location.hash
 function start(){
   const A=acc();
   go("shelf");
+  try{qnMount();}catch(e){}
 }
 async function refreshContent(owned){
   const A=acc()||{};
@@ -3187,9 +3207,92 @@ async function boot(){
       refreshContent(res.owned||[]);if(LNS.has()){LNS.run();loadMsgs();}}
     else if(res&&!res.ok&&res.reason!=="auth"){lsDel(AKEY);lsDel(CKEY);lockScreen(res.reason==="device_limit"?TX("Perangkat ini sudah tidak terdaftar. Hubungi ","This device is no longer registered. Contact ")+"<a href='https://instagram.com/littlesnoor' target='_blank' rel='noopener' style='color:var(--sage);font-weight:700'>@littlesnoor</a>.":TX("Akses untuk email ini sudah tidak aktif.","Access for this email is no longer active."));}}catch(e){}
 }
+/* ===== Catatan Cepat (sticky note mengambang) =====
+   Tombol 📝 melayang di semua layar. Note bisa diatur urutannya (tahan lalu geser), disematkan (📌) supaya mengambang di layar.
+   Data di "quicknote.v1" (ikut sinkron ke akun). */
+var QN_LIVE=false; /* false = hanya admin (pratinjau) */
+var QNKEY="quicknote.v1",QN_COL=[["#FFF1A8","#7A6410"],["#FFD6E0","#8A3550"],["#CFEFDC","#2F6E4A"],["#D4ECF7","#245E78"],["#E6DDF7","#5B4390"],["#FFE0C7","#8A4B1E"]];
+var qnOpenId=null,qnSaveT=null;
+function qnOn(){return !!acc()&&(QN_LIVE||["littlesnoor@gmail.com"].includes(((acc()||{}).email||"").toLowerCase()));}
+function qnLoad(){let o=null;try{o=JSON.parse(lsGet(QNKEY)||"null");}catch(e){}o=Object.assign({n:[]},o||{});if(!Array.isArray(o.n))o.n=[];return o;}
+function qnSave(o){lsSet(QNKEY,JSON.stringify(o));}
+function qnClamp(v,a,b){return Math.max(a,Math.min(b,v));}
+/* geser elemen dengan jari; tap biasa tetap jadi klik */
+function qnDrag(el,onMove,onEnd,onTap){let sx,sy,ox,oy,mv=false,id=null;
+  el.addEventListener("pointerdown",e=>{if(e.target.closest("[data-nodrag]"))return;id=e.pointerId;sx=e.clientX;sy=e.clientY;const r=el.getBoundingClientRect();ox=r.left;oy=r.top;mv=false;try{el.setPointerCapture(id);}catch(_){}});
+  el.addEventListener("pointermove",e=>{if(e.pointerId!==id)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!mv&&Math.hypot(dx,dy)<8)return;mv=true;el.classList.add("qnmv");onMove(ox+dx,oy+dy);});
+  const up=e=>{if(e.pointerId!==id)return;id=null;el.classList.remove("qnmv");if(mv)onEnd();else if(e.type==="pointerup"&&onTap)onTap(e);};
+  el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);}
+function qnMount(){let f=document.getElementById("qnFab");
+  if(!qnOn()){if(f)f.remove();const p=document.getElementById("qnPins");if(p)p.remove();const b=document.getElementById("qnBoard");if(b)b.remove();return;}
+  if(!f){f=document.createElement("button");f.id="qnFab";f.setAttribute("aria-label",TX("Catatan cepat","Quick notes"));
+    f.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v10l-6 6H5z" fill="#FFF1A8" stroke="#7A6410"/><path d="M13 20v-6h6" stroke="#7A6410"/><path d="M8.5 9h7M8.5 12.5h4" stroke="#7A6410"/></svg>';
+    document.body.appendChild(f);
+    qnDrag(f,(x,y)=>{f.style.left=qnClamp(x,6,innerWidth-58)+"px";f.style.top=qnClamp(y,6,innerHeight-58)+"px";f.style.right="auto";f.style.bottom="auto";},
+      ()=>{const o=qnLoad(),r=f.getBoundingClientRect();o.fx=r.left/innerWidth;o.fy=r.top/innerHeight;qnSave(o);},()=>qnBoard());}
+  const o=qnLoad();if(o.fx!=null){f.style.left=qnClamp(o.fx*innerWidth,6,innerWidth-58)+"px";f.style.top=qnClamp(o.fy*innerHeight,6,innerHeight-58)+"px";f.style.right="auto";f.style.bottom="auto";}
+  qnPins();}
+/* note yang disematkan mengambang di layar */
+function qnPins(){let L=document.getElementById("qnPins");const o=qnLoad(),P=o.n.filter(n=>n.pin);
+  if(!qnOn()||!P.length||document.getElementById("qnBoard")){if(L)L.remove();return;}
+  if(!L){L=document.createElement("div");L.id="qnPins";document.body.appendChild(L);}
+  L.innerHTML=P.map((n,i)=>{const c=QN_COL[n.c||0]||QN_COL[0],x=n.x!=null?n.x:0.06+(i%2)*0.48,y=n.y!=null?n.y:0.14+Math.floor(i/2)*0.2;
+    return `<div class="qnpin" data-qp="${n.id}" style="left:${(x*100).toFixed(2)}%;top:${(y*100).toFixed(2)}%;background:${c[0]};color:${c[1]}"><button data-nodrag data-qx="${n.id}" aria-label="${TX("Lepas sematan","Unpin")}">×</button><div class="qnpt">${esc(n.t||"").replace(/\n/g,"<br>")||`<i>${TX("(kosong)","(empty)")}</i>`}</div></div>`;}).join("");
+  L.querySelectorAll("[data-qp]").forEach(el=>{const id=el.dataset.qp;
+    qnDrag(el,(x,y)=>{el.style.left=qnClamp(x,0,innerWidth-60)+"px";el.style.top=qnClamp(y,0,innerHeight-50)+"px";},
+      ()=>{const o=qnLoad(),n=o.n.find(z=>z.id===id),r=el.getBoundingClientRect();if(n){n.x=r.left/innerWidth;n.y=r.top/innerHeight;qnSave(o);}},
+      ()=>{qnOpenId=id;qnBoard();});});
+  L.querySelectorAll("[data-qx]").forEach(b=>b.onclick=e=>{e.stopPropagation();const o=qnLoad(),n=o.n.find(z=>z.id===b.dataset.qx);if(n){n.pin=false;qnSave(o);}qnPins();});}
+function qnClose(){const b=document.getElementById("qnBoard");if(b)b.remove();qnOpenId=null;const f=document.getElementById("qnFab");if(f)f.style.display="";qnPins();}
+function qnBoard(){let B=document.getElementById("qnBoard");if(!B){B=document.createElement("div");B.id="qnBoard";document.body.appendChild(B);}
+  const f=document.getElementById("qnFab");if(f)f.style.display="none";const pl=document.getElementById("qnPins");if(pl)pl.remove();
+  const o=qnLoad();
+  B.innerHTML=`<div class="qnsheet"><div class="qnhd"><b>📝 ${TX("Catatan Cepat","Quick Notes")}</b><button class="qnclose" id="qnX" aria-label="${TX("Tutup","Close")}">×</button></div>
+  <button class="qnnew" id="qnNew">+ ${TX("Catatan baru","New note")}</button>
+  ${o.n.length>1?`<p class="qnhint">${TX("Tahan lalu geser untuk mengatur urutan · 📌 untuk menyematkan di layar","Hold & drag to reorder · 📌 to pin on screen")}</p>`:""}
+  <div class="qngrid" id="qnGrid">${o.n.map(n=>qnCard(n)).join("")||`<p class="qnempty">${TX("Belum ada catatan. Tulis apa saja yang terlintas, nanti bisa dirapikan.","No notes yet. Jot down anything that comes to mind.")}</p>`}</div></div>`;
+  $("#qnX").onclick=qnClose;
+  B.onclick=e=>{if(e.target===B)qnClose();};
+  $("#qnNew").onclick=()=>{const o=qnLoad(),id="q"+Date.now().toString(36);o.n.unshift({id,t:"",c:o.n.length%QN_COL.length,u:Date.now()});qnSave(o);qnOpenId=id;qnBoard();};
+  qnBind(B);
+  if(qnOpenId){const ta=B.querySelector(`[data-qn="${qnOpenId}"] textarea`);if(ta){qnGrow(ta);setTimeout(()=>{if(!ta.isConnected)return;ta.focus();try{ta.setSelectionRange(ta.value.length,ta.value.length);}catch(e){}ta.closest(".qncard").scrollIntoView({block:"nearest"});},80);}}}
+function qnCard(n){const c=QN_COL[n.c||0]||QN_COL[0],ed=n.id===qnOpenId;
+  return `<div class="qncard${ed?" ed":""}" data-qn="${n.id}" style="background:${c[0]};color:${c[1]}">
+  ${ed?`<textarea data-nodrag placeholder="${TX("Tulis catatanmu…","Write your note…")}">${esc(n.t||"")}</textarea>
+   <div class="qntools" data-nodrag>${QN_COL.map((k,i)=>`<button class="qndot${i===(n.c||0)?" on":""}" data-qc="${i}" style="background:${k[0]}" aria-label="${TX("Warna","Colour")} ${i+1}"></button>`).join("")}
+   <span style="flex:1"></span><button class="qnic${n.pin?" on":""}" data-qpin title="${TX("Sematkan di layar","Pin on screen")}">📌</button><button class="qnic" data-qdel title="${TX("Hapus","Delete")}">🗑</button><button class="qnic qnok" data-qok>${TX("Selesai","Done")}</button></div>`
+  :`${n.pin?'<span class="qnpinmark">📌</span>':""}<div class="qnt">${esc(n.t||"").replace(/\n/g,"<br>")||`<i>${TX("(kosong)","(empty)")}</i>`}</div>`}</div>`;}
+function qnGrow(t){t.style.height="auto";t.style.height=Math.min(t.scrollHeight,innerHeight*0.45)+"px";}
+function qnBind(B){const G=B.querySelector("#qnGrid");
+  B.querySelectorAll(".qncard").forEach(el=>{const id=el.dataset.qn;
+    if(el.classList.contains("ed")){const ta=el.querySelector("textarea");
+      ta.oninput=()=>{qnGrow(ta);clearTimeout(qnSaveT);qnSaveT=setTimeout(()=>{const o=qnLoad(),n=o.n.find(z=>z.id===id);if(n){n.t=ta.value;n.u=Date.now();qnSave(o);}},300);};
+      const flush=()=>{clearTimeout(qnSaveT);const o=qnLoad(),n=o.n.find(z=>z.id===id);if(n&&n.t!==ta.value){n.t=ta.value;n.u=Date.now();qnSave(o);}return o;};
+      el.querySelectorAll("[data-qc]").forEach(b=>b.onclick=()=>{const o=flush(),n=o.n.find(z=>z.id===id);n.c=+b.dataset.qc;qnSave(o);qnBoard();});
+      el.querySelector("[data-qpin]").onclick=()=>{const o=flush(),n=o.n.find(z=>z.id===id);n.pin=!n.pin;qnSave(o);toast(n.pin?TX("📌 Disematkan. Tutup papan untuk melihatnya mengambang.","📌 Pinned. Close the board to see it float."):TX("Sematan dilepas","Unpinned"));qnBoard();};
+      el.querySelector("[data-qdel]").onclick=e=>{const b=e.currentTarget;flush();if(!b.classList.contains("warn")){b.classList.add("warn");b.textContent=TX("Yakin hapus?","Delete?");setTimeout(()=>{if(b.isConnected){b.classList.remove("warn");b.textContent="🗑";}},3000);return;}
+        const o=qnLoad();o.n=o.n.filter(z=>z.id!==id);qnSave(o);qnOpenId=null;qnBoard();};
+      el.querySelector("[data-qok]").onclick=()=>{const o=flush(),n=o.n.find(z=>z.id===id);if(n&&!(n.t||"").trim()){o.n=o.n.filter(z=>z.id!==id);qnSave(o);}qnOpenId=null;qnBoard();};
+      return;}
+    /* tahan ±0,35 detik lalu geser untuk mengatur urutan; ketuk untuk membuka */
+    let t=null,drag=false,sx=0,sy=0,pid=null,ghostY=0;
+    el.addEventListener("pointerdown",e=>{pid=e.pointerId;sx=e.clientX;sy=e.clientY;drag=false;
+      t=setTimeout(()=>{drag=true;el.classList.add("qndrag");try{el.setPointerCapture(pid);navigator.vibrate&&navigator.vibrate(12);}catch(_){}},350);});
+    el.addEventListener("pointermove",e=>{if(e.pointerId!==pid)return;
+      if(!drag){if(Math.hypot(e.clientX-sx,e.clientY-sy)>8){clearTimeout(t);t=null;}return;}
+      e.preventDefault();el.style.transform=`translate(${e.clientX-sx}px,${e.clientY-sy}px) rotate(2deg) scale(1.04)`;
+      el.style.pointerEvents="none";const u=document.elementFromPoint(e.clientX,e.clientY);el.style.pointerEvents="";
+      const tg=u&&u.closest&&u.closest(".qncard");if(tg&&tg!==el&&tg.parentNode===G){const r=tg.getBoundingClientRect(),before=(e.clientY<r.top+r.height/2)||(e.clientY<r.bottom&&e.clientX<r.left+r.width/2);
+        const ref=before?tg:tg.nextSibling;if(ref!==el&&ref!==el.nextSibling){const a=el.getBoundingClientRect();G.insertBefore(el,ref);const b=el.getBoundingClientRect();sx+=b.left-a.left;sy+=b.top-a.top;el.style.transform=`translate(${e.clientX-sx}px,${e.clientY-sy}px) rotate(2deg) scale(1.04)`;}}});
+    const end=e=>{if(e.pointerId!==pid)return;pid=null;clearTimeout(t);
+      if(drag){drag=false;el.classList.remove("qndrag");el.style.transform="";const ids=[...G.querySelectorAll(".qncard")].map(x=>x.dataset.qn),o=qnLoad();o.n.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));qnSave(o);}
+      else if(e.type==="pointerup"&&t!==null){qnOpenId=id;qnBoard();}t=null;};
+    el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
+    el.addEventListener("contextmenu",e=>e.preventDefault());});}
+addEventListener("resize",()=>{try{if(typeof acc==="function"&&document.getElementById("qnFab"))qnMount();}catch(e){}});
 /* ===== Akun aman (kode OTP) + sinkron antar-perangkat =====
    Tambah aplikasi baru? Daftarkan key localStorage-nya di LNS_KEYS supaya ikut tersimpan di akun pembeli. */
-var LNS_KEYS=["mulailagi.v1","majelis.v1","planner.v1","cukup.v1","catatusaha.v1","saku.fav","littlesnoor.shelf","ln.look","quran.v1","dzikir.v1"];
+var LNS_KEYS=["mulailagi.v1","majelis.v1","planner.v1","cukup.v1","catatusaha.v1","saku.fav","littlesnoor.shelf","ln.look","quran.v1","dzikir.v1","quicknote.v1"];
 var LNS=(function(){
 const KEYS=LNS_KEYS, SK="ln.sess", TK="ln.trust", OWN="ln.owner", MT="ln.mt", PEND="ln.otp", IMGQ="cu.imgq", SEEN="cu.imgseen";
 const J=JSON.stringify;
@@ -3643,7 +3746,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=115;
+const APP_VERSION=116;
 (function(){
   let shown=false;
   async function check(){
