@@ -414,7 +414,12 @@ body.fwopen nav{display:none!important}
 .cbtn span{font-size:20px}
 .dzc{background:#fff;border-radius:20px;padding:12px 14px 14px;margin-top:10px;box-shadow:0 3px 12px rgba(62,91,74,.06);scroll-margin-top:16px}
 .dzc.ok{background:#F1FAF4;box-shadow:0 0 0 1.5px #BFE3CB}
-.dzt{flex:1;font-size:14px}.dzplay{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:var(--pd,#1F5E70);color:#fff;font:700 13px system-ui;cursor:pointer;display:grid;place-items:center;padding:0 0 0 2px}.dzplay.on{background:#2F7A4A;padding:0}.dzplay.ld{animation:dzpl 1s ease-in-out infinite}@keyframes dzpl{50%{opacity:.45}}
+.dzt{flex:1;font-size:14px}.dzplay{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:var(--pd,#1F5E70);color:#fff;font:700 13px system-ui;cursor:pointer;display:grid;place-items:center;padding:0}.dzplay.on{background:#2F7A4A}.dzplay.ld{animation:dzpl 1s ease-in-out infinite}@keyframes dzpl{50%{opacity:.45}}
+.dzw{padding-bottom:96px}
+.dzauto{width:100%;margin-top:10px;border:0;border-radius:16px;padding:14px;background:var(--pd,#1F5E70);color:#fff;font:600 14.5px Poppins,system-ui;cursor:pointer;box-shadow:0 4px 14px rgba(31,94,112,.18)}
+#dzmp{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:8px;background:#1F5E70;color:#fff;border-radius:20px;padding:10px 10px 10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.22);max-width:520px;margin:0 auto}
+#dzmp .dzmpt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}#dzmp .dzmpt b{font:600 14px Poppins,system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dzmp small{font-size:11.5px;opacity:.8}
+#dzmp button{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font:700 16px system-ui;cursor:pointer}#dzmp button[data-mp="pp"]{background:#fff;color:#1F5E70}
 .dzn{font:700 12px Poppins,system-ui;color:var(--pd,#1F5E70);background:var(--pl,#DDF0F5);border-radius:99px;padding:4px 10px}
 .dzla{font-size:13.5px;font-style:italic;color:#4a5a5e;line-height:1.6;margin:6px 0 0}
 .dzsrc{font-size:11.5px;color:var(--muted);margin:6px 0 0}
@@ -2820,14 +2825,40 @@ const DZ=[
 const DZ_AUD_LIVE=false; /* false = tombol ▶ hanya untuk admin sampai suaranya dicek */
 const DZ_HM="https://www.hisnmuslim.com/audio/ar/",DZ_AFS="https://server8.mp3quran.net/afs/";
 const DZ_AUD={kursi:DZ_HM+"75.mp3",ikhlas:DZ_AFS+"112.mp3",falaq:DZ_AFS+"113.mp3",nas:DZ_AFS+"114.mp3",mulk:DZ_HM+"77.mp3",bika:DZ_HM+"78.mp3",sayyid:DZ_HM+"79.mp3",afini:DZ_HM+"82.mp3",hasbi:DZ_HM+"83.mp3",bismi:DZ_HM+"86.mp3",radhitu:DZ_HM+"87.mp3",hayyu:DZ_HM+"88.mp3",adada:DZ_HM+"94.mp3",kalimat:DZ_HM+"97.mp3",tahlil:DZ_HM+"92.mp3",subhan:DZ_HM+"91.mp3",istighfar:DZ_HM+"96.mp3"};
-let dzAud=null,dzAudK=null,dzAC=null;
+const DZI={pl:'<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',pa:'<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>',nx:'<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M5 6v12l9-6zM14 6v12l0 0 0 0z"/><path d="M13 6v12l8-6z"/></svg>',st:'<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>'};
+let dzEl=null,dzAudK=null,dzAC=null,dzAuto=false,dzQuiet=false;
 const dzAudOn=()=>DZ_AUD_LIVE||["littlesnoor@gmail.com"].includes(((acc()||{}).email||"").toLowerCase());
-function dzStop(){if(dzAud){try{dzAud.pause();}catch(e){}}dzAud=null;const b=dzAudK&&document.querySelector(`[data-dzp="${dzAudK}"]`);if(b){b.classList.remove("on","ld");b.textContent="▶";}dzAudK=null;}
-function dzPlay(k,b){if(dzAudK===k){dzStop();return;}dzStop();const a=new Audio(DZ_AUD[k]);dzAud=a;dzAudK=k;b.classList.add("on","ld");b.textContent="⏸";
-  a.addEventListener("playing",()=>b.classList.remove("ld"));
-  a.addEventListener("ended",()=>{if(dzAud===a)dzStop();});
-  a.addEventListener("error",()=>{if(dzAud===a){dzStop();toast(TX("Suara belum bisa diputar. Cek internet ya.","Audio can't play. Please check your internet."));}});
-  a.play().catch(()=>{if(dzAud===a)dzStop();});}
+const dzItem=k=>DZ.find(y=>y.k===k);
+const dzCnt=k=>((((dzLoad().d||{})[dzToday()]||{})[dzT]||{})[k]||0);
+function dzAudio(){if(dzEl)return dzEl;const a=dzEl=new Audio();a.preload="auto";
+  a.addEventListener("playing",()=>{const b=dzAudK&&document.querySelector(`[data-dzp="${dzAudK}"]`);if(b)b.classList.remove("ld");dzMP();});
+  a.addEventListener("pause",()=>dzMP());
+  a.addEventListener("ended",dzEnded);
+  a.addEventListener("error",()=>{if(!dzAudK)return;if(dzAuto){toast(TX("Suara ini belum bisa diputar, lanjut ke berikutnya.","This audio can't play, moving on."));dzNext(false);}else{dzStop();toast(TX("Suara belum bisa diputar. Cek internet ya.","Audio can't play. Please check your internet."));}});
+  try{const M=navigator.mediaSession;if(M){M.setActionHandler("play",()=>{if(dzAudK)dzEl.play();});M.setActionHandler("pause",()=>{if(dzAudK)dzEl.pause();});M.setActionHandler("nexttrack",()=>{if(dzAuto)dzNext(false);});M.setActionHandler("stop",()=>dzStop());}}catch(e){}
+  return a;}
+function dzBtns(){document.querySelectorAll("[data-dzp]").forEach(b=>{const on=b.dataset.dzp===dzAudK;b.classList.toggle("on",on);if(!on)b.classList.remove("ld");b.innerHTML=on?DZI.pa:DZI.pl;});
+  const ab=document.getElementById("dzAutoBtn");if(ab)ab.innerHTML=dzAuto?"■ "+TX("Berhenti putar otomatis","Stop auto-play"):"🚗 "+TX("Putar otomatis semua dzikir","Auto-play all adhkar");}
+function dzMP(){let m=document.getElementById("dzmp");if(!dzAuto||!dzAudK){if(m)m.remove();return;}
+  const x=dzItem(dzAudK);if(!x)return;if(!m){m=document.createElement("div");m.id="dzmp";document.body.appendChild(m);}
+  const c=Math.min(dzCnt(x.k)+1,x.n),pl=dzEl&&!dzEl.paused;
+  m.innerHTML=`<div class="dzmpt"><small>🚗 ${TX("Putar otomatis","Auto-play")}</small><b>${esc(TX(x.t[0],x.t[1]))}</b><small>${TX("Bacaan","Recitation")} ${c} / ${x.n}</small></div><button data-mp="pp" aria-label="Play/Pause">${pl?DZI.pa:DZI.pl}</button><button data-mp="nx" aria-label="${TX("Lewati","Skip")}">${DZI.nx}</button><button data-mp="st" aria-label="Stop">${DZI.st}</button>`;
+  m.querySelector('[data-mp="pp"]').onclick=()=>{if(dzEl.paused)dzEl.play();else dzEl.pause();};
+  m.querySelector('[data-mp="nx"]').onclick=()=>dzNext(false);
+  m.querySelector('[data-mp="st"]').onclick=()=>dzStop();
+  try{if(navigator.mediaSession&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:TX(x.t[0],x.t[1])+" ("+c+"/"+x.n+")",artist:TX("Dzikir Pagi & Petang","Morning & Evening Adhkar")+" · littlesnoor"});}catch(e){}}
+function dzStart(k){const a=dzAudio();dzAudK=k;a.src=DZ_AUD[k];const b=document.querySelector(`[data-dzp="${k}"]`);dzBtns();if(b)b.classList.add("ld");
+  if(dzAuto){const el=document.getElementById("dz_"+k);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}
+  dzMP();a.play().catch(()=>{dzBtns();dzMP();});}
+function dzStop(){dzAuto=false;if(dzEl){try{dzEl.pause();}catch(e){}}dzAudK=null;dzBtns();dzMP();}
+function dzPlay(k){if(dzAudK===k&&!dzAuto){dzStop();return;}dzAuto=false;dzStart(k);}
+function dzQueue(){return [...document.querySelectorAll("[data-dzp]")].map(b=>b.dataset.dzp).filter(k=>dzCnt(k)<dzItem(k).n);}
+function dzAutoGo(){if(dzAuto){dzStop();return;}const q=dzQueue();if(!q.length){toast(TX("Semua dzikir hari ini sudah selesai 🤍","All of today's adhkar are done 🤍"));return;}dzAuto=true;dzStart(q[0]);}
+function dzNext(count){const k=dzAudK;if(count){const b=document.querySelector(`[data-dz="${k}"]`);if(b){dzQuiet=true;try{b.click();}finally{dzQuiet=false;}}}
+  if(k&&dzCnt(k)<dzItem(k).n&&count){dzStart(k);return;}
+  const all=[...document.querySelectorAll("[data-dzp]")].map(b=>b.dataset.dzp),i=all.indexOf(k),nx=all.slice(i+1).concat(all.slice(0,i)).find(y=>y!==k&&dzCnt(y)<dzItem(y).n);
+  if(nx)dzStart(nx);else{dzStop();toast(TX("MasyaAllah, putar otomatis selesai 🤍","MasyaAllah, auto-play finished 🤍"));}}
+function dzEnded(){if(!dzAudK)return;if(dzAuto)dzNext(true);else dzStop();}
 /* Bunyi ketuk tasbih (dibuat langsung, tanpa file). Bisa dimatikan lewat chip 🔊 */
 function dzTick(done){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;dzAC=dzAC||new C();if(dzAC.state==="suspended")dzAC.resume();const t=dzAC.currentTime;
   const note=(f,st,dur,vol,type)=>{const o=dzAC.createOscillator(),g=dzAC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t+st);g.gain.setValueAtTime(0.0001,t+st);g.gain.exponentialRampToValueAtTime(vol,t+st+0.006);g.gain.exponentialRampToValueAtTime(0.0001,t+st+dur);o.connect(g);g.connect(dzAC.destination);o.start(t+st);o.stop(t+st+dur+0.02);};
@@ -2844,15 +2875,16 @@ async function dzQuran(it){
   return {ar:j[0].ayahs.map((a,i)=>qClean(it.qs,i+1,a.text)+" ﴿"+qDig(i+1)+"﴾").join(" "),bis:true,id:j[1].ayahs.map((a,i)=>"("+(i+1)+") "+a.text).join(" "),en:j[2].ayahs.map((a,i)=>"("+(i+1)+") "+a.text).join(" ")};}
 function dzlist(){qFont();const O=dzLoad(),h=new Date().getHours();dzT=dzT||(h>=4&&h<15?"p":"m");
   const L=DZ.filter(x=>!x.only||x.only===dzT),day=dzToday(),C=(O.d[day]=O.d[day]||{p:{},m:{}})[dzT];
-  const done=L.filter(x=>(C[x.k]||0)>=x.n).length,AUD=dzAudOn();dzStop();
+  const done=L.filter(x=>(C[x.k]||0)>=x.n).length,AUD=dzAudOn();if(!dzAuto)dzStop();
   app.innerHTML=`<div class="wrap qread dzw" style="--qfs:26px"><div class="brand"><button class="back" id="dzB">‹ ${TX("Rak","Shelf")}</button><span>${TX("Dzikir Pagi & Petang","Morning & Evening Adhkar")}</span></div>
   ${DZ_LIVE?"":`<div class="card" style="background:#FFF6E0;margin-top:0"><p class="small" style="margin:0">👀 <b>Pratinjau admin.</b> Belum terlihat oleh user. Cek teks Arab, latin & arti dulu, lalu rilis.</p></div>`}
   <div class="seg" style="margin-top:10px">${[["p",TX("🌅 Pagi","🌅 Morning")],["m",TX("🌙 Petang","🌙 Evening")]].map(([k,l])=>`<button class="${dzT===k?"on":""}" data-dt="${k}">${l}</button>`).join("")}</div>
   <div class="card dzprog"><div class="row" style="justify-content:space-between;align-items:center"><b style="font-size:14.5px">${done===L.length?TX("MasyaAllah, selesai hari ini 🤍","MasyaAllah, all done today 🤍"):TX("Hari ini","Today")}</b><span class="small">${done}/${L.length}</span></div><div class="pbar" style="margin-top:8px"><i style="width:${Math.round(done/L.length*100)}%"></i></div>
   <p class="small" style="margin:8px 0 0">${dzT==="p"?TX("Waktu dzikir pagi: setelah Subuh hingga matahari meninggi.","Morning adhkar: after Fajr until the sun is high."):TX("Waktu dzikir petang: setelah Ashar hingga Maghrib.","Evening adhkar: after Asr until Maghrib.")}</p></div>
+  ${AUD?`<button class="dzauto" id="dzAutoBtn"></button><p class="small" style="margin:6px 4px 0">${TX("Cocok saat menyetir atau beraktivitas: bacaan diputar berurutan sesuai jumlahnya dan dihitung otomatis. Mau menghitung sendiri? Ketuk tombol di tiap dzikir.","Great while driving or busy: each recitation plays in order the right number of times and is counted for you. Prefer counting yourself? Tap the button on each card.")}</p>`:""}
   <div class="chips" style="margin-top:4px"><button class="fchip ${O.lat?"on":""}" id="dzLat">${TX("Latin","Transliteration")}</button><button class="fchip ${O.tr?"on":""}" id="dzTr">${TX("Arti","Meaning")}</button><button class="fchip ${O.snd?"on":""}" id="dzSnd">${O.snd?"🔊":"🔇"} ${TX("Bunyi ketuk","Tap sound")}</button><button class="fchip" id="dzReset">↺ ${TX("Ulang hitungan","Reset count")}</button></div>
   <div id="dzBody">${L.map((x,i)=>{const c=C[x.k]||0,v=x.a||x[dzT]||{},ok=c>=x.n;
-    return `<div class="dzc ${ok?"ok":""}" id="dz_${x.k}"><div class="qbar"><span class="qnum">${i+1}</span><b class="dzt">${esc(TX(x.t[0],x.t[1]))}</b><span class="dzn">${x.n}×</span>${AUD&&DZ_AUD[x.k]?`<button class="dzplay" data-dzp="${x.k}" aria-label="${TX("Dengar bacaan","Listen")}">▶</button>`:""}</div>
+    return `<div class="dzc ${ok?"ok":""}" id="dz_${x.k}"><div class="qbar"><span class="qnum">${i+1}</span><b class="dzt">${esc(TX(x.t[0],x.t[1]))}</b><span class="dzn">${x.n}×</span>${AUD&&DZ_AUD[x.k]?`<button class="dzplay" data-dzp="${x.k}" aria-label="${TX("Dengar bacaan","Listen")}">${DZI.pl}</button>`:""}</div>
     <div class="qar" data-ar="${x.k}">${v.ar?esc(v.ar):`<span class="small" style="direction:ltr">${TX("Memuat…","Loading…")}</span>`}</div>
     ${O.lat&&v.la?`<p class="dzla">${esc(v.la)}</p>`:""}
     ${O.tr?`<p class="qtr" data-tr="${x.k}">${v.id?esc(UIL==="en"?v.en:v.id):""}</p>`:""}
@@ -2860,14 +2892,14 @@ function dzlist(){qFont();const O=dzLoad(),h=new Date().getHours();dzT=dzT||(h>=
     <button class="dzbtn" data-dz="${x.k}">${ok?"✓ "+TX("Selesai","Done"):`${TX("Ketuk untuk menghitung","Tap to count")} · <b>${c}/${x.n}</b>`}</button></div>`;}).join("")}</div>
   <p class="small" style="margin-top:14px">${TX("Bacaan dari Al-Qur'an dan Hisnul Muslim. Hitungan direset otomatis setiap hari.","From the Qur'an and Hisn al-Muslim. Counts reset automatically every day.")}${AUD?TX(" Suara bacaan: Hisnul Muslim (hisnmuslim.com) & Syaikh Mishary Alafasy."," Audio: Hisn al-Muslim (hisnmuslim.com) & Sheikh Mishary Alafasy."):""}</p></div>`;
   $("#dzB").onclick=()=>{dzStop();go("shelf");};
-  app.querySelectorAll("[data-dt]").forEach(b=>b.onclick=()=>{dzT=b.dataset.dt;dzlist();});
-  app.querySelectorAll("[data-dzp]").forEach(b=>b.onclick=()=>dzPlay(b.dataset.dzp,b));
+  app.querySelectorAll("[data-dt]").forEach(b=>b.onclick=()=>{dzStop();dzT=b.dataset.dt;dzlist();});
+  app.querySelectorAll("[data-dzp]").forEach(b=>b.onclick=()=>dzPlay(b.dataset.dzp));const ab=$("#dzAutoBtn");if(ab)ab.onclick=dzAutoGo;dzBtns();dzMP();
   $("#dzSnd").onclick=()=>{const o=dzLoad();o.snd=!o.snd;dzSave(o);const b=$("#dzSnd");b.classList.toggle("on",o.snd);b.innerHTML=(o.snd?"🔊":"🔇")+" "+TX("Bunyi ketuk","Tap sound");if(o.snd)dzTick(false);};
   $("#dzLat").onclick=()=>{const o=dzLoad();o.lat=!o.lat;dzSave(o);const y=document.getElementById("app").scrollTop;dzlist();document.getElementById("app").scrollTop=y;};
   $("#dzTr").onclick=()=>{const o=dzLoad();o.tr=!o.tr;dzSave(o);const y=document.getElementById("app").scrollTop;dzlist();document.getElementById("app").scrollTop=y;};
   $("#dzReset").onclick=()=>confirmBox(TX("Ulang hitungan?","Reset the count?"),TX("Hitungan dzikir "+(dzT==="p"?"pagi":"petang")+" hari ini akan dikosongkan.","Today's "+(dzT==="p"?"morning":"evening")+" counts will be cleared."),()=>{const o=dzLoad();(o.d[day]=o.d[day]||{p:{},m:{}})[dzT]={};dzSave(o);dzlist();},TX("Ulang","Reset"));
   app.querySelectorAll("[data-dz]").forEach(b=>b.onclick=()=>{const k=b.dataset.dz,x=DZ.find(y=>y.k===k),o=dzLoad(),D=(o.d[day]=o.d[day]||{p:{},m:{}})[dzT];
-    if((D[k]||0)>=x.n)return;D[k]=(D[k]||0)+1;dzSave(o);if(o.snd)dzTick(D[k]>=x.n);try{navigator.vibrate&&navigator.vibrate(D[k]>=x.n?[30,60,30]:15);}catch(e){}
+    if((D[k]||0)>=x.n)return;D[k]=(D[k]||0)+1;dzSave(o);if(o.snd&&!dzQuiet)dzTick(D[k]>=x.n);try{navigator.vibrate&&navigator.vibrate(D[k]>=x.n?[30,60,30]:15);}catch(e){}
     const ok=D[k]>=x.n;b.innerHTML=ok?"✓ "+TX("Selesai","Done"):`${TX("Ketuk untuk menghitung","Tap to count")} · <b>${D[k]}/${x.n}</b>`;
     if(ok){$("#dz_"+k).classList.add("ok");const dn=L.filter(y=>(D[y.k]||0)>=y.n).length;app.querySelector(".dzprog .small").textContent=dn+"/"+L.length;app.querySelector(".dzprog i").style.width=Math.round(dn/L.length*100)+"%";
       if(dn===L.length){app.querySelector(".dzprog b").textContent=TX("MasyaAllah, selesai hari ini 🤍","MasyaAllah, all done today 🤍");toast(TX("MasyaAllah, dzikir "+(dzT==="p"?"pagi":"petang")+" selesai 🤍","MasyaAllah, "+(dzT==="p"?"morning":"evening")+" adhkar complete 🤍"));}
@@ -3608,7 +3640,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=111;
+const APP_VERSION=112;
 (function(){
   let shown=false;
   async function check(){
