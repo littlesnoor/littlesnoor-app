@@ -420,6 +420,11 @@ body.fwopen nav{display:none!important}
 .qnc button{flex:none;width:18px;height:18px;margin-top:2px;border-radius:5px;border:2px solid currentColor;background:rgba(255,255,255,.6);color:#fff;font:800 12px/1 system-ui;display:grid;place-items:center;padding:0;cursor:pointer}
 .qnc.ok button{background:#2F7A4A;border-color:#2F7A4A;color:#fff}.qnc.ok span{text-decoration:line-through;opacity:.55}
 .qnfmt{display:flex;gap:6px;margin-bottom:6px}.qnfmt button{border:0;background:rgba(255,255,255,.65);color:inherit;border-radius:10px;padding:6px 10px;font:600 12.5px Poppins,system-ui;cursor:pointer}
+#qnLock{position:fixed;inset:0;z-index:72;background:rgba(40,34,44,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.qnlk{width:min(380px,100%);background:#FFFBEA;border-radius:26px;padding:22px 20px 16px;text-align:center;font-family:Poppins,system-ui;box-shadow:0 18px 40px rgba(0,0,0,.25);animation:qnup .22s ease-out}
+.qnlkic{font-size:40px;margin:12px 0 2px}.qnlk b{display:block;font-size:19px;color:#5a4a0c}.qnlk p{margin:8px 0 0;font-size:13.5px;color:#5c5340;line-height:1.55}.qnlk .qnsm{font-size:13px;color:#7A6410;font-weight:600}
+.qnlk .qngo{display:block;margin-top:14px;padding:12px}.qnlater{margin-top:8px;border:0;background:none;color:#8a7a4a;font:600 13.5px Poppins,system-ui;padding:8px;cursor:pointer}
+.qntag{display:inline-block;background:#FFF1A8;color:#7A6410;border-radius:99px;padding:4px 10px;font:600 11.5px Poppins,system-ui}.qngo{display:inline-block;margin-top:10px;background:#7A6410;color:#fff;border-radius:99px;padding:9px 16px;font:600 13px Poppins,system-ui;text-decoration:none}
 #qnPins{position:fixed;inset:0;z-index:54;pointer-events:none}
 .qnpin{position:absolute;pointer-events:auto;width:min(170px,44vw);max-height:170px;overflow:hidden;padding:20px 12px 12px;border-radius:4px 4px 16px 4px;box-shadow:0 8px 20px rgba(0,0,0,.18);font:500 13px/1.45 Poppins,system-ui;touch-action:none;transform:rotate(-1.5deg);cursor:grab}.qnpin.qnmv{transform:rotate(1deg) scale(1.05);cursor:grabbing}
 .qnpin:before{content:"";position:absolute;top:-6px;left:50%;width:46px;height:16px;margin-left:-23px;background:rgba(255,255,255,.55);transform:rotate(-3deg)}
@@ -3219,7 +3224,18 @@ var QNKEY="quicknote.v1",QN_COL=[["#FFF1A8","#7A6410"],["#FFD6E0","#8A3550"],["#
 var qnOpenId=null,qnSaveT=null;
 /* Catatan Cepat hanya untuk user yang punya minimal 2 produk (Planner ID/EN dihitung satu) */
 function qnOwnedCount(){const o=((acc()||{}).owned)||[];return [["mulai-lagi-id"],["catatan-majelis-id"],["planner-2027-id","planner-2027-en"],["cukup-id"],["catat-usaha-id"]].filter(g=>g.some(id=>o.includes(id))).length;}
-function qnOn(){const A=acc();if(!A)return false;if(["littlesnoor@gmail.com"].includes((A.email||"").toLowerCase()))return true;return QN_LIVE&&qnOwnedCount()>=2;}
+/* Pemilik 1 produk tetap melihat tombol 📝, tapi saat diketuk muncul pop-up: terbuka setelah punya 2 produk */
+function qnLocked(){const old=document.getElementById("qnLock");if(old)old.remove();const e=document.createElement("div");e.id="qnLock";
+  e.innerHTML=`<div class="qnlk"><span class="qntag">🎁 ${TX("Bonus pemilik 2 produk","Bonus for 2+ products")}</span>
+  <div class="qnlkic">📝🔒</div><b>${TX("Catatan Cepat","Quick Notes")}</b>
+  <p>${TX("Catat apa pun yang terlintas dari layar mana saja: pakai poin, nomor, atau daftar centang, lalu sematkan supaya catatannya mengambang di layar.","Jot down anything from any screen, with bullets, numbers or checklists, and pin notes so they float on screen.")}</p>
+  <p class="qnsm">${TX("Fitur ini otomatis terbuka setelah kamu punya 2 produk littlesnoor atau lebih.","This unlocks automatically once you own 2 or more littlesnoor products.")}</p>
+  <a class="qngo" href="https://littlesnoor.com/" target="_blank" rel="noopener">${TX("Lihat produk lainnya","See other products")} ›</a>
+  <button class="qnlater" id="qnLockX">${TX("Nanti saja","Maybe later")}</button></div>`;
+  document.body.appendChild(e);e.onclick=v=>{if(v.target===e)e.remove();};e.querySelector("#qnLockX").onclick=()=>e.remove();}
+const qnAdm=()=>["littlesnoor@gmail.com"].includes(((acc()||{}).email||"").toLowerCase());
+function qnOn(){return !!acc()&&(QN_LIVE||qnAdm());}
+function qnUnlocked(){return qnOn()&&(qnAdm()||qnOwnedCount()>=2);}
 function qnLoad(){let o=null;try{o=JSON.parse(lsGet(QNKEY)||"null");}catch(e){}o=Object.assign({n:[]},o||{});if(!Array.isArray(o.n))o.n=[];return o;}
 function qnSave(o){lsSet(QNKEY,JSON.stringify(o));}
 function qnClamp(v,a,b){return Math.max(a,Math.min(b,v));}
@@ -3264,7 +3280,7 @@ function qnMount(){let f=document.getElementById("qnFab");
   qnPins();}
 /* note yang disematkan mengambang di layar */
 function qnPins(){let L=document.getElementById("qnPins");const o=qnLoad(),P=o.n.filter(n=>n.pin);
-  if(!qnOn()||!P.length||document.getElementById("qnBoard")){if(L)L.remove();return;}
+  if(!qnUnlocked()||!P.length||document.getElementById("qnBoard")){if(L)L.remove();return;}
   if(!L){L=document.createElement("div");L.id="qnPins";document.body.appendChild(L);}
   L.innerHTML=P.map((n,i)=>{const c=QN_COL[n.c||0]||QN_COL[0],x=n.x!=null?n.x:0.06+(i%2)*0.48,y=n.y!=null?n.y:0.14+Math.floor(i/2)*0.2;
     return `<div class="qnpin" data-qp="${n.id}" style="left:${(x*100).toFixed(2)}%;top:${(y*100).toFixed(2)}%;background:${c[0]};color:${c[1]}"><button data-nodrag data-qx="${n.id}" aria-label="${TX("Lepas sematan","Unpin")}">×</button><div class="qnpt">${qnRender(n.t,n.id)}</div></div>`;}).join("");
@@ -3275,7 +3291,7 @@ function qnPins(){let L=document.getElementById("qnPins");const o=qnLoad(),P=o.n
   L.querySelectorAll("[data-qck]").forEach(b=>b.onclick=e=>{e.stopPropagation();qnToggleCheck(b.dataset.qck);qnPins();});
   L.querySelectorAll("[data-qx]").forEach(b=>b.onclick=e=>{e.stopPropagation();const o=qnLoad(),n=o.n.find(z=>z.id===b.dataset.qx);if(n){n.pin=false;qnSave(o);}qnPins();});}
 function qnClose(){const b=document.getElementById("qnBoard");if(b)b.remove();qnOpenId=null;const f=document.getElementById("qnFab");if(f)f.style.display="";qnPins();}
-function qnBoard(){let B=document.getElementById("qnBoard");if(!B){B=document.createElement("div");B.id="qnBoard";document.body.appendChild(B);}
+function qnBoard(){if(!qnUnlocked()){qnLocked();return;}let B=document.getElementById("qnBoard");if(!B){B=document.createElement("div");B.id="qnBoard";document.body.appendChild(B);}
   const f=document.getElementById("qnFab");if(f)f.style.display="none";const pl=document.getElementById("qnPins");if(pl)pl.remove();
   const o=qnLoad();
   B.innerHTML=`<div class="qnsheet"><div class="qnhd"><b>📝 ${TX("Catatan Cepat","Quick Notes")}</b><button class="qnclose" id="qnX" aria-label="${TX("Tutup","Close")}">×</button></div>
@@ -3781,7 +3797,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=121;
+const APP_VERSION=122;
 (function(){
   let shown=false;
   async function check(){
