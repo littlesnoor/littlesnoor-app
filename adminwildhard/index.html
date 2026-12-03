@@ -359,11 +359,12 @@ function draw(r){
   }
   h+=`</div></div><div class="sec" data-sec="beli"><h2>👥 Pembeli</h2>
    <input type="search" id="q" placeholder="Cari email..." value="${esc(Q)}">
+   <button class="light" id="chEm" style="width:100%;margin-top:8px">✏️ Ganti email pembeli</button>
    <div class="chips">${[["semua","Semua"],["aktif","Aktif 7 hari"],["diam","Tidak aktif > 14 hari"],["belum","Belum pernah dipakai"]].map(([k,l])=>`<button class="chip ${FILTER===k?"on":""}" data-f="${k}">${l}</button>`).join("")}</div>
    <div id="list"></div>
    <p class="note">"Sudah login" = sudah masuk dengan kode email (sejak versi 61). Pembeli yang hanya memakai cara masuk lama tercatat dari jumlah perangkat, tapi progresnya baru terlihat setelah mereka masuk dengan kode. Saku tidak dihitung karena tidak menyimpan progres.</p></div>`;
   $("#out").innerHTML=h;document.querySelectorAll(".tabb").forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;try{localStorage.setItem("adm.tab",TAB)}catch(e){}applyTab();window.scrollTo({top:0,behavior:"smooth"});});applyTab();
-  $("#q").oninput=e=>{Q=e.target.value.trim().toLowerCase();list();};
+  $("#q").oninput=e=>{Q=e.target.value.trim().toLowerCase();list();};$("#chEm").onclick=()=>changeEmail("");
   document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{FILTER=b.dataset.f;document.querySelectorAll("[data-f]").forEach(x=>x.classList.toggle("on",x===b));list();});
   list();
 }
@@ -378,11 +379,40 @@ function list(){
     const ps=P.filter(p=>(u.owned||[]).includes(p.id)).map(p=>{const g=u.progres&&u.progres[p.k];
       return g?`<span class="p" style="--c:${p.c}">${p.name}: ${esc(p.lab(g.n))}</span>`:`<span class="p off">${p.name}: belum dibuka</span>`;}).join("");
     const saku=(u.owned||[]).includes("saku")?`<span class="p off">Saku</span>`:"";
-    return `<div class="user"><div class="urow"><div><span class="dot" style="background:${col}"></span><span class="em">${esc(u.email)}</span><button class="copy" data-cp="${esc(u.email)}">salin</button></div>
+    return `<div class="user"><div class="urow"><div><span class="dot" style="background:${col}"></span><span class="em">${esc(u.email)}</span><button class="copy" data-cp="${esc(u.email)}">salin</button><button class="copy" data-ce="${esc(u.email)}">✏️ ganti</button></div>
       <div class="when">aktif ${agoTxt(u.aktif_terakhir)}<br>${u.akun?"login "+agoTxt(u.login_terakhir):(u.perangkat?"login cara lama":"belum login")}</div></div>
       <div class="ps">${ps}${saku}${appBtn(u.email,"Pesan dari littlesnoor","Assalamu'alaikum 🤍\n\n","pesan")}</div></div>`;}).join(""):`<p class="sub">Tidak ada pembeli di filter ini.</p>`;
   document.querySelectorAll("[data-cp]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent="tersalin ✓";}catch(e){}});
+  document.querySelectorAll("[data-ce]").forEach(b=>b.onclick=()=>changeEmail(b.dataset.ce));
 }
+/* ===== Ganti email pembeli (salah ketik saat checkout) ===== */
+const pnm=id=>((DATA&&DATA.products||[]).find(p=>p.id===id)||{}).name||id;
+function changeEmail(old){const o=document.createElement("div");o.className="ov";
+  const known=(DATA&&DATA.users||[]).map(u=>u.email);
+  o.innerHTML=`<div class="box"><b style="font-size:16px">✏️ Ganti email pembeli</b>
+  <p class="sub" style="margin:2px 0 10px">Untuk pembeli yang salah ketik email saat checkout. Semua produknya pindah ke email yang benar, lalu dia bisa masuk ke aplikasi pakai email itu.</p>
+  <label class="sub">Email lama (yang salah)</label><input id="eo" list="eol" value="${esc(old)}" placeholder="email yang tercatat di Lynk" autocapitalize="off" autocomplete="off"><datalist id="eol">${known.map(e=>`<option value="${esc(e)}">`).join("")}</datalist>
+  <label class="sub" style="margin-top:8px;display:block">Email baru (yang benar)</label><input id="en" type="email" placeholder="email yang mau dipakai login" autocapitalize="off" autocomplete="off">
+  <p class="sub" id="eh" style="margin:8px 0 0;min-height:1em"></p>
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="light" id="ex" style="flex:1">Batal</button><button id="es" style="flex:2">Ganti email</button></div></div>`;
+  document.body.appendChild(o);o.querySelector("#ex").onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove();};
+  const eo=o.querySelector("#eo"),en=o.querySelector("#en"),eh=o.querySelector("#eh"),es=o.querySelector("#es");(old?en:eo).focus();
+  const info=()=>{const a=eo.value.trim().toLowerCase(),u=(DATA&&DATA.users||[]).find(x=>x.email===a);eh.textContent=a?(u?"Produk: "+(u.owned||[]).map(pnm).join(", "):"⚠️ Email ini tidak ada di daftar pembeli."):"";};eo.oninput=info;info();
+  let confirm=false;
+  es.onclick=async()=>{const a=eo.value.trim().toLowerCase(),b=en.value.trim().toLowerCase();
+    if(!a||!b){eh.textContent="Isi kedua email dulu.";return;}
+    if(a===b){eh.textContent="Email lama dan baru masih sama.";return;}
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b)){eh.textContent="Email baru belum benar formatnya.";return;}
+    if(!confirm){confirm=true;eh.innerHTML=`Pindahkan semua produk dari <b>${esc(a)}</b> ke <b>${esc(b)}</b>? Ketuk sekali lagi untuk yakin.`;es.textContent="Ya, ganti sekarang";return;}
+    es.disabled=true;es.textContent="Mengganti...";
+    try{const t=await token();const r=await fetch(CONFIG.url+"/rest/v1/rpc/admin_change_email",{method:"POST",headers:{"Content-Type":"application/json",apikey:CONFIG.key,Authorization:"Bearer "+t},body:JSON.stringify({p_old:a,p_new:b})});
+      if(r.status===404){eh.innerHTML="Fitur ini belum dipasang. Jalankan <code>supabase/12-ganti-email-pembeli.sql</code> di Supabase → SQL Editor.";es.disabled=false;es.textContent="Ganti email";confirm=false;return;}
+      const j=await r.json();
+      if(!j.ok){eh.textContent={not_found:"Email lama tidak ditemukan di daftar pembeli.",invalid:"Email baru belum benar formatnya.",same:"Email lama dan baru masih sama.",not_admin:"Akun ini bukan admin."}[j.reason]||"Gagal mengganti email.";es.disabled=false;es.textContent="Ganti email";confirm=false;return;}
+      o.querySelector(".box").innerHTML=`<p style="font-size:40px;margin:0;text-align:center">✅</p><p style="text-align:center"><b>Email sudah diganti</b><br><span class="sub">${esc(j.old)} → ${esc(j.new)}<br>Produk: ${esc((j.products||[]).map(pnm).join(", "))}</span></p>
+      <p class="sub" style="text-align:center">Minta pembeli membuka app.littlesnoor.com lalu masuk dengan <b>${esc(j.new)}</b>. Kode akan dikirim ke email itu.</p><button id="ok2" style="width:100%">Selesai</button>`;
+      o.querySelector("#ok2").onclick=()=>{o.remove();load();};}
+    catch(e){eh.textContent="Gagal terhubung. Coba lagi.";es.disabled=false;es.textContent="Ganti email";confirm=false;}};}
 $("#rf").onclick=load;$("#lo").onclick=logout;
 load();
 </script>
