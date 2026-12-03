@@ -1,9 +1,9 @@
 {
- "v": 124,
+ "v": 125,
  "notes": [
-  "Perbaikan kecil"
+  "Perbaikan: judul kolom di formulir (misalnya Nama produk, Harga jual) tidak berkedip lagi"
  ],
  "notes_en": [
-  "Small fixes"
+  "Fix: form field labels (e.g. product name, price) no longer flicker"
  ]
 }
