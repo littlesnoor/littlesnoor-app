@@ -2935,7 +2935,7 @@ const DZ=[
   a:{ar:"أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ",la:"Astaghfirullaaha wa atuubu ilaih.",id:"Aku memohon ampun kepada Allah dan bertaubat kepada-Nya.",en:"I seek Allah's forgiveness and turn to Him in repentance."}}
 ];
 /* Suara bacaan: dzikir dari Hisnul Muslim (hisnmuslim.com), surah dari Syaikh Mishary Alafasy (mp3quran.net). */
-const DZ_AUD_LIVE=false; /* false = tombol ▶ hanya untuk admin sampai suaranya dicek */
+const DZ_AUD_LIVE=true; /* false = tombol ▶ hanya untuk admin sampai suaranya dicek */
 const DZ_HM="https://www.hisnmuslim.com/audio/ar/",DZ_AFS="https://server8.mp3quran.net/afs/";
 const DZ_AUD={kursi:DZ_HM+"75.mp3",ikhlas:DZ_AFS+"112.mp3",falaq:DZ_AFS+"113.mp3",nas:DZ_AFS+"114.mp3",mulk:{p:DZ_HM+"77.mp3"},bika:{p:DZ_HM+"78.mp3"},sayyid:DZ_HM+"79.mp3",afini:DZ_HM+"82.mp3",hasbi:DZ_HM+"83.mp3",bismi:DZ_HM+"86.mp3",radhitu:DZ_HM+"87.mp3",hayyu:DZ_HM+"88.mp3",adada:DZ_HM+"94.mp3",kalimat:DZ_HM+"97.mp3",tahlil:DZ_HM+"92.mp3",subhan:DZ_HM+"91.mp3",istighfar:DZ_HM+"96.mp3"};
 const DZI={pl:'<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',pa:'<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>',nx:'<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M5 6v12l9-6zM14 6v12l0 0 0 0z"/><path d="M13 6v12l8-6z"/></svg>',st:'<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>'};
@@ -3884,7 +3884,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=126;
+const APP_VERSION=127;
 (function(){
   let shown=false;
   async function check(){
