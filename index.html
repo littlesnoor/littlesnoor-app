@@ -1870,7 +1870,7 @@ function plDaySheet(m,d){const M=plLoad(),mk=String(m),k=dkey(PLT.year,m,d),ev=p
 const CKID="cukup-id", CKCKEY="littlesnoor.content."+CKID, CKKEY="cukup.v1";
 let CKT=null, CK=null, ckMon=null, ckCat="", ckGoalOpen=null;
 function ckLoad(){if(CK)return CK;try{CK=JSON.parse(lsGet(CKKEY)||"null");}catch(e){}
-  CK=Object.assign({tx:[],wal:null,bud:{},goals:[],bills:[],paid:{},refl:{},rem:{},xcat:{out:[],in:[]}},CK||{});
+  CK=Object.assign({tx:[],wal:null,bud:{},goals:[],bills:[],paid:{},refl:{},rem:{},xcat:{out:[],in:[]},items:{}},CK||{});
   if(!CK.wal)CK.wal=CKT.wal.map(([id,e,n])=>({id,e,n,init:0}));return CK;}
 function ckSave(){if(CK)lsSet(CKKEY,JSON.stringify(CK));}
 let ckT;function ckFlash(){const e=$("#sv");if(e)e.textContent="Menyimpan...";clearTimeout(ckT);ckT=setTimeout(()=>{ckSave();if($("#sv"))$("#sv").textContent="Tersimpan otomatis ✓";},400);}
@@ -1897,11 +1897,20 @@ function ckTxRow(x){const c=ckCatOf(x.t,x.cat),w=ckWalOf(x.wal);return `<button 
 function parseAmt(s){return +(String(s).replace(/[^\d]/g,""))||0;}
 function amtInput(id,val,ph="0"){return `<div class="amtw"><span>Rp</span><input type="text" inputmode="numeric" id="${id}" value="${val?(+val).toLocaleString("id-ID"):""}" placeholder="${ph}"></div>`;}
 function bindAmt(el,cb){el.oninput=()=>{const n=parseAmt(el.value);el.value=n?n.toLocaleString("id-ID"):"";cb&&cb(n);};}
+/* ----- scan pengeluaran (Cukup & Catat Usaha): barcode / tulisan kemasan, aplikasi ingat nama-harga-kategori ----- */
+function xScanRow(){return `<div class="row" style="margin:12px 0 2px"><button class="btn light" id="xsT" style="padding:11px 8px;font-size:13.5px">🔤 Scan kemasan</button><button class="btn light" id="xsB" style="padding:11px 8px;font-size:13.5px">▮▮ Scan barcode</button></div>`;}
+function xScanBind(e,mem,fill,prodOf){const B=e.querySelector("#xsB"),T=e.querySelector("#xsT");if(!B)return;
+  B.onclick=()=>cuScan(code=>{const k="b:"+code,m=mem[k]||(prodOf&&prodOf(code));
+    if(m){fill(m,k);toast("✓ "+m.n);}else{toast("Mencari nama produk…");cuLookup(code).then(n=>{fill({n:n||""},k);toast(n?"✓ "+n:"Produk belum dikenal. Ketik namanya di catatan, nanti aplikasi ingat 🌿");});}return false;});
+  T.onclick=()=>cuScanText(null,{learn:sel=>{const n=sel.join(" ").replace(/(^|\s)(\S)/g,(a,b,c)=>b+c.toUpperCase()).slice(0,60),k="n:"+cuNorm(n);fill(Object.assign({},mem[k]||{},{n}),k);}});}
+function xRemember(mem,key,o){if(!key||!o.n)return;o.t=Date.now();mem[key]=o;mem["n:"+cuNorm(o.n)]=o;
+  const ks=Object.keys(mem);if(ks.length>400)ks.sort((a,b)=>(mem[a].t||0)-(mem[b].t||0)).slice(0,ks.length-400).forEach(k=>delete mem[k]);}
 /* ----- sheet catat ----- */
-function ckEntry(tx,preset){const M=ckLoad();const ed=!!tx;let t=tx?tx.t:(preset&&preset.t)||"out",amt=tx?String(tx.amt):(preset&&preset.amt?String(preset.amt):""),cat=tx?tx.cat:(preset&&preset.cat)||"",wal=tx?tx.wal:(M.lastWal||M.wal[0].id),d=tx?tx.d:today(),note=tx?tx.note:((preset&&preset.note)||"");
+function ckEntry(tx,preset){const M=ckLoad();const ed=!!tx;let t=tx?tx.t:(preset&&preset.t)||"out",amt=tx?String(tx.amt):(preset&&preset.amt?String(preset.amt):""),cat=tx?tx.cat:(preset&&preset.cat)||"",wal=tx?tx.wal:(M.lastWal||M.wal[0].id),d=tx?tx.d:today(),note=tx?tx.note:((preset&&preset.note)||"");let scanKey=null;
   const e=document.createElement("div");e.className="modal";
   const draw=()=>{const cats=ckCats(t);if(!cats.find(c=>c[0]===cat))cat="";
     e.innerHTML=`<div class="sheet ckent"><div class="seg ckseg">${[["in","＋ Pemasukan"],["out","－ Pengeluaran"]].map(([k,l])=>`<button class="${k} ${t===k?"on":""}" data-t="${k}">${l}</button>`).join("")}</div>
+    ${t==="out"&&!ed?xScanRow():""}
     <div class="amtbig ${t}">Rp ${amt?(+amt).toLocaleString("id-ID"):"0"}</div>
     <div class="kp">${["1","2","3","4","5","6","7","8","9","000","0","⌫"].map(k=>`<button data-k="${k}">${k}</button>`).join("")}</div>
     <label class="kl">Kategori</label><div class="cgr">${cats.map(c=>`<button class="cc ${cat===c[0]?"on":""}" data-c="${c[0]}"><span>${c[1]}</span><small>${esc(c[2])}</small></button>`).join("")}</div>
@@ -1911,11 +1920,12 @@ function ckEntry(tx,preset){const M=ckLoad();const ed=!!tx;let t=tx?tx.t:(preset
     ${ed?`<button class="btn ghost" id="edl" style="margin-top:8px">Hapus</button>`:`<button class="btn ghost" id="ex" style="margin-top:8px">Batal</button>`}</div>`;
     const keepNote=()=>{note=e.querySelector("#en").value;d=e.querySelector("#ed").value||d;};
     e.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{keepNote();t=b.dataset.t;draw();});
+    xScanBind(e,M.items,(m,k)=>{keepNote();scanKey=k;if(m.n)note=m.n;if(m.amt&&!+amt)amt=String(m.amt);if(m.cat&&ckCats("out").find(c=>c[0]===m.cat))cat=m.cat;draw();});
     e.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==="⌫")amt=amt.slice(0,-1);else if(amt.length<12)amt=(amt+k).replace(/^0+/,"");e.querySelector(".amtbig").textContent="Rp "+(amt?(+amt).toLocaleString("id-ID"):"0");});
     e.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{cat=b.dataset.c;e.querySelectorAll("[data-c]").forEach(x=>x.classList.toggle("on",x.dataset.c===cat));});
     e.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{wal=b.dataset.w;e.querySelectorAll("[data-w]").forEach(x=>x.classList.toggle("on",x.dataset.w===wal));});
     e.querySelector("#es").onclick=()=>{keepNote();const a=+amt||0;if(!a){toast("Isi nominalnya dulu ya");return;}if(!cat){toast("Pilih kategorinya dulu");return;}
-      if(ed)Object.assign(tx,{t,amt:a,cat,wal,d,note});else M.tx.push({id:uid(),t,amt:a,cat,wal,d,note});M.lastWal=wal;ckSave();e.remove();toast(ed?"Diperbarui ✓":"Tercatat ✓ "+(t==="out"?"🌿":"✨"));render();};
+      if(ed)Object.assign(tx,{t,amt:a,cat,wal,d,note});else{M.tx.push({id:uid(),t,amt:a,cat,wal,d,note});if(t==="out"&&scanKey)xRemember(M.items,scanKey,{n:note,amt:a,cat});}M.lastWal=wal;ckSave();e.remove();toast(ed?"Diperbarui ✓":"Tercatat ✓ "+(t==="out"?"🌿":"✨"));render();};
     if(e.querySelector("#ex"))e.querySelector("#ex").onclick=()=>e.remove();
     if(e.querySelector("#edl"))e.querySelector("#edl").onclick=()=>confirmBox("Hapus catatan ini?",rp(tx.amt)+" · "+ckCatOf(tx.t,tx.cat)[2],()=>{M.tx=M.tx.filter(x=>x.id!==tx.id);ckSave();e.remove();render();});};
   draw();document.body.appendChild(e);e.onclick=x=>{if(x.target===e)e.remove();};}
@@ -2087,7 +2097,7 @@ let CU=null, cuOpen=null, cuMon=null, cuCustOpen=null, cuFilt="all", cuDraft=nul
 const CUEXP=[["bahan","🧺","Bahan baku"],["kemasan","📦","Kemasan"],["ops","⚙️","Operasional"],["sewa","🏠","Sewa tempat"],["gaji","👥","Gaji / upah"],["kirim","🛵","Ongkir & transport"],["promo","📣","Promosi"],["alat","🛠️","Alat & perlengkapan"],["lain","✨","Lainnya"]];
 const CUUNIT=["pcs","porsi","box","pack","kg","gram","liter","lusin","paket"];
 function cuLoad(){if(CU)return CU;try{CU=JSON.parse(lsGet(CUKEY)||"null");}catch(e){}
-  CU=Object.assign({shop:{n:"",addr:"",wa:"",foot:"Terima kasih sudah berbelanja 🤍"},prod:[],cust:[],sales:[],exp:[],seq:0},CU||{});
+  CU=Object.assign({shop:{n:"",addr:"",wa:"",foot:"Terima kasih sudah berbelanja 🤍"},prod:[],cust:[],sales:[],exp:[],seq:0,expItems:{}},CU||{});
   if(!cuImgReady)cuImgInit().then(()=>{if(Object.keys(CUIMG).length&&/^cu/.test(view)&&!document.querySelector(".modal")&&document.activeElement.tagName!=="INPUT")render();});return CU;}
 function cuRemCard(){const M=cuLoad(),r=(M.rem||{});return `<div class="card" id="remind"><b style="font-size:15px">⏰ Pengingat mencatat</b><p class="small" style="margin:6px 0 4px">Pilih jam, lalu tambahkan ke kalender HP.</p>
   <input type="time" id="curt" value="${r.d||"20:00"}" style="width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font:600 16px Poppins,system-ui;color:var(--ink);background:#fff;margin-top:8px">
@@ -2149,17 +2159,21 @@ function cuCustSheet(c,cb){const M=cuLoad(),ed=!!c;c=c||{n:"",wa:"",addr:""};
     const o={n,wa:e.querySelector("#cw").value.trim(),addr:e.querySelector("#ca").value.trim()};let id=c.id;
     if(ed)Object.assign(c,o);else{id=uid();M.cust.push(Object.assign({id},o));}cuSave();e.remove();toast("Pelanggan tersimpan ✓");cb?cb(id):render();};
   if(e.querySelector("#cdl"))e.querySelector("#cdl").onclick=()=>confirmBox("Hapus pelanggan ini?","Nota lama tetap tersimpan sebagai pelanggan umum.",()=>{M.cust=M.cust.filter(x=>x.id!==c.id);cuSave();e.remove();cuCustOpen=null;go("cucust");},"Hapus");}
-function cuExpSheet(x){const M=cuLoad(),ed=!!x;let cat=x?x.cat:"bahan";
+function cuExpSheet(x){const M=cuLoad(),ed=!!x;let cat=x?x.cat:"bahan",scanKey=null;
   const e=document.createElement("div");e.className="modal";
   e.innerHTML=`<div class="sheet" style="max-height:88vh;overflow:auto"><h3>${ed?"Ubah pengeluaran":"Catat modal / pengeluaran"}</h3>
+  ${ed?"":xScanRow()}
   ${amtInput("ea",x?x.amt:"")}
   <label class="kl">Untuk apa?</label><div class="cgr">${CUEXP.map(c=>`<button class="cc ${cat===c[0]?"on":""}" data-c="${c[0]}"><span>${c[1]}</span><small>${c[2]}</small></button>`).join("")}</div>
   <div class="row" style="margin-top:10px"><input type="date" id="ed2" value="${x?x.d:today()}" style="flex:1;min-width:0"><input type="text" id="en2" value="${esc(x?x.note:"")}" placeholder="Catatan (opsional)" style="flex:1.4;min-width:0"></div>
   <button class="btn" id="esv" style="margin-top:14px">✓ Simpan</button>${ed?`<button class="btn ghost" id="edl2" style="margin-top:8px">Hapus</button>`:`<button class="btn ghost" id="ex2" style="margin-top:8px">Batal</button>`}</div>`;
   document.body.appendChild(e);bindAmt(e.querySelector("#ea"));e.onclick=z=>{if(z.target===e)e.remove();};if(e.querySelector("#ex2"))e.querySelector("#ex2").onclick=()=>e.remove();
   e.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{cat=b.dataset.c;e.querySelectorAll("[data-c]").forEach(y=>y.classList.toggle("on",y.dataset.c===cat));});
+  xScanBind(e,M.expItems,(m,k)=>{scanKey=k;const A=e.querySelector("#ea");if(m.n)e.querySelector("#en2").value=m.n;if(m.amt&&!parseAmt(A.value))A.value=(+m.amt).toLocaleString("id-ID");
+    if(m.cat&&CUEXP.find(c=>c[0]===m.cat)){cat=m.cat;e.querySelectorAll("[data-c]").forEach(y=>y.classList.toggle("on",y.dataset.c===cat));}},
+    code=>{const p=M.prod.find(y=>(y.code||"")===code);return p?{n:p.n,cat:"bahan"}:null;});
   e.querySelector("#esv").onclick=()=>{const a=parseAmt(e.querySelector("#ea").value);if(!a){toast("Isi nominalnya dulu");return;}const o={amt:a,cat,d:e.querySelector("#ed2").value||today(),note:e.querySelector("#en2").value.trim()};
-    if(ed)Object.assign(x,o);else M.exp.push(Object.assign({id:uid()},o));cuSave();e.remove();toast("Tercatat ✓");render();};
+    if(ed)Object.assign(x,o);else{M.exp.push(Object.assign({id:uid()},o));if(scanKey)xRemember(M.expItems,scanKey,{n:o.note,amt:o.amt,cat:o.cat});}cuSave();e.remove();toast("Tercatat ✓");render();};
   if(e.querySelector("#edl2"))e.querySelector("#edl2").onclick=()=>confirmBox("Hapus catatan ini?",rp(x.amt),()=>{M.exp=M.exp.filter(y=>y.id!==x.id);cuSave();e.remove();render();},"Hapus");}
 function cuPaySheet(s){const due=cuDue(s);const e=document.createElement("div");e.className="modal";
   e.innerHTML=`<div class="sheet"><h3>Catat pembayaran</h3><p class="small">Nota ${cuNo(s)} · sisa ${rp(due)}</p>${amtInput("ya",due)}
@@ -3574,7 +3588,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=109;
+const APP_VERSION=110;
 (function(){
   let shown=false;
   async function check(){

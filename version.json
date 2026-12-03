@@ -1,9 +1,9 @@
 {
- "v": 109,
+ "v": 110,
  "notes": [
-  "Catat Usaha: isi rekening toko di Profil toko, tampil di nota (A6, 58mm & WhatsApp)"
+  "Cukup: catat pengeluaran bisa scan barcode & scan tulisan kemasan. Aplikasi ingat nama, harga & kategori untuk scan berikutnya (juga di Modal & biaya Catat Usaha)"
  ],
  "notes_en": [
-  "Business Notes: add your bank account in Shop profile; it shows on every receipt"
+  "Cukup: scan a barcode or the packaging text when adding an expense; the app remembers name, price and category (also in Catat Usaha costs)"
  ]
 }
