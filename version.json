@@ -1,9 +1,9 @@
 {
- "v": 125,
+ "v": 126,
  "notes": [
-  "Perbaikan: judul kolom di formulir (misalnya Nama produk, Harga jual) tidak berkedip lagi"
+  "Catat Usaha: sekarang bisa membuat barcode sendiri untuk produkmu ✨ Buka Produk, ketuk ✨ Buatkan barcode, lalu 🏷️ Cetak label (kertas A4/stiker atau printer kasir 58mm). Tempel di kemasan, tinggal scan saat buat nota"
  ],
  "notes_en": [
-  "Fix: form field labels (e.g. product name, price) no longer flicker"
+  "Catat Usaha: create your own product barcodes ✨ Open Products, tap ✨ Create barcode, then 🏷️ Print labels (A4/sticker paper or 58mm receipt printer). Stick them on your packaging and scan when making a receipt"
  ]
 }

@@ -2392,7 +2392,7 @@ function cuNotaCanvas(s,fmt){const M=cuLoad(),sh=M.shop,c=cuCust(s.cust),th=fmt=
   return cv;}
 /* ===== Barcode buatan sendiri (Catat Usaha) =====
    Kode EAN-13 berawalan 2 (khusus barang toko, tidak bentrok dengan barcode pabrik). Digambar langsung di aplikasi, tanpa layanan luar. */
-const CU_BC_LIVE=false; /* false = hanya admin (pratinjau) */
+const CU_BC_LIVE=true; /* false = hanya admin (pratinjau) */
 const cuBcOn=()=>CU_BC_LIVE||["littlesnoor@gmail.com"].includes(((acc()||{}).email||"").toLowerCase());
 const EAN_L=["0001101","0011001","0010011","0111101","0100011","0110001","0101111","0111011","0110111","0001011"],
   EAN_G=["0100111","0110011","0011011","0100001","0011101","0111001","0000101","0010001","0001001","0010111"],
@@ -3884,7 +3884,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=125;
+const APP_VERSION=126;
 (function(){
   let shown=false;
   async function check(){
