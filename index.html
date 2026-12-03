@@ -3288,7 +3288,7 @@ function qnBoard(){let B=document.getElementById("qnBoard");if(!B){B=document.cr
 function qnCard(n){const c=QN_COL[n.c||0]||QN_COL[0],ed=n.id===qnOpenId;
   return `<div class="qncard${ed?" ed":""}" data-qn="${n.id}" style="background:${c[0]};color:${c[1]}">
   ${ed?`<div class="qnfmt" data-nodrag><button data-qf="b">• ${TX("Poin","Bullets")}</button><button data-qf="n">1. ${TX("Nomor","Numbers")}</button><button data-qf="c">☑ ${TX("Centang","Checklist")}</button></div>
-   <textarea data-nodrag placeholder="${TX("Tulis catatanmu…","Write your note…")}">${esc(n.t||"")}</textarea>
+   <textarea data-nodrag data-ink="1" placeholder="${TX("Tulis catatanmu…","Write your note…")}">${esc(n.t||"")}</textarea>
    <div class="qntools" data-nodrag>${QN_COL.map((k,i)=>`<button class="qndot${i===(n.c||0)?" on":""}" data-qc="${i}" style="background:${k[0]}" aria-label="${TX("Warna","Colour")} ${i+1}"></button>`).join("")}
    <span style="flex:1"></span><button class="qnic${n.pin?" on":""}" data-qpin title="${TX("Sematkan di layar","Pin on screen")}">📌</button><button class="qnic" data-qdel title="${TX("Hapus","Delete")}">🗑</button><button class="qnic qnok" data-qok>${TX("Selesai","Done")}</button></div>`
   :`${n.pin?'<span class="qnpinmark">📌</span>':""}<div class="qnt">${qnRender(n.t,n.id)}</div>`}</div>`;}
@@ -3779,7 +3779,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=117;
+const APP_VERSION=118;
 (function(){
   let shown=false;
   async function check(){
