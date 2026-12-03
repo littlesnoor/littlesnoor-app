@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="id"><head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#FFF9F3">
 <title>Dashboard · littlesnoor</title>
@@ -59,6 +59,10 @@ input[type=search]{width:100%;border:1.5px solid var(--line);border-radius:14px;
 .ov{position:fixed;inset:0;background:rgba(40,30,40,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .ov .box{background:#fff;border-radius:22px;padding:20px;width:min(520px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.2)}
 .ov input,.ov textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font:500 14px/1.5 Poppins,system-ui;color:var(--ink)}
+/* jangan bisa digeser ke samping / zoom otomatis di iPhone (input minimal 16px) */
+html,body{overflow-x:hidden;max-width:100%;touch-action:pan-y;-webkit-text-size-adjust:100%}
+input,textarea,select{font-size:16px!important}
+.ov .box{max-width:100%}
 </style></head>
 <body><div class="wrap">
 <header><img src="../saku/logo.png" alt="littlesnoor"><div style="display:flex;gap:8px"><a href="../" class="light" style="font:600 13px Poppins,system-ui;border-radius:14px;padding:9px 14px;background:#fff;color:var(--ink);text-decoration:none;box-shadow:0 1px 6px rgba(0,0,0,.06)">‹ Aplikasi</a><button class="light" id="rf">↻ Muat ulang</button><button class="light" id="lo" style="display:none">Keluar</button></div></header>
