@@ -415,7 +415,7 @@ body.fwopen nav{display:none!important}
 .dzc{background:#fff;border-radius:20px;padding:12px 14px 14px;margin-top:10px;box-shadow:0 3px 12px rgba(62,91,74,.06);scroll-margin-top:16px}
 .dzc.ok{background:#F1FAF4;box-shadow:0 0 0 1.5px #BFE3CB}
 .dzt{flex:1;font-size:14px}.dzplay{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:var(--pd,#1F5E70);color:#fff;font:700 13px system-ui;cursor:pointer;display:grid;place-items:center;padding:0}.dzplay.on{background:#2F7A4A}.dzplay.ld{animation:dzpl 1s ease-in-out infinite}@keyframes dzpl{50%{opacity:.45}}
-#qnFab{position:fixed;right:14px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:55;width:52px;height:52px;border-radius:18px;border:0;background:#fff;color:#7A6410;box-shadow:0 6px 18px rgba(60,50,20,.22);display:grid;place-items:center;cursor:pointer;touch-action:none;transform:rotate(-4deg);transition:transform .15s}#qnFab.qnmv{transform:scale(1.08);transition:none}
+#qnFab{position:fixed;right:14px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:9;width:52px;height:52px;border-radius:18px;border:0;background:#fff;color:#7A6410;box-shadow:0 6px 18px rgba(60,50,20,.22);display:grid;place-items:center;cursor:pointer;touch-action:none;transform:rotate(-4deg);transition:transform .15s}#qnFab.qnmv{transform:scale(1.08);transition:none}
 .qnl{display:flex;gap:6px;align-items:flex-start;word-break:break-word}.qnl>span:first-child{flex:none;min-width:12px;font-weight:700}.qngap{height:.6em}
 .qnc button{flex:none;width:18px;height:18px;margin-top:2px;border-radius:5px;border:2px solid currentColor;background:rgba(255,255,255,.6);color:#fff;font:800 12px/1 system-ui;display:grid;place-items:center;padding:0;cursor:pointer}
 .qnc.ok button{background:#2F7A4A;border-color:#2F7A4A;color:#fff}.qnc.ok span{text-decoration:line-through;opacity:.55}
@@ -425,7 +425,10 @@ body.fwopen nav{display:none!important}
 .qnlkic{font-size:40px;margin:12px 0 2px}.qnlk b{display:block;font-size:19px;color:#5a4a0c}.qnlk p{margin:8px 0 0;font-size:13.5px;color:#5c5340;line-height:1.55}.qnlk .qnsm{font-size:13px;color:#7A6410;font-weight:600}
 .qnlk .qngo{display:block;margin-top:14px;padding:12px}.qnlater{margin-top:8px;border:0;background:none;color:#8a7a4a;font:600 13.5px Poppins,system-ui;padding:8px;cursor:pointer}
 .qntag{display:inline-block;background:#FFF1A8;color:#7A6410;border-radius:99px;padding:4px 10px;font:600 11.5px Poppins,system-ui}.qngo{display:inline-block;margin-top:10px;background:#7A6410;color:#fff;border-radius:99px;padding:9px 16px;font:600 13px Poppins,system-ui;text-decoration:none}
-#qnPins{position:fixed;inset:0;z-index:54;pointer-events:none}
+.bcrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.06)}.bcrow:last-child{border-bottom:0}.bcrow .txm small{word-break:break-all}
+.bcq{display:flex;align-items:center;gap:8px}.bcq button{width:32px;height:32px;border-radius:50%;border:0;background:var(--pl,#F3E4DC);font:700 16px system-ui;cursor:pointer}.bcq b{min-width:22px;text-align:center}
+.bcprev{background:#fff;border-radius:12px;padding:10px;border:1px solid rgba(0,0,0,.08)}
+#qnPins{position:fixed;inset:0;z-index:9;pointer-events:none}
 .qnpin{position:absolute;pointer-events:auto;width:min(170px,44vw);max-height:170px;overflow:hidden;padding:20px 12px 12px;border-radius:4px 4px 16px 4px;box-shadow:0 8px 20px rgba(0,0,0,.18);font:500 13px/1.45 Poppins,system-ui;touch-action:none;transform:rotate(-1.5deg);cursor:grab}.qnpin.qnnew2{animation:qnpop .6s ease-out}@keyframes qnpop{0%{transform:scale(.6) rotate(-8deg);opacity:0}60%{transform:scale(1.08) rotate(1deg);opacity:1}}.qnpin.qnmv{transform:rotate(1deg) scale(1.05);cursor:grabbing}
 .qnpin:before{content:"";position:absolute;top:-6px;left:50%;width:46px;height:16px;margin-left:-23px;background:rgba(255,255,255,.55);transform:rotate(-3deg)}
 .qnpin button{position:absolute;top:2px;right:4px;border:0;background:none;color:inherit;font:700 18px system-ui;opacity:.6;padding:2px 6px;cursor:pointer}.qnpt{word-break:break-word}
@@ -2163,12 +2166,14 @@ function cuProdSheet(p,preset,cb){const M=cuLoad(),ed=!!(p&&p.id);p=p||Object.as
   <div class="row"><div style="flex:1"><label class="kl">Harga jual</label>${amtInput("pp",p.price)}</div><div style="flex:1"><label class="kl">Harga modal <small>(opsional)</small></label>${amtInput("pc",p.cost)}</div></div>
   <div class="row"><div style="flex:1"><label class="kl">Satuan</label><select id="pu">${CUUNIT.map(u=>`<option ${u===p.unit?"selected":""}>${u}</option>`).join("")}</select></div>
    <div style="flex:1"><label class="kl">Stok <small>(opsional)</small></label><input type="text" inputmode="numeric" id="ps" value="${p.stock==null?"":p.stock}" placeholder="kosongkan = tidak dihitung"></div></div>
-  <label class="kl">Barcode <small>(opsional)</small></label><div class="row"><input type="text" id="pb" inputmode="numeric" value="${esc(p.code||"")}" placeholder="scan atau ketik kode" style="flex:1;min-width:0"><button class="icon" id="pbS" type="button">📷</button></div><p class="small" id="pbh" style="margin:6px 0 0;min-height:0"></p>
+  <label class="kl">Barcode <small>(opsional)</small></label><div class="row"><input type="text" id="pb" inputmode="numeric" value="${esc(p.code||"")}" placeholder="scan atau ketik kode" style="flex:1;min-width:0"><button class="icon" id="pbS" type="button">📷</button></div>${cuBcOn()?`<button class="mini" id="pbG" type="button" style="margin-top:6px">✨ Buatkan barcode</button><div id="pbV" style="margin-top:8px"></div>`:""}<p class="small" id="pbh" style="margin:6px 0 0;min-height:0"></p>
   <label class="kl">Tulisan di kemasan <small>(opsional, bantu scan nama)</small></label><div class="row"><input type="text" id="pkw" value="${esc(p.keys||"")}" placeholder="misal: indomie goreng rendang" style="flex:1;min-width:0"><button class="icon" id="pkwS" type="button" title="Baca dari kemasan">🔤</button></div><p class="small" style="margin:6px 0 0">Ketuk 🔤 lalu arahkan kamera ke kemasan, aplikasi ikut membaca tulisannya.</p>
   <label class="kl">Kategori <small>(opsional)</small></label><input type="text" id="pk" value="${esc(p.cat||"")}" placeholder="misal: Kue, Minuman" list="pkl"><datalist id="pkl">${[...new Set(M.prod.map(x=>x.cat).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
   <button class="btn" id="psv" style="margin-top:16px">✓ Simpan</button>${ed?`<button class="btn ghost" id="pdl" style="margin-top:8px">Hapus produk</button>`:`<button class="btn ghost" id="px" style="margin-top:8px">Batal</button>`}</div>`;
   document.body.appendChild(e);["#pp","#pc"].forEach(s=>bindAmt(e.querySelector(s)));const pLook=async c=>{const pn=e.querySelector("#pn"),hint=e.querySelector("#pbh");if(!c||pn.value.trim())return;hint.textContent="🔎 Mencari nama produk…";const n=await cuLookup(c);if(n&&!pn.value.trim()){pn.value=n;hint.textContent="✓ Nama terisi otomatis dari Open Food Facts. Cek & ubah kalau perlu.";}else hint.textContent=n?"":"Nama produk tidak ditemukan, ketik manual ya.";};
-  e.querySelector("#pbS").onclick=()=>cuScan(c=>{e.querySelector("#pb").value=c;pLook(c);});e.querySelector("#pb").onchange=()=>pLook(e.querySelector("#pb").value.trim());
+  const pbV=()=>{const v=e.querySelector("#pbV");if(!v)return;const c=e.querySelector("#pb").value.trim();v.innerHTML=eanOk(c)?`<div class="bcprev">${eanSVG(c)}</div>`:"";const g=e.querySelector("#pbG");if(g)g.classList.toggle("hidden",!!c);};
+  e.querySelector("#pbS").onclick=()=>cuScan(c=>{e.querySelector("#pb").value=c;pLook(c);pbV();});e.querySelector("#pb").onchange=()=>{pLook(e.querySelector("#pb").value.trim());pbV();};e.querySelector("#pb").oninput=pbV;
+  if(e.querySelector("#pbG"))e.querySelector("#pbG").onclick=()=>{const c=eanNew();if(!c)return;e.querySelector("#pb").value=c;pbV();e.querySelector("#pbh").textContent="✓ Barcode dibuat. Simpan produk, lalu cetak labelnya dari halaman Produk.";};pbV();
   if(preset&&preset.code&&!ed)pLook(preset.code);e.onclick=x=>{if(x.target===e)e.remove();};
   const phR=()=>{e.querySelector("#phT").innerHTML=img?`<span class="pth" style="background-image:url(${img})"></span>`:`<span class="pth">📷</span>`;e.querySelector("#phD").classList.toggle("hidden",!img);};phR();
   e.querySelector("#phB").onclick=()=>e.querySelector("#phF").click();e.querySelector("#phT").onclick=()=>e.querySelector("#phF").click();
@@ -2385,6 +2390,86 @@ function cuNotaCanvas(s,fmt){const M=cuLoad(),sh=M.shop,c=cuCust(s.cust),th=fmt=
   else{y=1748-150;hr();y+=70;T(ft,13,500,PL,"center");y+=46;T("dibuat dengan Catat Usaha · littlesnoor",10,400,MU,"center");}
   if(th){const o=document.createElement("canvas");o.width=W;o.height=Math.ceil(y);o.getContext("2d").drawImage(cv,0,0);return o;}
   return cv;}
+/* ===== Barcode buatan sendiri (Catat Usaha) =====
+   Kode EAN-13 berawalan 2 (khusus barang toko, tidak bentrok dengan barcode pabrik). Digambar langsung di aplikasi, tanpa layanan luar. */
+const CU_BC_LIVE=false; /* false = hanya admin (pratinjau) */
+const cuBcOn=()=>CU_BC_LIVE||["littlesnoor@gmail.com"].includes(((acc()||{}).email||"").toLowerCase());
+const EAN_L=["0001101","0011001","0010011","0111101","0100011","0110001","0101111","0111011","0110111","0001011"],
+  EAN_G=["0100111","0110011","0011011","0100001","0011101","0111001","0000101","0010001","0001001","0010111"],
+  EAN_R=["1110010","1100110","1101100","1000010","1011100","1001110","1010000","1000100","1001000","1110100"],
+  EAN_P=["LLLLLL","LLGLGG","LLGGLG","LLGGGL","LGLLGG","LGGLLG","LGGGLL","LGLGLG","LGLGGL","LGGLGL"];
+function eanCheck(d12){let s=0;for(let i=0;i<12;i++)s+=(+d12[i])*(i%2?3:1);return String((10-s%10)%10);}
+const eanOk=c=>/^\d{13}$/.test(c||"")&&eanCheck(c.slice(0,12))===c[12];
+function eanNew(){const M=cuLoad(),used=new Set(M.prod.map(p=>p.code));for(let t=0;t<50;t++){let d="2"+String(Math.floor(Math.random()*10));
+    for(let i=0;i<10;i++)d+=Math.floor(Math.random()*10);const c=d+eanCheck(d);if(!used.has(c))return c;}return null;}
+function eanBits(c){const p=EAN_P[+c[0]];let b="101";for(let i=1;i<=6;i++)b+=(p[i-1]==="L"?EAN_L:EAN_G)[+c[i]];b+="01010";for(let i=7;i<=12;i++)b+=EAN_R[+c[i]];return b+"101";}
+/* gambar EAN-13 di ctx: x,y kiri-atas area batang, m = lebar 1 modul (px), h = tinggi batang */
+function eanDraw(ctx,c,x,y,m,h){const b=eanBits(c),guard=i=>i<3||(i>=45&&i<50)||i>=92,fs=Math.round(m*9);
+  ctx.fillStyle="#000";for(let i=0;i<95;i++)if(b[i]==="1")ctx.fillRect(x+i*m,y,m,h+(guard(i)?fs*0.55:0));
+  ctx.font=`600 ${fs}px "Courier New",monospace`;ctx.textAlign="center";ctx.textBaseline="top";const ty=y+h+fs*0.12;
+  ctx.fillText(c[0],x-m*6,ty);for(let i=0;i<6;i++)ctx.fillText(c[1+i],x+m*(3+7*i+3.5),ty);for(let i=0;i<6;i++)ctx.fillText(c[7+i],x+m*(50+7*i+3.5),ty);
+  return h+fs*1.2;}
+function eanSVG(c){const b=eanBits(c);let r="";for(let i=0;i<95;i++)if(b[i]==="1")r+=`<rect x="${i+11}" y="0" width="1" height="${(i<3||(i>=45&&i<50)||i>=92)?60:54}"/>`;
+  let t=`<text x="5" y="70">${c[0]}</text>`;for(let i=0;i<6;i++)t+=`<text x="${11+3+7*i+3.5}" y="70">${c[1+i]}</text>`;for(let i=0;i<6;i++)t+=`<text x="${11+50+7*i+3.5}" y="70">${c[7+i]}</text>`;
+  return `<svg viewBox="0 0 117 73" width="100%" style="max-width:210px;display:block;margin:0 auto" xmlns="http://www.w3.org/2000/svg"><rect width="117" height="73" fill="#fff"/><g fill="#000">${r}</g><g font-family="Courier New,monospace" font-size="8.5" font-weight="600" text-anchor="middle">${t}</g></svg>`;}
+const bcRp=n=>"Rp"+Math.round(n||0).toLocaleString("id-ID");
+function bcFit(ctx,t,maxW,size,weight){let s=size;ctx.font=`${weight} ${s}px Poppins,Arial,sans-serif`;while(ctx.measureText(t).width>maxW&&s>size*0.6){s-=1;ctx.font=`${weight} ${s}px Poppins,Arial,sans-serif`;}
+  if(ctx.measureText(t).width>maxW){while(t.length>3&&ctx.measureText(t+"…").width>maxW)t=t.slice(0,-1);t+="…";}return t;}
+/* satu label: nama, barcode, harga */
+function bcLabel(ctx,p,x,y,w,h,showPrice,m){ctx.fillStyle="#000";ctx.textAlign="center";ctx.textBaseline="top";
+  const pad=h*0.07,nameS=Math.round(h*0.11),nm=bcFit(ctx,p.n,w-pad*2,nameS,"700");ctx.fillText(nm,x+w/2,y+pad);
+  const priceS=Math.round(h*0.12),barTop=y+pad+nameS*1.35,priceH=showPrice?priceS*1.3:0,fs=m*9,barH=Math.max(10,h-(barTop-y)-pad-priceH-fs*1.3);
+  const bw=95*m;eanDraw(ctx,p.code,x+(w-bw)/2+m*3,barTop,m,barH);
+  if(showPrice){ctx.textAlign="center";ctx.font=`800 ${priceS}px Poppins,Arial,sans-serif`;ctx.fillText(bcRp(p.price),x+w/2,y+h-pad-priceS);}}
+/* PDF banyak halaman (gambar per halaman) */
+function cuPDFn(cvs,wPt){const enc=new TextEncoder();const parts=[];let len=0;const offs=[];const add=v=>{const u=typeof v==="string"?enc.encode(v):v;parts.push(u);len+=u.length;};
+  const obj=(i,body)=>{offs[i]=len;add(i+" 0 obj\n");body();add("\nendobj\n");};const n=cvs.length,N=3+n*3;
+  add("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");obj(1,()=>add("<< /Type /Catalog /Pages 2 0 R >>"));
+  obj(2,()=>add(`<< /Type /Pages /Count ${n} /Kids [${cvs.map((_,i)=>(3+i*3)+" 0 R").join(" ")}] >>`));
+  cvs.forEach((cv,i)=>{const hPt=wPt*cv.height/cv.width,pg=3+i*3,im=pg+1,ct=pg+2;
+    const b64=cv.toDataURL("image/jpeg",0.95).split(",")[1],bin=atob(b64),img=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)img[k]=bin.charCodeAt(k);
+    const cs=`q ${wPt.toFixed(2)} 0 0 ${hPt.toFixed(2)} 0 0 cm /Im0 Do Q`;
+    obj(pg,()=>add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${wPt.toFixed(2)} ${hPt.toFixed(2)}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${ct} 0 R >>`));
+    obj(im,()=>{add(`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\nstream\n`);add(img);add("\nendstream");});
+    obj(ct,()=>add(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));});
+  const xr=len;let t="xref\n0 "+N+"\n0000000000 65535 f \n";for(let i=1;i<N;i++)t+=String(offs[i]).padStart(10,"0")+" 00000 n \n";add(t+"trailer\n<< /Size "+N+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF");
+  return new Blob(parts,{type:"application/pdf"});}
+/* L = daftar label (produk diulang sesuai jumlah). fmt "a4" = 3×8 per halaman A4 dengan garis potong; "58" = printer kasir 58mm */
+function bcPages(L,fmt,showPrice){const out=[];
+  if(fmt==="58"){const W=576,H=300,per=20;for(let s=0;s<L.length;s+=per){const part=L.slice(s,s+per),cv=document.createElement("canvas");cv.width=W;cv.height=H*part.length;
+      const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);part.forEach((p,i)=>{bcLabel(x,p,0,i*H,W,H,showPrice,4);if(i<part.length-1){x.strokeStyle="#999";x.setLineDash([10,8]);x.lineWidth=2;x.beginPath();x.moveTo(20,(i+1)*H);x.lineTo(W-20,(i+1)*H);x.stroke();x.setLineDash([]);}});out.push(cv);}
+    return out;}
+  const W=2480,H=3508,mx=90,my=110,cols=3,rows=8,cw=(W-mx*2)/cols,ch=(H-my*2)/rows,per=cols*rows;
+  for(let s=0;s<L.length;s+=per){const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);
+    L.slice(s,s+per).forEach((p,i)=>{const cx=mx+(i%cols)*cw,cy=my+Math.floor(i/cols)*ch;x.strokeStyle="#c8c8c8";x.lineWidth=2;x.setLineDash([12,10]);x.strokeRect(cx,cy,cw,ch);x.setLineDash([]);bcLabel(x,p,cx,cy,cw,ch,showPrice,5);});
+    out.push(cv);}
+  return out;}
+function cuBcSheet(){const M=cuLoad();const Q={};let fmt=lsGet("cu.bcfmt")||"a4",showP=lsGet("cu.bcprice")!=="0";
+  const e=document.createElement("div");e.className="modal";document.body.appendChild(e);e.onclick=x=>{if(x.target===e)e.remove();};
+  const draw=()=>{const none=M.prod.filter(p=>!eanOk(p.code)&&!p.code).length,tot=Object.values(Q).reduce((a,b)=>a+b,0);
+    e.innerHTML=`<div class="sheet" style="max-height:88vh;overflow:auto"><h3>🏷️ Cetak label barcode</h3>
+    <p class="small" style="margin:0 0 10px">Pilih produk dan jumlah labelnya. Tempel di kemasan, lalu tinggal scan saat buat nota.</p>
+    ${none?`<button class="btn light" id="bcAll" style="font-size:13.5px">✨ Buatkan barcode untuk ${none} produk yang belum punya</button>`:""}
+    <div class="card" style="padding:4px 12px;margin-top:10px">${M.prod.map(p=>{const ok=eanOk(p.code),q=Q[p.id]||0;
+      return `<div class="bcrow"><span class="txm" style="flex:1;min-width:0"><b>${esc(p.n)}</b><small>${ok?p.code:p.code?"Barcode pabrik (bukan EAN-13), tidak bisa dicetak":"Belum punya barcode"}</small></span>
+      ${ok?`<span class="bcq"><button data-bq="${p.id}:-1">−</button><b>${q}</b><button data-bq="${p.id}:1">＋</button></span>`:p.code?"":`<button class="mini" data-bn="${p.id}">✨ Buatkan</button>`}</div>`;}).join("")||`<p class="small">Belum ada produk.</p>`}</div>
+    ${M.prod.some(p=>eanOk(p.code))?`<div class="row" style="margin-top:6px;gap:6px"><button class="mini" id="bcP10">＋10 semua</button><button class="mini" id="bcP0">Kosongkan</button></div>`:""}
+    <label class="kl">Kertas</label><div class="seg"><button class="${fmt==="a4"?"on":""}" data-bf="a4">📄 A4 / stiker (24 per lembar)</button><button class="${fmt==="58"?"on":""}" data-bf="58">🧾 Printer kasir 58mm</button></div>
+    <label class="row" style="gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" id="bcPr" ${showP?"checked":""} style="width:auto"> Tampilkan harga di label</label>
+    <button class="btn" id="bcGo" style="margin-top:14px" ${tot?"":"disabled"}>🖨️ Buat PDF ${tot?"("+tot+" label)":""}</button>
+    <p class="small" style="margin-top:8px">${fmt==="a4"?"Cetak di kertas A4 biasa lalu gunting mengikuti garis, atau di kertas stiker A4.":"Bagikan PDF ke aplikasi printer thermal-mu (misal RawBT)."}</p>
+    <button class="btn ghost" id="bcX" style="margin-top:6px">Tutup</button></div>`;
+    e.querySelector("#bcX").onclick=()=>e.remove();
+    e.querySelectorAll("[data-bq]").forEach(b=>b.onclick=()=>{const[id,d]=b.dataset.bq.split(":");Q[id]=Math.max(0,(Q[id]||0)+(+d));draw();});
+    e.querySelectorAll("[data-bn]").forEach(b=>b.onclick=()=>{const p=M.prod.find(x=>x.id===b.dataset.bn);p.code=eanNew();cuSave();Q[p.id]=Q[p.id]||1;draw();});
+    if(e.querySelector("#bcAll"))e.querySelector("#bcAll").onclick=()=>{M.prod.filter(p=>!p.code).forEach(p=>{p.code=eanNew();Q[p.id]=Q[p.id]||1;});cuSave();toast("✓ Barcode dibuat");draw();};
+    if(e.querySelector("#bcP10"))e.querySelector("#bcP10").onclick=()=>{M.prod.filter(p=>eanOk(p.code)).forEach(p=>Q[p.id]=(Q[p.id]||0)+10);draw();};
+    if(e.querySelector("#bcP0"))e.querySelector("#bcP0").onclick=()=>{for(const k in Q)Q[k]=0;draw();};
+    e.querySelectorAll("[data-bf]").forEach(b=>b.onclick=()=>{fmt=b.dataset.bf;lsSet("cu.bcfmt",fmt);draw();});
+    e.querySelector("#bcPr").onchange=x=>{showP=x.target.checked;lsSet("cu.bcprice",showP?"1":"0");};
+    e.querySelector("#bcGo").onclick=()=>{const L=[];M.prod.forEach(p=>{if(eanOk(p.code))for(let i=0;i<(Q[p.id]||0);i++)L.push(p);});if(!L.length)return;
+      try{const pg=bcPages(L,fmt,showP);cuShareFile(cuPDFn(pg,fmt==="58"?164.4:595.28),"label-barcode-"+(fmt==="58"?"58mm":"A4")+".pdf");}catch(x){toast("Gagal membuat PDF");}};};
+  draw();}
 function cuPDF(cv,wPt){const hPt=wPt*cv.height/cv.width;
   const enc=new TextEncoder();const parts=[];let len=0;const offs=[];const add=v=>{const u=typeof v==="string"?enc.encode(v):v;parts.push(u);len+=u.length;};
   const obj=(i,body)=>{offs[i]=len;add(i+" 0 obj\n");body();add("\nendobj\n");};
@@ -2502,8 +2587,8 @@ cusales(){const M=cuLoad();cuMon=cuMon||ymNow();const ym=cuMon;let L=M.sales.fil
 cuprod(){const M=cuLoad();const cats=[...new Set(M.prod.map(p=>p.cat||"Lainnya"))];
   app.innerHTML=`<div class="wrap">${cuHead("Produk","Harga & stok tersimpan, tinggal ketuk saat buat nota.",["cuhome","Beranda"])}
   ${cats.map(c=>`<div class="sec"><h3>${esc(c)}</h3></div><div class="card" style="padding:6px 14px">${M.prod.filter(p=>(p.cat||"Lainnya")===c).map(p=>`<button class="txr" data-p="${p.id}">${cuThumb(p,"pth")}<span class="txm"><b>${esc(p.n)}</b><small>${rp(p.price)} / ${esc(p.unit||"pcs")}${p.cost?" · untung "+rp(p.price-p.cost):""}</small></span><span class="cust ${p.stock!=null&&p.stock<=5?"due":"ok"}">${p.stock==null?"stok bebas":"stok "+p.stock}</span></button>`).join("")}</div>`).join("")||`<div class="card"><p class="small" style="margin:0">Belum ada produk. Yuk tambahkan yang paling sering kamu jual 🌱</p></div>`}
-  <button class="btn" id="pAdd" style="margin-top:16px">＋ Produk baru</button></div>`;
-  cuBind(["cuhome","Beranda"]);$("#pAdd").onclick=()=>cuProdSheet();app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>cuProdSheet(M.prod.find(p=>p.id===b.dataset.p)));},
+  <button class="btn" id="pAdd" style="margin-top:16px">＋ Produk baru</button>${cuBcOn()&&M.prod.length?`<button class="btn light" id="pBc" style="margin-top:8px">🏷️ Cetak label barcode</button>`:""}</div>`;
+  cuBind(["cuhome","Beranda"]);$("#pAdd").onclick=()=>cuProdSheet();if($("#pBc"))$("#pBc").onclick=cuBcSheet;app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>cuProdSheet(M.prod.find(p=>p.id===b.dataset.p)));},
 cucust(){const M=cuLoad();
   if(cuCustOpen){const c=cuCust(cuCustOpen);if(!c){cuCustOpen=null;return CUV.cucust();}const L=M.sales.filter(s=>s.cust===c.id).sort((a,b)=>b.d.localeCompare(a.d));
     const tot=L.reduce((a,s)=>a+cuTot(s),0),due=L.reduce((a,s)=>a+cuDue(s),0);
@@ -3799,7 +3884,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=123;
+const APP_VERSION=124;
 (function(){
   let shown=false;
   async function check(){
