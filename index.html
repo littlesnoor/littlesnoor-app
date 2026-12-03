@@ -415,7 +415,7 @@ body.fwopen nav{display:none!important}
 .dzc{background:#fff;border-radius:20px;padding:12px 14px 14px;margin-top:10px;box-shadow:0 3px 12px rgba(62,91,74,.06);scroll-margin-top:16px}
 .dzc.ok{background:#F1FAF4;box-shadow:0 0 0 1.5px #BFE3CB}
 .dzt{flex:1;font-size:14px}.dzplay{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:var(--pd,#1F5E70);color:#fff;font:700 13px system-ui;cursor:pointer;display:grid;place-items:center;padding:0}.dzplay.on{background:#2F7A4A}.dzplay.ld{animation:dzpl 1s ease-in-out infinite}@keyframes dzpl{50%{opacity:.45}}
-.dzw{padding-bottom:96px}
+.dzw{padding-bottom:96px}.dzauto small{display:block;font:400 12px Poppins,system-ui;opacity:.85;margin-top:2px}
 .dzauto{width:100%;margin-top:10px;border:0;border-radius:16px;padding:14px;background:var(--pd,#1F5E70);color:#fff;font:600 14.5px Poppins,system-ui;cursor:pointer;box-shadow:0 4px 14px rgba(31,94,112,.18)}
 #dzmp{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:8px;background:#1F5E70;color:#fff;border-radius:20px;padding:10px 10px 10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.22);max-width:520px;margin:0 auto}
 #dzmp .dzmpt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}#dzmp .dzmpt b{font:600 14px Poppins,system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dzmp small{font-size:11.5px;opacity:.8}
@@ -2838,7 +2838,8 @@ function dzAudio(){if(dzEl)return dzEl;const a=dzEl=new Audio();a.preload="auto"
   try{const M=navigator.mediaSession;if(M){M.setActionHandler("play",()=>{if(dzAudK)dzEl.play();});M.setActionHandler("pause",()=>{if(dzAudK)dzEl.pause();});M.setActionHandler("nexttrack",()=>{if(dzAuto)dzNext(false);});M.setActionHandler("stop",()=>dzStop());}}catch(e){}
   return a;}
 function dzBtns(){document.querySelectorAll("[data-dzp]").forEach(b=>{const on=b.dataset.dzp===dzAudK;b.classList.toggle("on",on);if(!on)b.classList.remove("ld");b.innerHTML=on?DZI.pa:DZI.pl;});
-  const ab=document.getElementById("dzAutoBtn");if(ab)ab.innerHTML=dzAuto?"■ "+TX("Berhenti putar otomatis","Stop auto-play"):"🚗 "+TX("Putar otomatis semua dzikir","Auto-play all adhkar");}
+  const ab=document.getElementById("dzAutoBtn");if(ab){const f=dzFirst(),x=f&&dzItem(f),st=x&&dzCnt(f)>0||x&&f!==[...document.querySelectorAll("[data-dzp]")][0].dataset.dzp;
+    ab.innerHTML=dzAuto?"■ "+TX("Berhenti putar otomatis","Stop auto-play"):"🚗 "+(st?TX("Lanjutkan putar otomatis","Continue auto-play")+`<small>${TX("mulai dari","from")} ${esc(TX(x.t[0],x.t[1]))}</small>`:TX("Putar otomatis semua dzikir","Auto-play all adhkar"));}}
 function dzMP(){let m=document.getElementById("dzmp");if(!dzAuto||!dzAudK){if(m)m.remove();return;}
   const x=dzItem(dzAudK);if(!x)return;if(!m){m=document.createElement("div");m.id="dzmp";document.body.appendChild(m);}
   const c=Math.min(dzRep+1,x.n),pl=dzEl&&!dzEl.paused;
@@ -2847,15 +2848,16 @@ function dzMP(){let m=document.getElementById("dzmp");if(!dzAuto||!dzAudK){if(m)
   m.querySelector('[data-mp="nx"]').onclick=()=>dzNext(false);
   m.querySelector('[data-mp="st"]').onclick=()=>dzStop();
   try{if(navigator.mediaSession&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:TX(x.t[0],x.t[1])+" ("+c+"/"+x.n+")",artist:TX("Dzikir Pagi & Petang","Morning & Evening Adhkar")+" · littlesnoor"});}catch(e){}}
-function dzStart(k,again){const a=dzAudio();if(!again||dzAudK!==k)dzRep=0;dzAudK=k;a.src=DZ_AUD[k];const b=document.querySelector(`[data-dzp="${k}"]`);dzBtns();if(b)b.classList.add("ld");
+function dzStart(k,again){const a=dzAudio();if(!again||dzAudK!==k){const c=dzCnt(k);dzRep=dzAuto&&c<dzItem(k).n?c:0;}dzAudK=k;a.src=DZ_AUD[k];const b=document.querySelector(`[data-dzp="${k}"]`);dzBtns();if(b)b.classList.add("ld");
   if(dzAuto&&!again){const el=document.getElementById("dz_"+k);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}
   dzMP();a.play().catch(()=>{dzBtns();dzMP();});}
 function dzStop(){dzAuto=false;if(dzEl){try{dzEl.pause();}catch(e){}}dzAudK=null;dzBtns();dzMP();}
 function dzPlay(k){if(dzAuto){if(dzAudK===k){if(dzEl.paused)dzEl.play();else dzEl.pause();}else dzStart(k);return;}if(dzAudK===k){dzStop();return;}dzStart(k);}
-function dzAutoGo(){if(dzAuto){dzStop();return;}const q=[...document.querySelectorAll("[data-dzp]")].map(b=>b.dataset.dzp);if(!q.length)return;dzStop();dzAuto=true;dzStart(q[0]);}
+const dzFirst=()=>{const q=[...document.querySelectorAll("[data-dzp]")].map(b=>b.dataset.dzp);return q.find(k=>dzCnt(k)<dzItem(k).n)||q[0];};
+function dzAutoGo(){if(dzAuto){dzStop();return;}const k=dzFirst();if(!k)return;dzStop();dzAuto=true;dzStart(k);}
 function dzNext(count){const k=dzAudK;if(count){dzRep++;const b=document.querySelector(`[data-dz="${k}"]`);if(b){dzQuiet=true;try{b.click();}finally{dzQuiet=false;}}
     if(k&&dzRep<dzItem(k).n){dzStart(k,true);return;}}
-  const all=[...document.querySelectorAll("[data-dzp]")].map(b=>b.dataset.dzp),nx=all[all.indexOf(k)+1];
+  const all=[...document.querySelectorAll("[data-dzp]")].map(b=>b.dataset.dzp),nx=all.slice(all.indexOf(k)+1).find(y=>dzCnt(y)<dzItem(y).n);
   if(nx)dzStart(nx);else{dzStop();toast(TX("MasyaAllah, putar otomatis selesai 🤍","MasyaAllah, auto-play finished 🤍"));}}
 function dzEnded(){if(!dzAudK)return;if(dzAuto)dzNext(true);else dzStop();}
 /* Bunyi ketuk tasbih (dibuat langsung, tanpa file). Bisa dimatikan lewat chip 🔊 */
@@ -2880,7 +2882,7 @@ function dzlist(){qFont();const O=dzLoad(),h=new Date().getHours();dzT=dzT||(h>=
   <div class="seg" style="margin-top:10px">${[["p",TX("🌅 Pagi","🌅 Morning")],["m",TX("🌙 Petang","🌙 Evening")]].map(([k,l])=>`<button class="${dzT===k?"on":""}" data-dt="${k}">${l}</button>`).join("")}</div>
   <div class="card dzprog"><div class="row" style="justify-content:space-between;align-items:center"><b style="font-size:14.5px">${done===L.length?TX("MasyaAllah, selesai hari ini 🤍","MasyaAllah, all done today 🤍"):TX("Hari ini","Today")}</b><span class="small">${done}/${L.length}</span></div><div class="pbar" style="margin-top:8px"><i style="width:${Math.round(done/L.length*100)}%"></i></div>
   <p class="small" style="margin:8px 0 0">${dzT==="p"?TX("Waktu dzikir pagi: setelah Subuh hingga matahari meninggi.","Morning adhkar: after Fajr until the sun is high."):TX("Waktu dzikir petang: setelah Ashar hingga Maghrib.","Evening adhkar: after Asr until Maghrib.")}</p></div>
-  ${AUD?`<button class="dzauto" id="dzAutoBtn"></button><p class="small" style="margin:6px 4px 0">${TX("Cocok saat menyetir atau beraktivitas: diputar dari Ayat Kursi sampai akhir, sesuai jumlahnya, dan dihitung otomatis. Mau mulai dari dzikir tertentu? Ketuk ▶ di dzikir itu saat putar otomatis berjalan.","Great while driving or busy: plays from Ayat al-Kursi to the end, the right number of times, counted for you. Want to start from a certain one? Tap ▶ on it while auto-play is running.")}</p>`:""}
+  ${AUD?`<button class="dzauto" id="dzAutoBtn"></button><p class="small" style="margin:6px 4px 0">${TX("Cocok saat menyetir atau beraktivitas: diputar berurutan sesuai jumlahnya dan dihitung otomatis. Kalau terhenti, ketuk lagi tombol ini untuk melanjutkan dari dzikir yang belum selesai.","Great while driving or busy: plays in order the right number of times, counted for you. If it stops, tap this button again to continue from the first unfinished one.")}</p>`:""}
   <div class="chips" style="margin-top:4px"><button class="fchip ${O.lat?"on":""}" id="dzLat">${TX("Latin","Transliteration")}</button><button class="fchip ${O.tr?"on":""}" id="dzTr">${TX("Arti","Meaning")}</button><button class="fchip ${O.snd?"on":""}" id="dzSnd">${O.snd?"🔊":"🔇"} ${TX("Bunyi ketuk","Tap sound")}</button><button class="fchip" id="dzReset">↺ ${TX("Ulang hitungan","Reset count")}</button></div>
   <div id="dzBody">${L.map((x,i)=>{const c=C[x.k]||0,v=x.a||x[dzT]||{},ok=c>=x.n;
     return `<div class="dzc ${ok?"ok":""}" id="dz_${x.k}"><div class="qbar"><span class="qnum">${i+1}</span><b class="dzt">${esc(TX(x.t[0],x.t[1]))}</b><span class="dzn">${x.n}×</span>${AUD&&DZ_AUD[x.k]?`<button class="dzplay" data-dzp="${x.k}" aria-label="${TX("Dengar bacaan","Listen")}">${DZI.pl}</button>`:""}</div>
@@ -2898,7 +2900,7 @@ function dzlist(){qFont();const O=dzLoad(),h=new Date().getHours();dzT=dzT||(h>=
   $("#dzTr").onclick=()=>{const o=dzLoad();o.tr=!o.tr;dzSave(o);const y=document.getElementById("app").scrollTop;dzlist();document.getElementById("app").scrollTop=y;};
   $("#dzReset").onclick=()=>confirmBox(TX("Ulang hitungan?","Reset the count?"),TX("Hitungan dzikir "+(dzT==="p"?"pagi":"petang")+" hari ini akan dikosongkan.","Today's "+(dzT==="p"?"morning":"evening")+" counts will be cleared."),()=>{const o=dzLoad();(o.d[day]=o.d[day]||{p:{},m:{}})[dzT]={};dzSave(o);dzlist();},TX("Ulang","Reset"));
   app.querySelectorAll("[data-dz]").forEach(b=>b.onclick=()=>{const k=b.dataset.dz,x=DZ.find(y=>y.k===k),o=dzLoad(),D=(o.d[day]=o.d[day]||{p:{},m:{}})[dzT];
-    if((D[k]||0)>=x.n)return;D[k]=(D[k]||0)+1;dzSave(o);if(o.snd&&!dzQuiet)dzTick(D[k]>=x.n);try{navigator.vibrate&&navigator.vibrate(D[k]>=x.n?[30,60,30]:15);}catch(e){}
+    if((D[k]||0)>=x.n)return;D[k]=(D[k]||0)+1;dzSave(o);if(o.snd&&!dzQuiet)dzTick(D[k]>=x.n);setTimeout(dzBtns,0);try{navigator.vibrate&&navigator.vibrate(D[k]>=x.n?[30,60,30]:15);}catch(e){}
     const ok=D[k]>=x.n;b.innerHTML=ok?"✓ "+TX("Selesai","Done"):`${TX("Ketuk untuk menghitung","Tap to count")} · <b>${D[k]}/${x.n}</b>`;
     if(ok){$("#dz_"+k).classList.add("ok");const dn=L.filter(y=>(D[y.k]||0)>=y.n).length;app.querySelector(".dzprog .small").textContent=dn+"/"+L.length;app.querySelector(".dzprog i").style.width=Math.round(dn/L.length*100)+"%";
       if(dn===L.length){app.querySelector(".dzprog b").textContent=TX("MasyaAllah, selesai hari ini 🤍","MasyaAllah, all done today 🤍");toast(TX("MasyaAllah, dzikir "+(dzT==="p"?"pagi":"petang")+" selesai 🤍","MasyaAllah, "+(dzT==="p"?"morning":"evening")+" adhkar complete 🤍"));}
@@ -3639,7 +3641,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=113;
+const APP_VERSION=114;
 (function(){
   let shown=false;
   async function check(){
