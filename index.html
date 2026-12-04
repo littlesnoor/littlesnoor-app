@@ -3420,12 +3420,12 @@ function qnSave(o){lsSet(QNKEY,JSON.stringify(o));}
 function qnClamp(v,a,b){return Math.max(a,Math.min(b,v));}
 /* geser elemen dengan jari; tap biasa tetap jadi klik */
 function qnDrag(el,onMove,onEnd,onTap){let sx,sy,ox,oy,mv=false,id=null;
-  el.addEventListener("pointerdown",e=>{if(e.target.closest("[data-nodrag]"))return;id=e.pointerId;sx=e.clientX;sy=e.clientY;const r=el.getBoundingClientRect();ox=r.left;oy=r.top;mv=false;try{el.setPointerCapture(id);}catch(_){}});
-  el.addEventListener("pointermove",e=>{if(e.pointerId!==id)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!mv&&Math.hypot(dx,dy)<8)return;mv=true;el.classList.add("qnmv");onMove(ox+dx,oy+dy);});
-  const up=e=>{if(e.pointerId!==id)return;id=null;el.classList.remove("qnmv");if(mv)onEnd();else if(e.type==="pointerup"&&onTap)onTap(e);};
-  el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);}
-/* Format baris: "• " poin, "1. " nomor, "☐ "/"☑ " centang. Tanpa awalan = paragraf biasa. */
-var QN_RX=/^(• |\d+\. |☐ |☑ )/;
+  el.addEventListener("pointerdown",e=>{if(e.target.closest("[data-nodrag]"))return;id=e.pointerId;sx=e.clientX;sy=e.clientY;const r=el.getBoundingClientRect();ox=r.left;oy=r.top;mv=false;el._qnDr=false;});
+  el.addEventListener("pointermove",e=>{if(e.pointerId!==id)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!mv&&Math.hypot(dx,dy)<14)return;if(!mv){mv=true;el._qnDr=true;try{el.setPointerCapture(id);}catch(_){}}el.classList.add("qnmv");onMove(ox+dx,oy+dy);});
+  const up=e=>{if(e.pointerId!==id)return;id=null;el.classList.remove("qnmv");if(mv)onEnd();};
+  el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
+  /* ketukan biasa memakai event click bawaan (lebih andal di Android); setelah digeser, klik diabaikan */
+  el.addEventListener("click",e=>{if(e.target.closest("[data-nodrag]"))return;if(el._qnDr){el._qnDr=false;return;}if(onTap)onTap(e);});}
 function qnRender(t,id){const L=String(t||"").split("\n");if(!String(t||"").trim())return `<i>${TX("(kosong)","(empty)")}</i>`;
   return L.map((l,i)=>{let m;
     if(l.startsWith("• "))return `<div class="qnl qnb"><span>•</span><span>${esc(l.slice(2))}</span></div>`;
@@ -4040,7 +4040,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=133;
+const APP_VERSION=134;
 (function(){
   let shown=false;
   async function check(){
