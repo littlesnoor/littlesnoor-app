@@ -1,9 +1,9 @@
 {
- "v": 135,
+ "v": 136,
  "notes": [
-  "Perbaikan: tombol poin, nomor & centang di Catatan Cepat berfungsi lagi"
+  "Untuk program Traktiran, aplikasi kini mencatat lama kamu menulis. Yang dicatat hanya angka (berapa menit mengetik), bukan isi tulisanmu 🤍"
  ],
  "notes_en": [
-  "Fix: bullets, numbers & checklist buttons in Quick Notes work again"
+  "For the Traktiran program, the app now records how long you write. Only numbers are recorded (minutes of typing), never what you write 🤍"
  ]
 }

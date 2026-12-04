@@ -570,7 +570,7 @@ function load(){try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSO
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){mem=JSON.parse(JSON.stringify(S));}if(window.LNS)LNS.touch(KEY);}
 load();
 const $=s=>document.querySelector(s), app=$("#app");
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const partOf=n=>PARTS.find(p=>n>=p.r[0]&&n<=p.r[1]);
 const doneCount=()=>Object.values(S.done).filter(Boolean).length;
 const curDay=()=>{for(let i=1;i<=30;i++) if(!S.done[i]) return i; return 30;};
@@ -3586,6 +3586,27 @@ function ssInject(){if(!ssOn())return;const app=document.getElementById("app");i
   const br=app.querySelector(".brand");if(br){const b=document.createElement("button");b.className="ssbtn sm";b.setAttribute("aria-label",TX("Cari","Search"));b.innerHTML=SS_ICON;b.onclick=ssOpen;
     const last=br.lastElementChild;if(last&&last.tagName==="SPAN"&&br.children.length>1){const w=document.createElement("span");w.className="ssbr";br.insertBefore(w,last);w.appendChild(last);w.appendChild(b);}else br.appendChild(b);}}
 (function(){try{const a=document.getElementById("app");if(a&&window.MutationObserver)new MutationObserver(()=>{try{ssInject();}catch(e){}}).observe(a,{childList:true});}catch(e){}})();
+/* ===== Jejak menulis (untuk Traktiran) =====
+   Hanya ANGKA yang dikirim: detik aktif mengetik, jumlah ketukan, jumlah karakter yang ditempel. Isi tulisan tidak pernah dikirim.
+   Tanggal dicatat oleh server, jadi tidak bisa dipalsukan dengan mengganti tanggal HP. */
+var WT={sec:0,keys:0,paste:0,last:0,busy:false};
+function wtField(t){if(!t||!t.tagName)return false;if(t.closest&&t.closest("#ssBox"))return false;
+  if(t.tagName==="TEXTAREA")return true;
+  if(t.tagName!=="INPUT"||(t.type&&t.type!=="text"))return false;
+  return /^(pl|mj|day|home|ml|qr)/.test(typeof view==="string"?view:"")&&!/^(plmon|pltgt)$/.test(view);}
+document.addEventListener("input",e=>{try{const t=e.target;if(!wtField(t))return;const now=Date.now();
+  if(WT.last&&now-WT.last<30000)WT.sec+=(now-WT.last)/1000;WT.last=now;
+  const it=e.inputType||"";if(it==="insertFromPaste"||it==="insertFromDrop")return;
+  WT.keys+=it.startsWith("delete")?1:Math.max(1,Math.min(50,(e.data||"").length));}catch(x){}},true);
+document.addEventListener("paste",e=>{try{if(!wtField(e.target))return;const tx=(e.clipboardData&&e.clipboardData.getData("text"))||"";WT.paste+=tx.length;}catch(x){}},true);
+async function wtFlush(){if(WT.busy||(WT.sec<5&&!WT.keys&&!WT.paste))return;try{if(typeof LNS==="undefined"||!LNS.has())return;}catch(e){return;}
+  const s=Math.min(180,Math.round(WT.sec)),k=Math.min(5000,WT.keys),p=Math.min(50000,WT.paste);WT.busy=true;
+  try{const r=await rpc("log_writing",{p_sec:s,p_keys:k,p_paste:p},true);if(r&&r.ok){WT.sec=Math.max(0,WT.sec-s);WT.keys-=k;WT.paste-=p;}
+    else if(r&&r.reason!=="too_fast"){WT.sec=0;WT.keys=0;WT.paste=0;}}
+  catch(e){WT.sec=Math.min(WT.sec,600);WT.keys=Math.min(WT.keys,20000);WT.paste=Math.min(WT.paste,100000);}
+  finally{WT.busy=false;}}
+setInterval(wtFlush,60000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")wtFlush();});
 /* ===== Akun aman (kode OTP) + sinkron antar-perangkat =====
    Tambah aplikasi baru? Daftarkan key localStorage-nya di LNS_KEYS supaya ikut tersimpan di akun pembeli. */
 var LNS_KEYS=["mulailagi.v1","majelis.v1","planner.v1","cukup.v1","catatusaha.v1","saku.fav","littlesnoor.shelf","ln.look","quran.v1","dzikir.v1","quicknote.v1","ramcd.sty"];
@@ -4042,7 +4063,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=135;
+const APP_VERSION=136;
 (function(){
   let shown=false;
   async function check(){

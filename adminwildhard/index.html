@@ -5,6 +5,9 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#FFF9F3">
 <title>Dashboard · littlesnoor</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://bbldcyxwxwsqemycjgog.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="../icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -246,8 +249,16 @@ async function loadTR(){
   try{const r=await fetch(CONFIG.url+"/rest/v1/rpc/admin_traktiran",{method:"POST",headers:{"Content-Type":"application/json",apikey:CONFIG.key,Authorization:"Bearer "+TTOK},body:JSON.stringify({p_month:m})});
     TR=r.ok?await r.json():(r.status===404?{missing:true}:null);}catch(e){TR=null;}}
 let RW=null;
+function trFlags(x){const tot=x.ketik+x.tempel,tp=tot?Math.round(x.tempel*100/tot):0,w=[];
+  if(tot>200&&tp>=50)w.push(`⚠️ ${tp}% ditempel`);
+  if(x.hari_tanpa_jejak>0)w.push(`⚠️ ${x.hari_tanpa_jejak} hari tanpa jejak mengetik (mungkin diisi mundur)`);
+  if(x.menit>0&&x.kata/x.menit>60)w.push("⚠️ kata terlalu banyak untuk lama mengetiknya");
+  if(x.hari_tulis>3&&x.menit===0)w.push("⚠️ belum ada jejak mengetik");return w;}
+function trJejak(x){const tot=x.ketik+x.tempel,tp=tot?Math.round(x.tempel*100/tot):0,w=trFlags(x);
+  return `<span class="p" style="--c:#7A6410">📓 ${x.hari_tulis} hari ada tulisannya</span><span class="p" style="--c:#245E78">⏱️ ${x.menit>=60?Math.floor(x.menit/60)+" jam "+(x.menit%60)+" mnt":x.menit+" mnt"} mengetik</span><span class="p off">⌨️ ${tot?100-tp:0}% diketik · 📋 ${tp}% ditempel</span><span class="p off">🗓️ ${x.hari_jejak} hari aktif (jam server)</span>${w.map(t=>`<span class="p" style="--c:#C2453A">${esc(t)}</span>`).join("")}`;}
 function trHtml(){
-  const L=TR.list.filter(x=>x.email!=="littlesnoor@gmail.com"),bln=new Date(TR.month+"T00:00:00").toLocaleDateString("id-ID",{month:"long",year:"numeric"});
+  const J=TR.list.length&&TR.list[0].hari_tulis!=null; /* 14-jejak-menulis.sql sudah terpasang */
+  const L=TR.list.filter(x=>x.email!=="littlesnoor@gmail.com").sort((a,b)=>J?(((trFlags(a).length?1:0)-(trFlags(b).length?1:0))||(b.hari_tulis-a.hari_tulis)||(b.kata-a.kata)||(b.menit-a.menit)):0),bln=new Date(TR.month+"T00:00:00").toLocaleDateString("id-ID",{month:"long",year:"numeric"});
   const now=x=>((RW&&RW.list||[]).find(y=>y.email===x.email)||{}).sekarang||0;
   const send=x=>{const sub="Selamat, kamu dapat Traktiran littlesnoor 🎁";
     const isi=`Assalamu'alaikum 🤍\n\nMasyaAllah, kamu termasuk user yang paling rajin menulis di aplikasi littlesnoor di bulan ${bln}: ${x.hari} hari menulis 🤍\n\nSebagai apresiasi, kami ingin memberimu Traktiran littlesnoor sebesar Rp150.000. Ketuk 💬 Balas di bawah, lalu tulis nama e-wallet dan nomornya (GoPay/OVO/DANA/ShopeePay) ya.\n\nSemoga Allah menjaga istiqamahmu.\n\nTumbuh pelan, bersinar perlahan.\nPlan with intention, grow with barakah.`;
@@ -255,9 +266,10 @@ function trHtml(){
   const medal=i=>["🥇","🥈","🥉"][i]||(i+1)+".";
   return `<h2>🎁 Kandidat Traktiran · ${bln}</h2>
   <div class="chips"><button class="chip ${TRM==="ini"?"on":""}" data-trm="ini">Bulan ini</button><button class="chip ${TRM==="lalu"?"on":""}" data-trm="lalu">Bulan lalu</button></div>
-  <p class="sub" style="margin:-4px 0 10px">Urutan: <b>hari menulis</b> → kalau sama, <b>jumlah kata</b> → kalau masih sama, <b>hari berturut-turut terpanjang</b>. 3 teratas ditandai sebagai kandidat.</p>
+  <p class="sub" style="margin:-4px 0 10px">Urutan: ${J?"<b>hari yang ada tulisannya</b> → <b>jumlah kata</b> → <b>lama mengetik</b>. User dengan tanda ⚠️ ditaruh di bawah":"<b>hari menulis</b> → kalau sama, <b>jumlah kata</b> → kalau masih sama, <b>hari berturut-turut terpanjang</b>"}. 3 teratas ditandai sebagai kandidat.</p>
   ${L.length?L.slice(0,15).map((x,i)=>`<div class="user" style="${i<3?"border:2px solid #E2C27A":""}"><div class="urow"><div><b style="margin-right:6px">${medal(i)}</b><span class="em">${esc(x.email)}</span></div><div class="when">🔥 ${now(x)} hari sekarang</div></div>
-    <div class="ps"><span class="p" style="--c:var(--tc)">✍️ ${x.hari} hari menulis</span><span class="p" style="--c:#5E8B6A">📝 ${x.kata.toLocaleString("id-ID")} kata</span><span class="p off">Terpanjang: ${x.terpanjang} hari</span><span class="p off">±${x.hari?Math.round(x.kata/x.hari):0} kata/hari</span>${send(x)}</div></div>`).join(""):`<p class="sub">Belum ada user yang menulis di bulan ini.</p>`}
+    <div class="ps"><span class="p" style="--c:var(--tc)">✍️ ${x.hari} hari menulis</span><span class="p" style="--c:#5E8B6A">📝 ${x.kata.toLocaleString("id-ID")} kata</span><span class="p off">Terpanjang: ${x.terpanjang} hari</span><span class="p off">±${x.hari?Math.round(x.kata/x.hari):0} kata/hari</span>${J?trJejak(x):""}${send(x)}</div></div>`).join(""):`<p class="sub">Belum ada user yang menulis di bulan ini.</p>`}
+  ${J?`<p class="note"><b>Jejak menulis</b> (sejak ${esc(new Date(L[0]&&L[0].jejak_mulai+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long"}))}): ⏱️ lama mengetik, ⌨️ ketikan vs 📋 tempel, dan tanggal asli dari server. ⚠️ = perlu dicek sebelum memberi Traktiran, bukan otomatis curang.</p>`:`<p class="note">Pasang <code>supabase/14-jejak-menulis.sql</code> untuk melihat lama menulis, ketikan vs tempel, dan tanda diisi mundur.</p>`}
   <p class="note">Jumlah kata dihitung di server tanpa menampilkan isi tulisan: kata yang diulang dihitung sekali per hari, maksimal 300 kata per hari, dan 1 halaman tulisan tangan = 50 kata. Sumber kata: jurnal Planner, Catatan Majelis, dan Mulai Lagi. Hari menulis dihitung dari semua aplikasi.</p>`;}
 function rewardsHtml(){
   if(TR&&TR.ok)return trHtml();
