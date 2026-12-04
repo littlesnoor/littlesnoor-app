@@ -1,9 +1,9 @@
 {
- "v": 134,
+ "v": 135,
  "notes": [
-  "Perbaikan: tombol 📝 Catatan Cepat sekarang lebih mudah diketuk"
+  "Perbaikan: tombol poin, nomor & centang di Catatan Cepat berfungsi lagi"
  ],
  "notes_en": [
-  "Fix: the 📝 Quick Notes button is now easier to tap"
+  "Fix: bullets, numbers & checklist buttons in Quick Notes work again"
  ]
 }

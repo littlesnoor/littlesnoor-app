@@ -3426,6 +3426,8 @@ function qnDrag(el,onMove,onEnd,onTap){let sx,sy,ox,oy,mv=false,id=null;
   el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
   /* ketukan biasa memakai event click bawaan (lebih andal di Android); setelah digeser, klik diabaikan */
   el.addEventListener("click",e=>{if(e.target.closest("[data-nodrag]"))return;if(el._qnDr){el._qnDr=false;return;}if(onTap)onTap(e);});}
+/* Format baris: "• " poin, "1. " nomor, "☐ "/"☑ " centang. Tanpa awalan = paragraf biasa. */
+var QN_RX=/^(• |\d+\. |☐ |☑ )/;
 function qnRender(t,id){const L=String(t||"").split("\n");if(!String(t||"").trim())return `<i>${TX("(kosong)","(empty)")}</i>`;
   return L.map((l,i)=>{let m;
     if(l.startsWith("• "))return `<div class="qnl qnb"><span>•</span><span>${esc(l.slice(2))}</span></div>`;
@@ -4040,7 +4042,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=134;
+const APP_VERSION=135;
 (function(){
   let shown=false;
   async function check(){
