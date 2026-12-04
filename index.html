@@ -1695,40 +1695,107 @@ Object.defineProperty(window,"RAMQ",{get:()=>UIL==="en"?RAMQ_EN:RAMQ_ID});
 let ramQi=0;
 function ramStart(){return (PLT&&PLT.ram&&PLT.ram.start)||"2027-02-08";}
 function ramCd(){const t=today(),d=Math.round((pDate(ramStart())-pDate(t))/864e5);if(d>0)return {pre:true,n:d};if(d>-30)return {pre:false,n:1-d};return null;}
-function ramCdCard(){const c=ramCd();if(!c)return "";
-  return `<div class="card" style="display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#2C7A90,#4FA3B8);color:#fff"><div style="font-size:30px">🌙</div><div style="flex:1"><b style="font-size:13px;opacity:.9">${c.pre?TX("Menuju Ramadhan 1448 H","Countdown to Ramadan 1448 AH"):TX("Ramadhan 1448 H","Ramadan 1448 AH")}</b><div style="font:700 24px Poppins,system-ui;line-height:1.2">${c.pre?c.n+TX(" hari lagi"," days to go"):TX("Hari ke-","Day ")+c.n}</div><p style="margin:2px 0 0;font-size:12px;opacity:.85">${fmtD(ramStart())}</p></div><button class="back" data-ramcd="1" style="background:#fff;color:#2C7A90">${TX("Bagikan","Share")}</button></div>`;}
+const RAMPAL=[ // [nama ID, nama EN, gelap, utama, terang(pill), sorot]
+ ["Teal","Teal","#123F4C","#2C7A90","#DDF0F5","#4FA3B8"],
+ ["Malam","Night","#141833","#343A6E","#E3E5F5","#5A61A0"],
+ ["Rose","Rose","#5E2F3A","#B76E79","#F8E3E6","#D69AA3"],
+ ["Sage","Sage","#2C4A36","#5E8B6A","#E2EFE5","#8DB39A"],
+ ["Lilac","Lilac","#3B2A63","#6A4FA0","#EEE8FA","#A58FD6"],
+ ["Senja","Sunset","#7A3E22","#C9784F","#FDEBDC","#F0A97F"]];
+Object.defineProperty(window,"RAMMOD",{get:()=>[["🪪",TX("Kartu","Card")],["🌌",TX("Langit malam","Night sky")],["🕌",TX("Lengkung","Arch")],["🏮",TX("Lentera","Lanterns")]]});
+function ramSty(){try{const s=JSON.parse(lsGet("ramcd.sty")||"{}");return {m:(s.m>=0&&s.m<4)?s.m:0,p:(s.p>=0&&s.p<RAMPAL.length)?s.p:0};}catch(e){return {m:0,p:0};}}
+function ramStySet(s){lsSet("ramcd.sty",JSON.stringify(s));}
+function ramCdCard(){const c=ramCd();if(!c)return "";const P=RAMPAL[ramSty().p];
+  return `<div class="card" style="display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,${P[3]},${P[5]});color:#fff"><div style="font-size:30px">🌙</div><div style="flex:1"><b style="font-size:13px;opacity:.9">${c.pre?TX("Menuju Ramadhan 1448 H","Countdown to Ramadan 1448 AH"):TX("Ramadhan 1448 H","Ramadan 1448 AH")}</b><div style="font:700 24px Poppins,system-ui;line-height:1.2">${c.pre?c.n+TX(" hari lagi"," days to go"):TX("Hari ke-","Day ")+c.n}</div><p style="margin:2px 0 0;font-size:12px;opacity:.85">${fmtD(ramStart())}</p></div><button class="back" data-ramcd="1" style="background:#fff;color:${P[3]}">${TX("Bagikan","Share")}</button></div>`;}
 function wrapTxt(x,t,maxW){const w=t.split(" "),L=[];let l="";w.forEach(k=>{const tt=l?l+" "+k:k;if(x.measureText(tt).width>maxW&&l){L.push(l);l=k;}else l=tt;});if(l)L.push(l);return L;}
-async function ramCanvas(){
-  try{await Promise.all([document.fonts.load("700 80px Poppins"),document.fonts.load("500 40px Poppins"),document.fonts.load("italic 400 36px Poppins")]);}catch(e){}
+async function ramCanvas(sty){
+  try{await Promise.all([document.fonts.load("700 80px Poppins"),document.fonts.load("600 40px Poppins"),document.fonts.load("500 40px Poppins"),document.fonts.load("400 40px Poppins"),document.fonts.load("italic 400 36px Poppins")]);}catch(e){}
+  sty=sty||ramSty();const [,,D,M,L,H]=RAMPAL[sty.p]||RAMPAL[0],GOLD="#F2C14E",CRM="#FFF9F3",INK="#3A3238";
   const c=ramCd()||{pre:true,n:0},[qt,qs]=RAMQ[ramQi%RAMQ.length];
+  const lab=c.pre?TX("Menuju Ramadhan 1448 H","Countdown to Ramadan 1448 AH"):TX("Ramadhan 1448 H","Ramadan 1448 AH");
+  const sub=c.pre?TX("hari lagi","days to go"):TX("hari ke-"+c.n+" Ramadhan","day "+c.n+" of Ramadan");
+  const dt=(c.pre?TX("insyaAllah mulai ","insha'Allah begins "):TX("dimulai ","began "))+fmtDate(pDate(ramStart()));
   const cv=document.createElement("canvas");cv.width=1080;cv.height=1920;const x=cv.getContext("2d");
-  const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,"#1F5E70");g.addColorStop(1,"#4FA3B8");x.fillStyle=g;x.fillRect(0,0,1080,1920);
-  x.strokeStyle="rgba(255,255,255,.08)";x.lineWidth=2;for(let i=0;i<=1080;i+=60){x.beginPath();x.moveTo(i,0);x.lineTo(i,1920);x.stroke();}for(let i=0;i<=1920;i+=60){x.beginPath();x.moveTo(0,i);x.lineTo(1080,i);x.stroke();}
-  const star=(X,Y,r,col)=>{x.fillStyle=col;x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?r*.38:r;x.lineTo(X+Math.cos(a)*rr,Y+Math.sin(a)*rr);}x.closePath();x.fill();};
-  [[860,170,18],[960,260,11],[150,1780,14],[930,1700,20],[120,330,10]].forEach(([a,b,r])=>star(a,b,r,"rgba(255,243,214,.85)"));
-  // logo kiri atas
-  x.textAlign="left";star(96,120,14,"#F2C14E");star(128,98,8,"#E8AEB9");x.fillStyle="#fff";x.font="700 44px Poppins, sans-serif";x.fillText("littlesnoor",150,136);
+  const F=(w,s,it)=>(it?"italic ":"")+w+" "+s+"px Poppins, sans-serif";
+  const vg=(a,b,y0,y1)=>{const g=x.createLinearGradient(0,y0||0,0,y1||1920);g.addColorStop(0,a);g.addColorStop(1,b);return g;};
+  const grid=(col,s)=>{x.save();x.strokeStyle=col;x.lineWidth=2;s=s||60;for(let i=0;i<=1080;i+=s){x.beginPath();x.moveTo(i,0);x.lineTo(i,1920);x.stroke();}for(let i=0;i<=1920;i+=s){x.beginPath();x.moveTo(0,i);x.lineTo(1080,i);x.stroke();}x.restore();};
+  const star=(X,Y,r,col)=>{x.fillStyle=col;x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,q=i%2?r*.38:r;x.lineTo(X+Math.cos(a)*q,Y+Math.sin(a)*q);}x.closePath();x.fill();};
   const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();};
-  x.fillStyle="#FFF9F3";rr(80,240,920,1400,60);x.fill();
-  // bulan sabit
-  x.fillStyle="#F2C14E";x.beginPath();x.arc(540,400,78,0,7);x.fill();x.fillStyle="#FFF9F3";x.beginPath();x.arc(574,376,70,0,7);x.fill();star(470,330,12,"#F2C14E");
-  x.textAlign="center";x.fillStyle="#DDF0F5";rr(330,520,420,64,32);x.fill();x.fillStyle="#2C7A90";x.font="600 30px Poppins, sans-serif";x.fillText(c.pre?TX("Menuju Ramadhan 1448 H","Countdown to Ramadan 1448 AH"):TX("Ramadhan 1448 H","Ramadan 1448 AH"),540,563);
-  x.fillStyle="#1F5E70";x.font="700 260px Poppins, sans-serif";x.fillText(String(c.n),540,860);
-  x.fillStyle="#3A3238";x.font="600 56px Poppins, sans-serif";x.fillText(c.pre?TX("hari lagi","days to go"):TX("hari ke-"+c.n+" Ramadhan","day "+c.n+" of Ramadan"),540,950);
-  x.fillStyle="#857882";x.font="400 34px Poppins, sans-serif";x.fillText((c.pre?TX("insyaAllah mulai ","insha'Allah begins "):TX("dimulai ","began "))+fmtDate(pDate(ramStart())),540,1010);
-  x.strokeStyle="#E6DAD0";x.lineWidth=3;x.beginPath();x.moveTo(300,1070);x.lineTo(780,1070);x.stroke();
-  x.fillStyle="#3A3238";x.font="italic 400 38px Poppins, sans-serif";const L=wrapTxt(x,"“"+qt+"”",780);let y=1140;L.forEach(l=>{x.fillText(l,540,y);y+=56;});
-  x.fillStyle="#2C7A90";x.font="600 30px Poppins, sans-serif";x.fillText("— "+qs,540,y+14);
-  x.fillStyle="#2C7A90";x.font="italic 400 32px Poppins, sans-serif";x.fillText("tumbuh pelan, bersinar perlahan",540,1530);x.font="italic 400 27px Poppins, sans-serif";x.fillText("plan with intention, grow with barakah",540,1578);
-  x.fillStyle="#fff";x.font="500 34px Poppins, sans-serif";x.fillText("@littlesnoor · app.littlesnoor.com",540,1760);
+  const moon=(X,Y,R,col,glow)=>{const o=document.createElement("canvas");o.width=o.height=R*4;const y=o.getContext("2d");y.translate(R*2,R*2);
+    y.fillStyle=col;y.beginPath();y.arc(0,0,R,0,7);y.fill();y.globalCompositeOperation="destination-out";y.beginPath();y.arc(R*.44,-R*.3,R*.9,0,7);y.fill();x.drawImage(o,X-R*2,Y-R*2);};
+  const pill=(t,cx,cy,bg,fg,rot,sz)=>{sz=sz||30;x.save();x.translate(cx,cy);x.rotate((rot||0)*Math.PI/180);x.font=F(600,sz);const w=x.measureText(t).width+sz*2.2,h=sz*2.1;x.fillStyle=bg;rr(-w/2,-h/2,w,h,h/2);x.fill();x.fillStyle=fg;x.textAlign="center";x.textBaseline="middle";x.fillText(t,0,2);x.restore();};
+  const logo=(col)=>{x.textAlign="left";x.textBaseline="alphabetic";star(96,120,14,GOLD);star(128,98,8,"#E8AEB9");x.fillStyle=col;x.font=F(700,44);x.fillText("littlesnoor",150,136);};
+  const txt=(t,X,Y,font,col)=>{x.textAlign="center";x.textBaseline="alphabetic";x.font=font;x.fillStyle=col;x.fillText(t,X,Y);};
+  const quote=(Y,maxW,col,srcCol)=>{x.font=F(400,38,1);const Ls=wrapTxt(x,"“"+qt+"”",maxW);let y=Y;Ls.forEach(l=>{txt(l,540,y,F(400,38,1),col);y+=56;});txt("— "+qs,540,y+14,F(600,30),srcCol);return y+14;};
+  const qLines=(maxW)=>{x.font=F(400,38,1);return wrapTxt(x,"“"+qt+"”",maxW).length;};
+  const slog=(y,col)=>{txt("tumbuh pelan, bersinar perlahan",540,y,F(400,32,1),col);txt("plan with intention, grow with barakah",540,y+46,F(400,27,1),col);};
+  const foot=(y,col)=>txt("@littlesnoor · app.littlesnoor.com",540,y,F(500,34),col);
+  let seed=7;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};
+  const m=sty.m||0;
+  if(m===0){ // Kartu
+    x.fillStyle=vg(D,H);x.fillRect(0,0,1080,1920);grid("rgba(255,255,255,.08)");
+    [[860,170,18],[960,260,11],[150,1780,14],[930,1700,20],[120,330,10]].forEach(([a,b,r])=>star(a,b,r,"rgba(255,243,214,.85)"));
+    logo("#fff");x.fillStyle=CRM;rr(80,240,920,1400,60);x.fill();
+    moon(540,400,78,GOLD);star(470,330,12,GOLD);
+    pill(lab,540,552,L,M,0);
+    txt(String(c.n),540,860,F(700,260),D);txt(sub,540,950,F(600,56),INK);txt(dt,540,1010,F(400,34),"#857882");
+    x.strokeStyle="#E6DAD0";x.lineWidth=3;x.beginPath();x.moveTo(300,1070);x.lineTo(780,1070);x.stroke();
+    quote(1140,780,INK,M);slog(1530,M);foot(1760,"#fff");
+  }else if(m===1){ // Langit malam
+    x.fillStyle=vg(D,M);x.fillRect(0,0,1080,1920);
+    const rg=x.createRadialGradient(540,380,40,540,380,520);rg.addColorStop(0,"rgba(255,236,180,.28)");rg.addColorStop(1,"rgba(255,236,180,0)");x.fillStyle=rg;x.fillRect(0,0,1080,1000);
+    for(let i=0;i<70;i++){const X=rnd()*1080,Y=rnd()*1920,r=rnd()*2.6+1;x.fillStyle="rgba(255,255,255,"+(.35+rnd()*.5)+")";x.beginPath();x.arc(X,Y,r,0,7);x.fill();}
+    [[180,300,16],[900,230,22],[960,560,12],[110,760,13],[950,1180,15],[140,1500,18]].forEach(([a,b,r])=>star(a,b,r,"rgba(255,243,214,.9)"));
+    logo("#fff");moon(540,380,125,"#FFE7A3",true);star(640,300,16,"#FFE7A3");
+    pill(lab,540,610,L,D,-3);
+    txt(String(c.n),540,940,F(700,300),"#fff");txt(sub,540,1030,F(600,60),"#fff");txt(dt,540,1092,F(400,34),"rgba(255,255,255,.8)");
+    const n=qLines(760),h=56*n+150;x.fillStyle="rgba(255,255,255,.13)";rr(100,1160,880,h,48);x.fill();x.strokeStyle="rgba(255,255,255,.25)";x.lineWidth=2;x.stroke();
+    quote(1240,760,"#fff",L);slog(Math.max(1690,1160+h+80),L);foot(1850,"#fff");
+  }else if(m===2){ // Lengkung
+    x.fillStyle="#FAFCF8";x.fillRect(0,0,1080,1920);grid(M+"14");
+    logo(M);
+    x.fillStyle=vg(M,H,250,1090);x.beginPath();x.moveTo(160,1090);x.lineTo(160,630);x.arc(540,630,380,Math.PI,0);x.lineTo(920,1090);x.closePath();x.fill();
+    x.strokeStyle=M+"55";x.lineWidth=4;x.beginPath();x.moveTo(130,1120);x.lineTo(130,630);x.arc(540,630,410,Math.PI,0);x.lineTo(950,1120);x.stroke();
+    moon(540,380,62,GOLD);star(478,330,11,GOLD);star(620,420,8,"#FFF3D6");
+    pill(lab,540,525,CRM,M,0,28);
+    txt(String(c.n),540,810,F(700,250),CRM);txt(sub,540,895,F(600,54),CRM);txt(dt,540,960,F(400,32),"rgba(255,249,243,.88)");
+    [[90,300,16],[990,360,12],[1000,1250,18],[80,1400,12],[960,1760,14]].forEach(([a,b,r])=>star(a,b,r,GOLD));
+    const qe=quote(1210,800,INK,M);slog(Math.min(1650,qe+170),M);foot(1830,M);
+  }else{ // Lentera
+    x.fillStyle=vg(M,H);x.fillRect(0,0,1080,1920);grid("rgba(255,255,255,.09)");
+    const lan=(X,Yb,s)=>{x.strokeStyle="rgba(255,249,243,.7)";x.lineWidth=3;x.beginPath();x.moveTo(X,0);x.lineTo(X,Yb);x.stroke();
+      x.fillStyle=GOLD;x.beginPath();x.moveTo(X-18*s,Yb+6*s);x.lineTo(X+18*s,Yb+6*s);x.lineTo(X+30*s,Yb+26*s);x.lineTo(X-30*s,Yb+26*s);x.closePath();x.fill();
+      const g=x.createRadialGradient(X,Yb+80*s,5,X,Yb+80*s,90*s);g.addColorStop(0,"rgba(255,231,163,.55)");g.addColorStop(1,"rgba(255,231,163,0)");x.fillStyle=g;x.beginPath();x.arc(X,Yb+80*s,90*s,0,7);x.fill();
+      x.fillStyle=GOLD;rr(X-36*s,Yb+26*s,72*s,110*s,26*s);x.fill();x.fillStyle="#FFE7A3";rr(X-20*s,Yb+42*s,40*s,78*s,18*s);x.fill();
+      x.fillStyle=GOLD;x.beginPath();x.moveTo(X-24*s,Yb+136*s);x.lineTo(X+24*s,Yb+136*s);x.lineTo(X+10*s,Yb+152*s);x.lineTo(X-10*s,Yb+152*s);x.closePath();x.fill();
+      x.strokeStyle=GOLD;x.lineWidth=3;x.beginPath();x.moveTo(X,Yb+152*s);x.lineTo(X,Yb+175*s);x.stroke();};
+    lan(660,90,.9);lan(820,170,1.15);lan(970,60,.8);
+    logo("#fff");star(110,420,13,"#FFF3D6");star(960,520,10,"#FFF3D6");
+    pill(lab,540,470,CRM,M,-3);
+    x.fillStyle="rgba(255,249,243,.25)";x.beginPath();x.arc(540,770,272,0,7);x.fill();x.fillStyle=CRM;x.beginPath();x.arc(540,770,248,0,7);x.fill();
+    txt(String(c.n),540,(String(c.n).length>2?842:852),F(700,String(c.n).length>2?200:230),D);
+    txt(sub,540,1090,F(600,56),"#fff");txt(dt,540,1150,F(400,34),"rgba(255,255,255,.88)");
+    const n=qLines(760),h=56*n+150;x.fillStyle=CRM;rr(100,1220,880,h,48);x.fill();
+    quote(1300,760,INK,M);slog(Math.max(1715,1220+h+70),"#fff");foot(1850,"#fff");
+  }
   return cv;}
 async function ramShare(){
-  const e=document.createElement("div");e.className="modal";e.innerHTML=`<div class="sheet"><h3>🌙 ${TX("Countdown Ramadhan","Ramadan countdown")}</h3><p class="small" style="margin:4px 0 10px">${TX(`Bagikan ke Story atau status WhatsApp. Ketuk "Ganti kutipan" untuk memilih kutipan lain.`,`Share it to your Story or WhatsApp status. Tap "Change quote" for a different quote.`)}</p>
-  <img id="rcImg" alt="Ramadan countdown" style="width:100%;max-width:300px;display:block;margin:0 auto;border-radius:18px;box-shadow:0 6px 20px rgba(0,0,0,.12)">
-  <div class="row" style="margin-top:12px"><button class="btn light" id="rcQ" style="padding:11px;font-size:13.5px">🔄 ${TX("Ganti kutipan","Change quote")}</button><button class="btn" id="rcS" style="padding:11px;font-size:13.5px">📤 ${TX("Bagikan","Share")}</button></div>
+  let sty=ramSty();
+  const e=document.createElement("div");e.className="modal";e.innerHTML=`<div class="sheet"><h3>🌙 ${TX("Countdown Ramadhan","Ramadan countdown")}</h3><p class="small" style="margin:4px 0 10px">${TX(`Pilih model & warna, lalu bagikan ke Story atau status WhatsApp.`,`Pick a style & colour, then share it to your Story or WhatsApp status.`)}</p>
+  <img id="rcImg" alt="Ramadan countdown" style="width:100%;max-width:260px;display:block;margin:0 auto;border-radius:18px;box-shadow:0 6px 20px rgba(0,0,0,.12)">
+  <p class="small" style="margin:12px 0 6px;font-weight:600">${TX("Model","Style")}</p>
+  <div id="rcM" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px">${RAMMOD.map(([i,t],k)=>`<button class="fchip" data-m="${k}">${i} ${t}</button>`).join("")}</div>
+  <p class="small" style="margin:10px 0 6px;font-weight:600">${TX("Warna","Colour")}</p>
+  <div id="rcP" style="display:flex;gap:10px;flex-wrap:wrap">${RAMPAL.map((p,k)=>`<button data-p="${k}" aria-label="${TX(p[0],p[1])}" title="${TX(p[0],p[1])}" style="width:34px;height:34px;border-radius:50%;cursor:pointer;background:linear-gradient(135deg,${p[2]},${p[5]});border:3px solid #fff;box-shadow:0 0 0 2px transparent"></button>`).join("")}</div>
+  <div class="row" style="margin-top:14px"><button class="btn light" id="rcQ" style="padding:11px;font-size:13.5px">🔄 ${TX("Ganti kutipan","Change quote")}</button><button class="btn" id="rcS" style="padding:11px;font-size:13.5px">📤 ${TX("Bagikan","Share")}</button></div>
   <button class="mini" id="rcX" style="display:block;margin:10px auto 0">${TX("Tutup","Close")}</button></div>`;
-  document.body.appendChild(e);let cv;const draw=async()=>{cv=await ramCanvas();e.querySelector("#rcImg").src=cv.toDataURL("image/png");};await draw();
-  e.onclick=v=>{if(v.target===e)e.remove();};e.querySelector("#rcX").onclick=()=>e.remove();
+  document.body.appendChild(e);let cv;
+  const mark=()=>{e.querySelectorAll("#rcM [data-m]").forEach(b=>b.classList.toggle("on",+b.dataset.m===sty.m));e.querySelectorAll("#rcP [data-p]").forEach(b=>b.style.boxShadow="0 0 0 "+(+b.dataset.p===sty.p?"3px #3A3238":"1px rgba(0,0,0,.15)"));};
+  const draw=async()=>{mark();cv=await ramCanvas(sty);e.querySelector("#rcImg").src=cv.toDataURL("image/png");};await draw();
+  e.querySelectorAll("#rcM [data-m]").forEach(b=>b.onclick=async()=>{sty={...sty,m:+b.dataset.m};ramStySet(sty);await draw();});
+  e.querySelectorAll("#rcP [data-p]").forEach(b=>b.onclick=async()=>{sty={...sty,p:+b.dataset.p};ramStySet(sty);await draw();});
+  const close=()=>{e.remove();if(typeof plBindRamCd==="function"&&document.querySelector("[data-ramcd]")){const P=RAMPAL[sty.p];document.querySelectorAll("[data-ramcd]").forEach(btn=>{const cd=btn.closest(".card");if(cd)cd.style.background=`linear-gradient(135deg,${P[3]},${P[5]})`;btn.style.color=P[3];});}};
+  e.onclick=v=>{if(v.target===e)close();};e.querySelector("#rcX").onclick=close;
   e.querySelector("#rcQ").onclick=async()=>{ramQi++;await draw();};
   e.querySelector("#rcS").onclick=async()=>{const fn="countdown-ramadhan-littlesnoor.png";const c=ramCd(),[qt,qs]=RAMQ[ramQi%RAMQ.length];
     const txt=(c?(c.pre?c.n+TX(" hari lagi menuju Ramadhan 1448 H 🌙"," days until Ramadan 1448 AH 🌙"):TX("Ramadhan hari ke-","Ramadan day ")+c.n+" 🌙"):TX("Ramadhan 1448 H 🌙","Ramadan 1448 AH 🌙"))+"\n\n“"+qt+"” ("+qs+")\n\n"+TX("Planner Muslimah 2027","Muslimah Planner 2027")+" · app.littlesnoor.com";
@@ -3503,7 +3570,7 @@ function ssInject(){if(!ssOn())return;const app=document.getElementById("app");i
 (function(){try{const a=document.getElementById("app");if(a&&window.MutationObserver)new MutationObserver(()=>{try{ssInject();}catch(e){}}).observe(a,{childList:true});}catch(e){}})();
 /* ===== Akun aman (kode OTP) + sinkron antar-perangkat =====
    Tambah aplikasi baru? Daftarkan key localStorage-nya di LNS_KEYS supaya ikut tersimpan di akun pembeli. */
-var LNS_KEYS=["mulailagi.v1","majelis.v1","planner.v1","cukup.v1","catatusaha.v1","saku.fav","littlesnoor.shelf","ln.look","quran.v1","dzikir.v1","quicknote.v1"];
+var LNS_KEYS=["mulailagi.v1","majelis.v1","planner.v1","cukup.v1","catatusaha.v1","saku.fav","littlesnoor.shelf","ln.look","quran.v1","dzikir.v1","quicknote.v1","ramcd.sty"];
 var LNS=(function(){
 const KEYS=LNS_KEYS, SK="ln.sess", TK="ln.trust", OWN="ln.owner", MT="ln.mt", PEND="ln.otp", IMGQ="cu.imgq", SEEN="cu.imgseen";
 const J=JSON.stringify;
@@ -3957,7 +4024,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=129;
+const APP_VERSION=130;
 (function(){
   let shown=false;
   async function check(){
