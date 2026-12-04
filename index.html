@@ -2804,6 +2804,12 @@ function shelfGroups(P,SO){
 const QAPI="https://api.alquran.cloud/v1", QCACHE="ln-quran-v1", QKEY="quran.v1";
 const QN_ID=["Al-Fatihah", "Al-Baqarah", "Ali 'Imran", "An-Nisa'", "Al-Ma'idah", "Al-An'am", "Al-A'raf", "Al-Anfal", "At-Taubah", "Yunus", "Hud", "Yusuf", "Ar-Ra'd", "Ibrahim", "Al-Hijr", "An-Nahl", "Al-Isra'", "Al-Kahf", "Maryam", "Taha", "Al-Anbiya'", "Al-Hajj", "Al-Mu'minun", "An-Nur", "Al-Furqan", "Asy-Syu'ara'", "An-Naml", "Al-Qasas", "Al-'Ankabut", "Ar-Rum", "Luqman", "As-Sajdah", "Al-Ahzab", "Saba'", "Fatir", "Yasin", "As-Saffat", "Sad", "Az-Zumar", "Gafir", "Fussilat", "Asy-Syura", "Az-Zukhruf", "Ad-Dukhan", "Al-Jasiyah", "Al-Ahqaf", "Muhammad", "Al-Fath", "Al-Hujurat", "Qaf", "Az-Zariyat", "At-Tur", "An-Najm", "Al-Qamar", "Ar-Rahman", "Al-Waqi'ah", "Al-Hadid", "Al-Mujadilah", "Al-Hasyr", "Al-Mumtahanah", "As-Saff", "Al-Jumu'ah", "Al-Munafiqun", "At-Tagabun", "At-Talaq", "At-Tahrim", "Al-Mulk", "Al-Qalam", "Al-Haqqah", "Al-Ma'arij", "Nuh", "Al-Jinn", "Al-Muzzammil", "Al-Muddassir", "Al-Qiyamah", "Al-Insan", "Al-Mursalat", "An-Naba'", "An-Nazi'at", "'Abasa", "At-Takwir", "Al-Infitar", "Al-Mutaffifin", "Al-Insyiqaq", "Al-Buruj", "At-Tariq", "Al-A'la", "Al-Gasyiyah", "Al-Fajr", "Al-Balad", "Asy-Syams", "Al-Lail", "Ad-Duha", "Asy-Syarh", "At-Tin", "Al-'Alaq", "Al-Qadr", "Al-Bayyinah", "Az-Zalzalah", "Al-'Adiyat", "Al-Qari'ah", "At-Takasur", "Al-'Asr", "Al-Humazah", "Al-Fil", "Quraisy", "Al-Ma'un", "Al-Kausar", "Al-Kafirun", "An-Nasr", "Al-Lahab", "Al-Ikhlas", "Al-Falaq", "An-Nas"], QM_ID=["Pembukaan", "Sapi Betina", "Keluarga Imran", "Wanita", "Hidangan", "Binatang Ternak", "Tempat Tertinggi", "Harta Rampasan Perang", "Pengampunan", "Yunus", "Hud", "Yusuf", "Guruh", "Ibrahim", "Gunung Al-Hijr", "Lebah", "Perjalanan Malam", "Gua", "Maryam", "Ta Ha", "Para Nabi", "Haji", "Orang-Orang Mukmin", "Cahaya", "Pembeda", "Para Penyair", "Semut", "Kisah-Kisah", "Laba-Laba", "Bangsa Romawi", "Luqman", "Sajdah", "Golongan yang Bersekutu", "Saba'", "Pencipta", "Yasin", "Barisan-Barisan", "Sad", "Rombongan", "Maha Pengampun", "Yang Dijelaskan", "Musyawarah", "Perhiasan", "Kabut", "Yang Berlutut", "Bukit Pasir", "Muhammad", "Kemenangan", "Kamar-Kamar", "Qaf", "Angin yang Menerbangkan", "Bukit", "Bintang", "Bulan", "Yang Maha Pengasih", "Hari Kiamat", "Besi", "Gugatan", "Pengusiran", "Wanita yang Diuji", "Barisan", "Jumat", "Orang-Orang Munafik", "Hari Ditampakkan Kesalahan", "Talak", "Mengharamkan", "Kerajaan", "Pena", "Hari Kiamat", "Tempat Naik", "Nuh", "Jin", "Orang yang Berselimut", "Orang yang Berkemul", "Hari Kiamat", "Manusia", "Malaikat yang Diutus", "Berita Besar", "Malaikat yang Mencabut", "Bermuka Masam", "Menggulung", "Terbelah", "Orang-Orang Curang", "Terbelah", "Gugusan Bintang", "Yang Datang di Malam Hari", "Yang Mahatinggi", "Hari Pembalasan", "Fajar", "Negeri", "Matahari", "Malam", "Waktu Duha", "Kelapangan", "Buah Tin", "Segumpal Darah", "Kemuliaan", "Bukti Nyata", "Guncangan", "Kuda Perang yang Berlari Kencang", "Hari Kiamat", "Bermegah-megahan", "Masa", "Pengumpat", "Gajah", "Suku Quraisy", "Barang yang Berguna", "Nikmat yang Berlimpah", "Orang-Orang Kafir", "Pertolongan", "Gejolak Api", "Ikhlas", "Waktu Subuh", "Manusia"];
 let qrS=1, qrGo=0, qrBack="shelf", qrList=null, qrQ="", qrAud=null, qrPlay=null, qrP=1;
+/* Murattal: satu elemen audio yang dipakai ulang supaya tetap lanjut saat layar HP terkunci (iPhone memblokir audio baru di latar belakang) */
+let qEl=null,qTok=0,qCont=0;
+function qAudio(){if(!qEl){qEl=new Audio();qEl.preload="auto";
+  try{const M=navigator.mediaSession;if(M){M.setActionHandler("play",()=>{if(qrAud)qEl.play();});M.setActionHandler("pause",()=>{if(qrAud)qEl.pause();});M.setActionHandler("stop",()=>qStop());}}catch(e){}}
+  return qEl;}
+function qMS(s,n){try{if(navigator.mediaSession&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:"QS "+QN_ID[s-1]+" · "+TX("ayat","verse")+" "+n,artist:"Syaikh Mishary Alafasy",album:"Al-Qur'an · littlesnoor"});}catch(e){}}
 function qClean(s,n,t){t=String(t||"").replace(/^\uFEFF/,"");if(n===1&&s!==1){const w=t.split(/\s+/),bare=x=>x.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,"").replace(/\u0671/g,"\u0627");if(w.length>4&&bare(w[0])==="بسم"&&bare(w[3]).indexOf("رحيم")>=0)t=w.slice(4).join(" ");}return t;}
 /* buka surah/ayat sesuai mode bacaan pilihan user (per ayat atau halaman mushaf) */
 async function qOpen(s,a,pg){const o=qLoad();
@@ -2842,7 +2848,7 @@ function qrlist(){qFont();const Q=qLoad();
     box.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>qOpen(+b.dataset.s,0));};
   $("#qrSearch").oninput=e=>{qrQ=e.target.value;draw();};
   qEnsureList().then(draw).catch(()=>{const box=$("#qrRows");if(box)box.innerHTML=`<div class="card"><p class="small" style="margin:0">${TX("Butuh internet untuk membuka Al-Qur'an pertama kali. Sambungkan dulu, lalu coba lagi 🤍","You need internet to open the Qur'an the first time. Connect, then try again 🤍")}</p></div>`;});}
-function qStop(){if(qrAud){try{qrAud.pause();}catch(e){}}qrAud=null;qrPlay=null;document.querySelectorAll(".qplay.on").forEach(b=>{b.classList.remove("on");b.textContent="▶";});}
+function qStop(){qTok++;if(qrAud){try{qrAud.pause();}catch(e){}}qrAud=null;qrPlay=null;document.querySelectorAll(".qplay.on").forEach(b=>{b.classList.remove("on");b.textContent="▶";});}
 async function qrread(){qFont();qStop();const s=qrS,Q=qLoad();const tr=Q["tr_"+UIL]||(UIL==="en"?"en":"id");
   app.innerHTML=`<div class="wrap qread" style="--qfs:${Q.fs}px"><div class="brand"><button class="back" id="qrB">‹ ${TX("Daftar surah","Surahs")}</button><span>Al-Qur'an</span></div>
   <div class="qhead"><div class="qarn" style="font-size:30px">${qrList?esc(qrList[s-1].name):""}</div><h2>${s}. ${esc(qName(s))}</h2><p class="small" style="margin:2px 0 0" id="qrMeta">${esc(qMean(s))}</p></div>
@@ -2880,10 +2886,10 @@ async function qrread(){qFont();qStop();const s=qrS,Q=qLoad();const tr=Q["tr_"+U
   app.querySelectorAll("[data-cp]").forEach(b=>b.onclick=async()=>{const i=+b.dataset.cp-1;const txt=AR.ayahs[i].text.replace(/^﻿/,"")+"\n\n"+(tr==="ar"||tr==="both"?ID.ayahs[i].text+"\n"+EN.ayahs[i].text:trTxt(i))+"\n(QS. "+QN_ID[s-1]+": "+(i+1)+")";
     try{await navigator.clipboard.writeText(txt);toast(TX("Ayat disalin ✓","Verse copied ✓"));}catch(e){toast(TX("Tidak bisa menyalin","Couldn't copy"));}});
   const playN=n=>{qStop();const el=$("#qa"+n);if(!el)return;const b=el.querySelector("[data-play]");
-    const au=new Audio("https://cdn.islamic.network/quran/audio/128/ar.alafasy/"+el.dataset.g+".mp3");qrAud=au;qrPlay=n;b.classList.add("on");b.textContent="⏸";
+    const au=qAudio(),tk=qTok;au.src="https://cdn.islamic.network/quran/audio/128/ar.alafasy/"+el.dataset.g+".mp3";qrAud=au;qrPlay=n;b.classList.add("on");b.textContent="⏸";qMS(qrS,n);
     el.scrollIntoView({behavior:"smooth",block:"center"});
-    au.onended=()=>{if(qrAud!==au)return;b.classList.remove("on");b.textContent="▶";if($("#qa"+(n+1)))playN(n+1);else qStop();};
-    au.onerror=()=>{if(qrAud===au){qStop();toast(TX("Audio belum bisa diputar. Cek internetmu ya","Audio can't play right now. Please check your internet"));}};
+    au.onended=()=>{if(tk!==qTok)return;b.classList.remove("on");b.textContent="▶";if($("#qa"+(n+1)))playN(n+1);else qStop();};
+    au.onerror=()=>{if(tk===qTok){qStop();toast(TX("Audio belum bisa diputar. Cek internetmu ya","Audio can't play right now. Please check your internet"));}};
     const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{});};
   app.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{const n=+b.dataset.play;if(qrPlay===n){qStop();return;}playN(n);});
   const goA=n=>{const el=$("#qa"+n);if(el){el.scrollIntoView({block:"start"});el.classList.add("qhl");setTimeout(()=>el.classList.remove("qhl"),2200);}};
@@ -2931,11 +2937,13 @@ async function qrpage(){qFont();qStop();const p=qrP,Q=qLoad();if(Q.mode!=="page"
   body.addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)to(dx>0?p+1:p-1);},{passive:true});
   // putar berurutan di halaman ini
   const playAt=i=>{qStop();const a=AY[i];if(!a)return;const el=$(`#qp${a.surah.number}_${a.numberInSurah}`);app.querySelectorAll(".qpa.play").forEach(x=>x.classList.remove("play"));if(el){el.classList.add("play");el.scrollIntoView({behavior:"smooth",block:"center"});}
-    const au=new Audio("https://cdn.islamic.network/quran/audio/128/ar.alafasy/"+a.number+".mp3");qrAud=au;qrPlay="p"+i;$("#qpp").textContent="⏸ "+TX("Berhenti","Stop");
-    au.onended=()=>{if(qrAud!==au)return;if(el)el.classList.remove("play");if(i+1<AY.length)playAt(i+1);else{qStop();$("#qpp").textContent="▶ "+TX("Putar","Play");}};
-    au.onerror=()=>{if(qrAud===au){qStop();if(el)el.classList.remove("play");$("#qpp").textContent="▶ "+TX("Putar","Play");toast(TX("Audio belum bisa diputar. Cek internetmu ya","Audio can't play right now. Please check your internet"));}};
+    const au=qAudio(),tk=qTok;au.src="https://cdn.islamic.network/quran/audio/128/ar.alafasy/"+a.number+".mp3";qrAud=au;qrPlay="p"+i;$("#qpp").textContent="⏸ "+TX("Berhenti","Stop");qMS(a.surah.number,a.numberInSurah);
+    if(i+2>=AY.length&&p<604)qFetch(`/page/${p+1}/quran-uthmani`).catch(()=>{}); /* siapkan halaman berikutnya */
+    au.onended=()=>{if(tk!==qTok)return;if(el)el.classList.remove("play");if(i+1<AY.length)playAt(i+1);else if(p<604){qCont=p+1;to(p+1);}else{qStop();$("#qpp").textContent="▶ "+TX("Putar","Play");}};
+    au.onerror=()=>{if(tk===qTok){qStop();if(el)el.classList.remove("play");$("#qpp").textContent="▶ "+TX("Putar","Play");toast(TX("Audio belum bisa diputar. Cek internetmu ya","Audio can't play right now. Please check your internet"));}};
     const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{});};
   $("#qpp").onclick=()=>{if(qrAud){qStop();app.querySelectorAll(".qpa.play").forEach(x=>x.classList.remove("play"));$("#qpp").textContent="▶ "+TX("Putar","Play");return;}playAt(0);};
+  if(qCont===p){qCont=0;setTimeout(()=>playAt(0),30);}else qCont=0; /* lanjut otomatis dari halaman sebelumnya */
   // ketuk ayat: terjemahan + aksi
   const trCache={};const trOf=async ed=>{if(!trCache[ed])trCache[ed]=(await qFetch(`/page/${p}/${ed}`)).data.ayahs;return trCache[ed];};
   app.querySelectorAll(".qpa").forEach(sp=>sp.onclick=async()=>{const sn=+sp.dataset.s,n=+sp.dataset.n,i=AY.findIndex(a=>a.surah.number===sn&&a.numberInSurah===n);
@@ -4024,7 +4032,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=130;
+const APP_VERSION=131;
 (function(){
   let shown=false;
   async function check(){
