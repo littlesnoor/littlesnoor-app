@@ -2817,7 +2817,7 @@ function qAudioFor(g){qInit();const url=QAU(g),o=qA[1-qCur];let a;
   if(o.src===url){a=o;qCur=1-qCur;}else{a=qA[qCur];if(a.src!==url)a.src=url;}
   qEl=a;return a;}
 function qPreload(g){if(!qA||g>6236)return;const o=qA[1-qCur],url=QAU(g);if(o.src!==url){try{o.src=url;o.load();}catch(e){}}}
-function qMS(s,n){try{if(navigator.mediaSession&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:"QS "+QN_ID[s-1]+" · "+TX("ayat","verse")+" "+n,artist:"Syaikh Mishary Alafasy",album:"Al-Qur'an · littlesnoor"});}catch(e){}}
+function qMS(s,n){try{if(navigator.mediaSession&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:"QS "+QN_ID[s-1]+" · "+TX("ayat","verse")+" "+n,artist:"Syaikh Mishary Alafasy",album:"Al-Qur'an · littlesnoor",artwork:[{src:new URL("icon-512.png",location.href).href,sizes:"512x512",type:"image/png"},{src:new URL("icon-192.png",location.href).href,sizes:"192x192",type:"image/png"}]});}catch(e){}}
 function qClean(s,n,t){t=String(t||"").replace(/^\uFEFF/,"");if(n===1&&s!==1){const w=t.split(/\s+/),bare=x=>x.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,"").replace(/\u0671/g,"\u0627");if(w.length>4&&bare(w[0])==="بسم"&&bare(w[3]).indexOf("رحيم")>=0)t=w.slice(4).join(" ");}return t;}
 /* buka surah/ayat sesuai mode bacaan pilihan user (per ayat atau halaman mushaf) */
 async function qOpen(s,a,pg){const o=qLoad();
@@ -3056,7 +3056,7 @@ function dzMP(){let m=document.getElementById("dzmp");if(!dzAuto||!dzAudK){if(m)
   m.querySelector('[data-mp="pp"]').onclick=()=>{if(dzEl.paused)dzEl.play();else dzEl.pause();};
   m.querySelector('[data-mp="nx"]').onclick=()=>dzNext(false);
   m.querySelector('[data-mp="st"]').onclick=()=>dzStop();
-  try{if(navigator.mediaSession&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:TX(x.t[0],x.t[1])+" ("+c+"/"+x.n+")",artist:TX("Dzikir Pagi & Petang","Morning & Evening Adhkar")+" · littlesnoor"});}catch(e){}}
+  try{if(navigator.mediaSession&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:TX(x.t[0],x.t[1])+" ("+c+"/"+x.n+")",artist:TX("Dzikir Pagi & Petang","Morning & Evening Adhkar")+" · littlesnoor",artwork:[{src:new URL("icon-512.png",location.href).href,sizes:"512x512",type:"image/png"},{src:new URL("icon-192.png",location.href).href,sizes:"192x192",type:"image/png"}]});}catch(e){}}
 function dzStart(k,again){const a=dzAudio();if(!again||dzAudK!==k){const c=dzCnt(k);dzRep=dzAuto&&c<dzItem(k).n?c:0;}dzAudK=k;a.src=dzUrl(k);const b=document.querySelector(`[data-dzp="${k}"]`);dzBtns();if(b)b.classList.add("ld");
   if(dzAuto&&!again){const el=document.getElementById("dz_"+k);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}
   dzMP();a.play().catch(()=>{dzBtns();dzMP();});}
@@ -4040,7 +4040,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=132;
+const APP_VERSION=133;
 (function(){
   let shown=false;
   async function check(){
