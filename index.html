@@ -135,6 +135,11 @@ nav button.on{color:var(--sage);font-weight:600}
 .gentle{background:#FCE4E8;border-radius:22px;padding:16px;margin-top:16px;font-size:14px;line-height:1.6;color:#7A3B4A}
 .lockcard{background:#fff;border:2px dashed var(--line);border-radius:22px;padding:22px;text-align:center}
 .lockcard b{display:block;font-size:17px;margin-top:6px}
+.mjlong{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:7;max-width:520px;margin:0 auto;background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 8px 28px rgba(74,54,85,.22);border-left:5px solid #5B4370;font-family:Poppins,system-ui;color:var(--ink);animation:mjlongIn .3s ease}
+.mjlong b{display:block;font-size:14px}.mjlong p{margin:3px 0 10px;font-size:12.5px;color:var(--muted);line-height:1.45}
+.mjlong .mjlrow{display:flex;gap:8px}.mjlong button{flex:1;border:0;border-radius:12px;padding:9px 8px;font:600 12.5px Poppins,system-ui;cursor:pointer}
+.mjlong .mjlgo{background:#5B4370;color:#fff}.mjlong .mjlno{background:#F3EFF6;color:#5B4370}
+@keyframes mjlongIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
 .mjcard{background:#fff;border-radius:20px;padding:14px 16px;margin-top:12px;box-shadow:0 4px 16px rgba(74,54,85,.07);cursor:pointer;border-left:5px solid var(--pc);text-align:left;width:100%;border-top:0;border-right:0;border-bottom:0;font-family:Poppins,system-ui;color:var(--ink);display:block}
 .mjcard b{display:block;font-size:15px;line-height:1.35}.mjcard span{font-size:12px;color:var(--muted)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
@@ -600,7 +605,7 @@ function fmtDate(d){return d.toLocaleDateString(LOC(),{day:"numeric",month:"long
 function streak(){const days=new Set(Object.values(S.doneAt));let n=0,d=new Date();if(!days.has(ymd(d)))d.setDate(d.getDate()-1);while(days.has(ymd(d))){n++;d.setDate(d.getDate()-1);}return n;}
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.style.opacity=0,1800);setTimeout(()=>e.remove(),2200);}
 let view="home", openDay=null;
-function go(v,d){if(v!=="dzlist")try{dzStop();}catch(e){}view=v;if(d)openDay=d;render();document.getElementById("app").scrollTop=0;}
+function go(v,d){try{mjLongClear();}catch(e){}if(v!=="dzlist")try{dzStop();}catch(e){}view=v;if(d)openDay=d;render();document.getElementById("app").scrollTop=0;}
 const NAVICON={home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',doc:'<path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6M9 18h3"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',check:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12l3 3 5-6"/>',dots:'<circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>'};
 let NAVKIND=null;
 function setNav(kind){if(NAVKIND===kind+UIL)return;NAVKIND=kind+UIL;
@@ -1160,6 +1165,20 @@ function mjFolderMenu(id){const f=mjFolders().find(x=>x.id===id);if(!f)return;co
   e.querySelector("#dl").onclick=()=>{e.remove();confirmBox("Hapus folder "+esc(f.name)+"?","Catatannya <b>tidak ikut terhapus</b>, hanya dipindah ke \"Tanpa folder\".",()=>{const M=mjLoad();M.folders=M.folders.filter(x=>x.id!==id);M.notes.forEach(x=>{if(x.folder===id)delete x.folder;});mjSave();mjFolder="";MJV.mjnotes();},"Hapus folder");};}
 function bindNoteCards(){app.querySelectorAll(".mjcard[data-id]").forEach(b=>b.onclick=()=>{mjOpen=b.dataset.id;go("mjnote");});}
 function newNote(type){if(!type)return pickType();const M=mjLoad();const n={id:uid(),type,folder:(mjFolder&&mjFolder!=="_none")?mjFolder:undefined,tema:"",tgl:today(),pemateri:"",tempat:"",mode:"Offline",poin:"",ayat:"",pelajaran:"",amalan:[],tanya:"",extra:"",fav:false,created:Date.now()};M.notes.unshift(n);mjSave();mjOpen=n.id;go("mjnote");}
+/* pengingat lembut: catatan sudah panjang -> lanjut di catatan baru */
+const MJLONG=12000;
+function mjNoteLen(n){let c=0;["tema","pemateri","tempat","poin","ayat","pelajaran","tanya","extra","peserta","keputusan","lanjut","agenda","isi"].forEach(k=>{if(typeof n[k]==="string")c+=n[k].length;});Object.keys(n).forEach(k=>{if(/^(t|f)\d/.test(k)&&typeof n[k]==="string")c+=n[k].length;});return c;}
+function mjLongCheck(n){if(!n||n.longOk||document.querySelector(".mjlong")||mjNoteLen(n)<MJLONG)return;
+  const e=document.createElement("div");e.className="mjlong";e.setAttribute("role","status");
+  e.innerHTML=`<b>📖 Catatan ini sudah cukup panjang</b><p>Supaya aplikasi tetap ringan dan catatanmu mudah dicari, lanjutkan di catatan baru yuk. Catatan ini tetap aman tersimpan.</p><div class="mjlrow"><button class="mjlno">Nanti saja</button><button class="mjlgo">＋ Catatan lanjutan</button></div>`;
+  document.body.appendChild(e);
+  e.querySelector(".mjlno").onclick=()=>{n.longOk=Date.now();clearTimeout(mjT);mjSave();e.remove();};
+  e.querySelector(".mjlgo").onclick=()=>{clearTimeout(mjT);n.longOk=Date.now();const M=mjLoad();
+    const t=(n.tema||"").replace(/\s*\(lanjutan( \d+)?\)$/,"");const m=(n.tema||"").match(/\(lanjutan(?: (\d+))?\)$/);const nx=m?(+(m[1]||1)+1):1;
+    const c={id:uid(),type:n.type||"kajian",folder:n.folder,tema:t?t+" (lanjutan"+(nx>1?" "+nx:"")+")":"",tgl:today(),pemateri:n.pemateri||"",tempat:n.tempat||"",mode:n.mode||"Offline",poin:"",ayat:"",pelajaran:"",amalan:[],tanya:"",extra:"",fav:false,created:Date.now()};
+    if(n.paper)c.paper=n.paper;if(n.ink)c.ink=n.ink;if(n.lines)c.lines=n.lines;
+    const i=M.notes.indexOf(n);M.notes.splice(i<0?0:i,0,c);mjSave();e.remove();mjOpen=c.id;go("mjnote");toast("Catatan baru dibuat ✓");};}
+function mjLongClear(){document.querySelectorAll(".mjlong").forEach(x=>x.remove());}
 function mutPct(dateStr){const L=amalList().length||1, d=mjLoad().mut[dateStr]||{};return Math.round(Object.values(d).filter(Boolean).length/L*100);}
 const MJREM=[["mut","✅ Mutaba'ah harian","Waktunya isi mutaba'ah 🤍","Centang amalan hari ini di Catatan Majelis","21:00"],["kajian","📖 Jadwal kajian","Kajian hari ini 📖","Siapkan Catatan Majelis untuk mencatat ilmu","09:00"]];
 function mjRemCard(){const M=mjLoad();M.rem=M.rem||{};return `<div class="card" id="remind"><b style="font-size:15px">⏰ Pengingat</b><p class="small" style="margin:6px 0 4px">Pilih jam, lalu tambahkan ke kalender HP. Kalendermu yang akan mengingatkan.</p>
@@ -1543,7 +1562,7 @@ mjnote(){const M=mjLoad(), n=M.notes.find(x=>x.id===mjOpen);if(!n)return go("mjn
   app.querySelectorAll("[data-feel]").forEach(b=>b.onclick=()=>{n.feel=n.feel===b.dataset.feel?"":b.dataset.feel;mjSave();app.querySelectorAll("[data-feel]").forEach(x=>x.classList.toggle("on",x.dataset.feel===n.feel));});
   mjBind(["mjnotes","Catatan"]);
   $("#nfo").onchange=e=>{const v=e.target.value;if(v==="_new"){e.target.value=n.folder||"";mjFolderSheet(null,id=>{n.folder=id;mjSave();MJV.mjnote();toast("Folder dibuat ✓");});return;}if(v)n.folder=v;else delete n.folder;mjSave();toast(v?"Dipindah ke 📁 "+mjFolderName(v):"Dikeluarkan dari folder");};
-  app.querySelectorAll("[data-k]").forEach(el=>{if(el.tagName==="TEXTAREA")auto(el);el.oninput=()=>{n[el.dataset.k]=el.value;if(el.tagName==="TEXTAREA")auto(el);mjFlash();};});
+  app.querySelectorAll("[data-k]").forEach(el=>{if(el.tagName==="TEXTAREA")auto(el);el.oninput=()=>{n[el.dataset.k]=el.value;if(el.tagName==="TEXTAREA")auto(el);mjFlash();mjLongCheck(n);};});
   app.querySelectorAll(".mseg button").forEach(b=>b.onclick=()=>{n.mode=b.dataset.m;app.querySelectorAll(".mseg button").forEach(x=>x.classList.toggle("on",x===b));mjFlash();});
   const drawA=()=>{$("#amalan").innerHTML=(n.amalan||[]).map((a,i)=>`<div class="amal ${a.done?"on":""}" data-i="${i}"><div class="check">${a.done?"✓":""}</div><span>${esc(a.t)}</span><button class="mini" data-x="${i}">✕</button></div>`).join("")||`<p class="small" style="margin:0">Belum ada. Tambahkan di bawah 🌱</p>`;
     $("#amalan").querySelectorAll(".amal").forEach(r=>r.onclick=e=>{const i=+r.dataset.i;if(e.target.dataset.x!==undefined){n.amalan.splice(i,1);}else n.amalan[i].done=!n.amalan[i].done;mjSave();drawA();});};
@@ -4063,7 +4082,7 @@ var INK=(function(){
 })();
 
 /* ===== Notifikasi pembaruan ===== */
-const APP_VERSION=136;
+const APP_VERSION=137;
 (function(){
   let shown=false;
   async function check(){

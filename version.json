@@ -1,9 +1,6 @@
 {
- "v": 136,
+ "v": 137,
  "notes": [
-  "Untuk program Traktiran, aplikasi kini mencatat lama kamu menulis. Yang dicatat hanya angka (berapa menit mengetik), bukan isi tulisanmu 🤍"
- ],
- "notes_en": [
-  "For the Traktiran program, the app now records how long you write. Only numbers are recorded (minutes of typing), never what you write 🤍"
+  "Catatan Majelis: kalau catatan sudah panjang, ada pengingat lembut untuk lanjut di catatan baru supaya aplikasi tetap ringan"
  ]
 }
